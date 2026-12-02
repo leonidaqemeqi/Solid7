@@ -4,6 +4,15 @@ import { PublicLayoutComponent } from './layouts/public-layout/public-layout.com
 
 export const routes: Routes = [
   {
+    path: 'coordinateur',
+    pathMatch: 'full',
+    title: 'Tableau de bord | Buby Solidale',
+    loadComponent: () =>
+      import('./features/coordinator/pages/dashboard/dashboard.component').then(
+        (m) => m.DashboardComponent,
+      ),
+  },
+  {
     path: '',
     component: PublicLayoutComponent,
     children: [

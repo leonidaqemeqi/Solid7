@@ -1,0 +1,366 @@
+:host {
+  display: block;
+  background: var(--paper);
+  min-height: 100vh;
+}
+.shell {
+  max-width: 1700px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: clamp(195px, 16vw, 245px) minmax(0, 1fr);
+  min-height: 100vh;
+}
+.workspace {
+  min-width: 0;
+}
+aside {
+  background: linear-gradient(165deg, var(--white) 74%, var(--pale));
+  border-inline-end: 1px solid #163b2420;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 55px;
+  color: var(--green);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 0.95;
+}
+.brand img {
+  width: 45px;
+}
+nav {
+  display: grid;
+  gap: 8px;
+}
+nav :is(a, button) {
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: start;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+nav .selected {
+  background: var(--green);
+  color: white;
+}
+.signature {
+  margin: auto auto 35px;
+  padding-top: 50px;
+  text-align: center;
+  color: var(--green);
+  line-height: 1.15;
+}
+.signature app-icon {
+  display: block;
+  font-size: 70px;
+}
+header,
+.filters,
+.intro,
+.actions,
+.profile,
+.space,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  justify-content: space-between;
+  padding: 12px clamp(18px, 3vw, 46px);
+  background: var(--white);
+  border-bottom: 1px solid #12351b18;
+}
+.profile b,
+.space {
+  border-radius: 100px;
+  background: var(--pale);
+  padding: 8px 13px;
+}
+.space,
+.profile {
+  font-size: 15px;
+  font-weight: 750;
+}
+.profile small,
+article small,
+.stockrow small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+}
+.toggle,
+.shortcuts {
+  display: none;
+}
+main {
+  max-width: 1390px;
+  margin: auto;
+  padding: clamp(20px, 2.4vw, 40px);
+}
+.intro {
+  justify-content: space-between;
+  gap: 18px;
+}
+.intro h1 {
+  font-size: clamp(32px, 3.4vw, 52px);
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.hero-photo {
+  width: 26%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 68% 32% 40% 40%;
+}
+.intro p,
+.panel p {
+  font-size: clamp(14px, 1.15vw, 18px);
+}
+.filters {
+  justify-content: space-between;
+  margin: 24px 0;
+}
+.filters label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.filters select {
+  margin-left: 7px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  padding: 10px;
+  color: var(--ink);
+  font: inherit;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.cards article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #edf2df;
+  padding: clamp(14px, 1.6vw, 24px) 12px;
+  border-radius: 18px;
+}
+.cards article:nth-child(even) {
+  background: #fff2cf;
+}
+article app-icon {
+  font-size: clamp(34px, 3.2vw, 55px);
+}
+article h2 {
+  font-size: clamp(14px, 1.1vw, 18px);
+}
+article strong {
+  display: block;
+  font-size: clamp(23px, 2vw, 34px);
+  margin: 5px 0;
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: 16px;
+  margin-top: 28px;
+}
+.panel {
+  padding: clamp(16px, 1.6vw, 27px);
+  border: 1px solid #18381b12;
+  background: var(--white);
+  border-radius: 19px;
+  box-shadow: 0 6px 24px #3c2c1510;
+}
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(23px, 2vw, 32px);
+}
+.panel p {
+  margin: 8px 0 16px;
+}
+.tabs {
+  gap: 0;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tabs button,
+.shortcuts > * {
+  padding: 9px 13px;
+  background: var(--pale);
+  border: 0;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabs [aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+}
+.stockrow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #16341b20;
+  padding: 11px 0;
+  font-size: 15px;
+}
+.stockrow app-icon {
+  font-size: 29px;
+  background: var(--pale);
+  padding: 5px;
+  border-radius: 10px;
+}
+.stockrow div:last-child {
+  text-align: right;
+}
+.stockrow em,
+.pill {
+  background: #ffdfcd;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-style: normal;
+}
+.warning {
+  color: #a46b00;
+}
+.actions {
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.pill {
+  background: #fff0bf;
+  font-size: 13px;
+  white-space: nowrap;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  text-align: left;
+}
+th {
+  background: var(--pale);
+}
+td,
+th {
+  padding: 10px 6px;
+  border-bottom: 1px solid #16341b18;
+}
+td:first-child {
+  overflow-wrap: anywhere;
+}
+td:nth-child(2) {
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    display: none;
+  }
+  aside.open {
+    display: flex;
+    position: absolute;
+    inset: 65px 12px auto;
+    z-index: 3;
+    box-shadow: var(--shadow);
+    border-radius: 15px;
+  }
+  .open .signature {
+    display: none;
+  }
+  .open .brand {
+    margin-bottom: 14px;
+  }
+  .toggle {
+    display: grid;
+  }
+  .shortcuts {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .shortcuts a:first-child {
+    background: var(--yellow);
+  }
+  header {
+    gap: 6px;
+  }
+  .profile span {
+    display: none;
+  }
+  .space {
+    font-size: 14px;
+  }
+  .hero-photo {
+    height: 78px;
+    width: 25%;
+  }
+  .filters {
+    align-items: end;
+    gap: 6px;
+  }
+  .filters label {
+    display: grid;
+    gap: 4px;
+  }
+  .filters select {
+    margin: 0;
+    max-width: 100%;
+    font-size: 13px;
+  }
+  article small {
+    font-size: 10px;
+  }
+  .cards {
+    gap: 8px;
+  }
+  .cards article {
+    gap: 5px;
+    padding: 12px 8px;
+  }
+  article app-icon {
+    font-size: 25px;
+  }
+  article strong {
+    font-size: 21px;
+  }
+  .panel {
+    min-width: 0;
+  }
+  .panels {
+    gap: 14px;
+  }
+  .signature {
+    display: none;
+  }
+}

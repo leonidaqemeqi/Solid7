@@ -73,7 +73,7 @@ Use the page inventory below for composition. Tasks 16–18 finish the remaining
 | Espace démo | Compact three-role entry using the existing shell. | 07 |
 | Faire un don /faire-un-don | Five-field offer form, confirmation and donor history. | Built; finish validation in 04 |
 | Suivi des dons /coordinateur/dons | Filterable list, status, quantity, acceptance, destination selector and assignment feedback. | Built through acceptance; 03 |
-| Coordinator dashboard | KPI tiles, stock alerts and pending offers; adapt tables to mobile. | 11 |
+| Coordinator dashboard | KPI tiles, stock alerts and pending offers; adapt tables to mobile. | Dashboard built at /coordinateur; KPI and stock fixtures, live donation read. API integration remains in 11. |
 | Volunteer workspace | Schedule and reservations, available/booked states, reserve and cancel controls. | 15 |
 | Coordinator operations | Anonymous beneficiary and distribution form; shift planning and completion controls. | Scope decision in 19 |
 | AI review | Communications list, anonymized text, extracted fields and human review actions. | 23 |

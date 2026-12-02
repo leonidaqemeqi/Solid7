@@ -1,0 +1,145 @@
+<div class="shell">
+  <aside [class.open]="menu()">
+    <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
+    <nav aria-label="Coordination">
+      <button class="selected" (click)="jump('overview')">
+        <app-icon name="community" /> Tableau de bord</button
+      ><a routerLink="/coordinateur/dons"><app-icon name="donation-boxes" /> Suivi des dons</a
+      ><button (click)="jump('stock')"><app-icon name="warehouses" /> Stock et échéances</button
+      ><button (click)="jump('impact')"><app-icon name="environment" /> Rapport et impact</button
+      ><a routerLink="/faire-un-don"><app-icon name="food-collection" /> Enregistrer un don</a>
+    </nav>
+    <div class="signature">
+      <app-icon name="food-baskets" /><strong>Récupérer,<br />valoriser, partager.</strong>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header>
+      <button
+        class="round toggle"
+        aria-label="Menu de coordination"
+        [attr.aria-expanded]="menu()"
+        (click)="menu.set(!menu())"
+      >
+        <app-icon name="menu" /></button
+      ><span class="space"><app-icon name="community" /> Espace coordinateur</span
+      ><span class="profile"
+        ><b>CM</b><span>Chiara Martini<small>Coordinatrice · Démo</small></span></span
+      >
+    </header>
+    <main id="overview">
+      <div class="intro">
+        <div>
+          <h1>Tableau de bord</h1>
+          <p>Vue d’ensemble des collectes et de la redistribution alimentaire à Torino.</p>
+        </div>
+        <img src="images/produce-card.webp" alt="" class="hero-photo" />
+      </div>
+      <div class="shortcuts">
+        <a routerLink="/faire-un-don">Nouveau don</a
+        ><a routerLink="/coordinateur/dons">Suivi des dons</a
+        ><button (click)="jump('stock')">Voir le stock</button>
+      </div>
+      <div class="filters">
+        <label
+          >Point de retrait
+          <select #site (change)="point.set(site.value)">
+            <option value="">Tous les points</option>
+            @for (p of locations; track p) {
+              <option>{{ p }}</option>
+            }
+          </select></label
+        ><label
+          >Période
+          <select #range (change)="days.set(+range.value)">
+            @for (p of periods; track p.days) {
+              <option [value]="p.days" [selected]="p.days === days()">{{ p.label }}</option>
+            }
+          </select></label
+        >
+      </div>
+      <section id="impact" aria-label="Indicateurs de démonstration" class="cards">
+        @for (m of cards(); track m.label) {
+          <article>
+            <app-icon [name]="m.icon" />
+            <div>
+              <h2>{{ m.label }}</h2>
+              <strong>{{ m.value }}{{ m.unit }}</strong
+              ><small>Données de démonstration</small>
+            </div>
+          </article>
+        }
+      </section>
+      <div class="panels">
+        <section class="panel" id="stock">
+          <h2><span class="warning">⚠</span> Alertes de stock</h2>
+          <p>Produits à traiter en priorité · Démo</p>
+          <div class="tabs">
+            @for (tab of [false, true]; track tab) {
+              <button [attr.aria-pressed]="expiry() === tab" (click)="expiry.set(tab)">
+                {{ tab ? 'Échéance 48 h' : 'Stock faible' }} ({{ count(tab) }})
+              </button>
+            }
+          </div>
+          @for (a of visible(); track a.name) {
+            <div class="stockrow">
+              <app-icon [name]="a.icon" />
+              <div>
+                <b>{{ a.name }}</b
+                ><small>{{ a.point }}</small>
+              </div>
+              <div>
+                <em>{{ a.qty }}</em
+                ><small>{{ a.detail }}</small>
+              </div>
+            </div>
+          } @empty {
+            <p>Aucune alerte pour ce point.</p>
+          }
+        </section>
+        <section class="panel">
+          <h2><app-icon name="donation-boxes" /> Dons à affecter</h2>
+          <p>Offres en attente de destination · Tous les points</p>
+          @if (donations().state === 'ready') {
+            <table>
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th>Quantité</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of donations().rows.slice(0, 5); track d.id_donazione) {
+                  <tr>
+                    <td>{{ d.descrizione_prodotto || d.categoria }}</td>
+                    <td>{{ d.quantita_kg }} kg</td>
+                    <td>
+                      <span class="pill">{{
+                        d.stato === 'ACCETTATA' ? 'Accepté' : 'En attente'
+                      }}</span>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3">Aucun don en attente.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else if (donations().state === 'error') {
+            <p role="status">Liste des dons indisponible.</p>
+            <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
+          } @else {
+            <p role="status">Chargement des dons…</p>
+          }
+          <div class="actions">
+            <a class="button button--outline" routerLink="/coordinateur/dons"
+              >Voir tous les dons →</a
+            ><a class="button" routerLink="/faire-un-don">＋ Nouveau don</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
