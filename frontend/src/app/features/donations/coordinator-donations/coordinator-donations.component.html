@@ -1,0 +1,56 @@
+<section class="frame">
+  <header>
+    <span class="eyebrow"><app-icon name="food-baskets" /> Espace coordinateur · Démo</span>
+    <h1>Suivi des dons</h1>
+    <p>Consultez les offres par statut et par point de retrait.</p>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="refresh.next()">
+    <label
+      >Statut<select formControlName="stato">
+        <option value="">Tous les statuts</option>
+        @for (option of options; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </select></label
+    ><label
+      >Identifiant du point de retrait<input
+        formControlName="point"
+        placeholder="Tous les points" /></label
+    ><button class="button">Filtrer</button
+    ><button type="button" class="button button--outline" (click)="reset()">Réinitialiser</button>
+  </form>
+  <h2>Offres de dons</h2>
+  <div aria-live="polite">
+    @switch (view().status) {
+      @case ('loading') {
+        <p>Chargement des offres…</p>
+      }
+      @case ('error') {
+        <p>Impossible de charger les offres.</p>
+        <button class="button" (click)="refresh.next()">Réessayer</button>
+      }
+      @case ('ready') {
+        @if (!view().offers.length) {
+          <p>Aucune offre pour ces critères.</p>
+        } @else {
+          <p>{{ view().offers.length }} offre(s)</p>
+        }
+      }
+    }
+  </div>
+  <ul>
+    @for (offer of view().offers; track offer.id_donazione) {
+      <li>
+        <div>
+          <h3>{{ offer.descrizione_prodotto || offer.categoria }}</h3>
+          <span>{{ offer.categoria }}</span>
+        </div>
+        <strong>{{ offer.quantita_kg }} kg</strong
+        ><span><app-icon name="pin" /> {{ offer.id_punto_destinazione || 'À affecter' }}</span
+        ><span class="status" [class.pending]="offer.stato === 'IN_ATTESA'">{{
+          labels[offer.stato]
+        }}</span>
+      </li>
+    }
+  </ul>
+</section>

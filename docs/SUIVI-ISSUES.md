@@ -47,7 +47,7 @@ Suite API proposée : #22 (points de retrait), puis #26 (affectation), pour déb
 | [#21](https://github.com/leonidaqemeqi/Solid7/issues/21) | [BE-02] Implementare `GET /api/v1/kpi` | mouadronix | open | À vérifier avec le responsable. |
 | [#22](https://github.com/leonidaqemeqi/Solid7/issues/22) | [BE-03] Implementare `GET /api/v1/punti-ritiro` | mouadronix | open | À vérifier avec le responsable. |
 | [#23](https://github.com/leonidaqemeqi/Solid7/issues/23) | [BE-04] Implementare `GET /api/v1/turni` | mouadronix | open | À vérifier avec le responsable. |
-| [#24](https://github.com/leonidaqemeqi/Solid7/issues/24) | [BE-05] Implementare `GET /api/v1/donazioni` | mouadronix | open | FAIT localement. Filtres état/destination combinables, vues donateur/coordinateur, liste vide et champs testés. |
+| [#24](https://github.com/leonidaqemeqi/Solid7/issues/24) | [BE-05] Implementare `GET /api/v1/donazioni` | mouadronix | open | FAIT localement. Filtres état/destination combinables, vues donateur/coordinateur, liste vide et champs testés. Interface Angular /coordinateur/dons vérifiée avec filtres, réinitialisation et reprise après erreur. |
 | [#25](https://github.com/leonidaqemeqi/Solid7/issues/25) | [BE-06] Implementare `POST /api/v1/donazioni` | mouadronix | open | FAIT localement. Création 201, IN_ATTESA, destination nulle, refus 422 et persistance testés. |
 | [#26](https://github.com/leonidaqemeqi/Solid7/issues/26) | [BE-07] Implementare `PATCH /api/v1/donazioni/{id_donazione}/assegna` | mouadronix | open | À vérifier avec le responsable. |
 | [#27](https://github.com/leonidaqemeqi/Solid7/issues/27) | [FE-06] Collegare dashboard ai tre endpoint di lettura | federicodincecco-star | open | À vérifier avec le responsable. |

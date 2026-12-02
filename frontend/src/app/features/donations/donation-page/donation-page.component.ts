@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 interface Donation {
@@ -10,7 +10,7 @@ interface Donation {
   stato: string;
 }
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './donation-page.component.html',
   styleUrl: './donation-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

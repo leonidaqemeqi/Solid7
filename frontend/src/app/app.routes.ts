@@ -29,6 +29,14 @@ export const routes: Routes = [
             (m) => m.DonationPageComponent,
           ),
       },
+      {
+        path: 'coordinateur/dons',
+        title: 'Suivi des dons | Buby Solidale',
+        loadComponent: () =>
+          import('./features/donations/coordinator-donations/coordinator-donations.component').then(
+            (m) => m.CoordinatorDonationsComponent,
+          ),
+      },
       { path: '**', redirectTo: '' },
     ],
   },
