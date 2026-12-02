@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { inject, Injectable, signal } from '@angular/core';
 import { ORGANIZATION } from '../tokens/organization.token';
 import type { SiteDialog } from '../models/site-navigation.model';
@@ -5,6 +6,7 @@ import type { DialogContent, DialogLink } from '../models/dialog-content.model';
 
 @Injectable({ providedIn: 'root' })
 export class DialogService {
+  private readonly router = inject(Router);
   private readonly organization = inject(ORGANIZATION);
   private readonly current = signal<DialogContent | null>(null);
   readonly content = this.current.asReadonly();
@@ -18,24 +20,14 @@ export class DialogService {
   }
 
   donate(need?: { title: string; area: string }): void {
-    if (!need) {
-      this.show('donate');
-      return;
-    }
-    this.open({
-      title: 'Contribuer à la collecte',
-      text: `${need.title} · ${need.area}. Indiquez la quantité que vous pouvez proposer et vos disponibilités. Le bouton ouvre un brouillon dans votre messagerie.`,
-      links: [
-        this.email(
-          'Préparer un e-mail',
-          `Don alimentaire — ${need.title} — ${need.area}`,
-          `Bonjour,\n\nJe souhaite contribuer à la collecte ${need.title} à ${need.area}.\n\nQuantité :\nDisponibilités :\n`,
-        ),
-      ],
+    this.close();
+    void this.router.navigate(['/faire-un-don'], {
+      queryParams: need ? { collecte: need.title + ' · ' + need.area } : {},
     });
   }
 
   show(id: SiteDialog): void {
+    if (id === 'donate') return this.donate();
     const email = this.email('Écrire à Buby Solidale', 'Contact — Buby Solidale');
     const entries: Record<SiteDialog, DialogContent> = {
       donate: {

@@ -24,10 +24,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "node_modules/@fontsource-variable/manrope/index.css",
-              "src/styles.scss"
-            ]
+            "styles": ["node_modules/@fontsource-variable/manrope/index.css", "src/styles.scss"]
           },
           "configurations": {
             "production": {
@@ -55,6 +52,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": {
               "buildTarget": "buby-solidale:build:production"

@@ -21,6 +21,14 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/actions/actions.routes').then((m) => m.actionsRoutes),
       },
+      {
+        path: 'faire-un-don',
+        title: 'Faire un don | Buby Solidale',
+        loadComponent: () =>
+          import('./features/donations/donation-page/donation-page.component').then(
+            (m) => m.DonationPageComponent,
+          ),
+      },
       { path: '**', redirectTo: '' },
     ],
   },
