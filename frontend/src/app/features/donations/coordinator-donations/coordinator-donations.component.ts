@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -7,6 +7,7 @@ import { AppIconComponent } from '../../../shared/ui/app-icon/app-icon.component
 
 const labels = {
   IN_ATTESA: 'En attente',
+  ACCETTATA: 'Accepté',
   RITIRATA_STOCCATA: 'Réceptionné',
   DISTRIBUITA: 'Distribué',
   SCADUTA: 'Expiré',
@@ -50,6 +51,35 @@ export class CoordinatorDonationsComponent {
     ),
     { initialValue: this.loading },
   );
+  protected readonly pending = signal('');
+  protected readonly feedback = signal('');
+  protected accept(offer: Offer, count: string) {
+    if (this.pending()) return;
+    const hygiene = offer.categoria === 'Beni Prima Necessità (Igiene)';
+    const units = Number(count);
+    if (hygiene && (!Number.isSafeInteger(units) || units < 1)) {
+      this.feedback.set('Indiquez un nombre entier positif d’unités.');
+      return;
+    }
+    this.pending.set(offer.id_donazione);
+    this.feedback.set('');
+    this.http
+      .post(
+        '/api/v1/donazioni/' + encodeURIComponent(offer.id_donazione) + '/accetta',
+        hygiene ? { unita: units } : {},
+      )
+      .subscribe({
+        next: () => {
+          this.pending.set('');
+          this.feedback.set('Don accepté.');
+          this.refresh.next();
+        },
+        error: () => {
+          this.pending.set('');
+          this.feedback.set('Acceptation impossible. Réessayez.');
+        },
+      });
+  }
   protected reset() {
     this.form.reset();
     this.refresh.next();

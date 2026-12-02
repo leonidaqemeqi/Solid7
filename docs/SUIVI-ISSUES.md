@@ -76,3 +76,5 @@ Suite API proposée : #22 (points de retrait), puis #26 (affectation), pour déb
 | [#50](https://github.com/leonidaqemeqi/Solid7/issues/50) | [DEMO-AI-01] Provare la demo AI e preparare esempi sintetici | — | open | À vérifier avec le responsable. |
 | [#51](https://github.com/leonidaqemeqi/Solid7/issues/51) | [DEMO-01] Provare la demo completa due volte | mouadronix, leonidaqemeqi, federicodincecco-star | open | À vérifier avec le responsable. |
 | [#52](https://github.com/leonidaqemeqi/Solid7/issues/52) | [TL-03] Preparare la consegna e classificare il lavoro residuo | leonidaqemeqi | open | À vérifier avec le responsable. |
+
+Les dons acceptés depuis /coordinateur/dons alimentent la collecte de catégorie correspondante. Le décompte est unique par don ; la collecte hygiène utilise le nombre d’unités saisi lors de l’acceptation. Vérifié sur SQLite temporaire.

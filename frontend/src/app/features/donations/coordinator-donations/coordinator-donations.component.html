@@ -38,6 +38,7 @@
       }
     }
   </div>
+  <p role="status">{{ feedback() }}</p>
   <ul>
     @for (offer of view().offers; track offer.id_donazione) {
       <li>
@@ -50,6 +51,20 @@
         ><span class="status" [class.pending]="offer.stato === 'IN_ATTESA'">{{
           labels[offer.stato]
         }}</span>
+        @if (offer.stato === 'IN_ATTESA') {
+          <div class="approval">
+            @if (offer.categoria === 'Beni Prima Necessità (Igiene)') {
+              <label>Unités reçues<input type="number" min="1" step="1" #units /></label>
+              <button class="button" [disabled]="!!pending()" (click)="accept(offer, units.value)">
+                Accepter
+              </button>
+            } @else {
+              <button class="button" [disabled]="!!pending()" (click)="accept(offer, '')">
+                Accepter
+              </button>
+            }
+          </div>
+        }
       </li>
     }
   </ul>

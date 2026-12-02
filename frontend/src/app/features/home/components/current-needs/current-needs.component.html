@@ -37,7 +37,7 @@
         <app-icon name="chevron-right" />
       </button>
       <div class="carousel-dots" role="group" aria-label="Choisir la première collecte affichée">
-        @for (need of needs; track need.title; let index = $index) {
+        @for (need of needs(); track need.title; let index = $index) {
           <button
             type="button"
             [attr.aria-label]="need.area"
@@ -47,7 +47,7 @@
           ></button>
         }
       </div>
-      <span class="sr-only" aria-live="polite">{{ needs[active()].area }}</span>
+      <span class="sr-only" aria-live="polite">{{ needs()[active()].area }}</span>
     </div>
   </div>
   <svg class="botanical botanical-top" viewBox="0 0 270 120" aria-hidden="true">

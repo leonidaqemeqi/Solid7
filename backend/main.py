@@ -6,7 +6,7 @@ import sqlite3
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,11 @@ async def lifespan(app):
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
             schema = (ROOT / "database/buby_solidale.sql").read_text(encoding="utf-8-sig")
             db.executescript("BEGIN;\n" + schema + "\nCOMMIT;")
+        db.execute("""CREATE TABLE IF NOT EXISTS donazioni_accettate (
+            id_donazione TEXT PRIMARY KEY REFERENCES donazioni(id_donazione),
+            unita INTEGER CHECK(unita > 0),
+            accettata_il TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
         db.execute("INSERT OR IGNORE INTO donatori(id_donatore,nome_donatore) VALUES (?,?)", (DEMO_DONOR, "Donateur démo"))
     yield
 
@@ -60,7 +65,7 @@ def create_offer(offer: Offer):
 
 @app.get("/api/v1/donazioni")
 def list_offers(
-    stato: Literal["IN_ATTESA", "RITIRATA_STOCCATA", "DISTRIBUITA", "SCADUTA"] | None = None,
+    stato: Literal["IN_ATTESA", "ACCETTATA", "RITIRATA_STOCCATA", "DISTRIBUITA", "SCADUTA"] | None = None,
     id_punto_destinazione: str | None = None,
     vista: Literal["donatore", "coordinatore"] = "donatore",
 ):
@@ -76,8 +81,47 @@ def list_offers(
         conditions.append("id_punto = ?")
         values.append(id_punto_destinazione)
 
-    query = "SELECT donazioni.*, id_punto AS id_punto_destinazione FROM donazioni"
+    query = """SELECT * FROM (
+        SELECT d.id_donazione, d.id_donatore, d.id_punto, d.id_punto AS id_punto_destinazione,
+               d.categoria, d.deperibilita, d.descrizione_prodotto, d.quantita_kg,
+               d.data_ricezione, d.data_scadenza, d.rowid AS ordine,
+               CASE WHEN a.id_donazione IS NOT NULL AND d.stato = 'IN_ATTESA'
+                    THEN 'ACCETTATA' ELSE d.stato END AS stato
+        FROM donazioni d LEFT JOIN donazioni_accettate a USING (id_donazione)
+    )"""
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
     with closing(connect()) as db:
-        return [dict(row) for row in db.execute(query + " ORDER BY rowid DESC", values)]
+        return [{k: row[k] for k in row.keys() if k != "ordine"}
+                for row in db.execute(query + " ORDER BY ordine DESC", values)]
+
+
+class Acceptance(BaseModel):
+    unita: Annotated[int, Field(gt=0, strict=True)] | None = None
+
+
+@app.post("/api/v1/donazioni/{identifier}/accetta")
+def accept_offer(identifier: str, acceptance: Acceptance):
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT categoria, stato FROM donazioni WHERE id_donazione=?", (identifier,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Offre introuvable")
+        if db.execute("SELECT 1 FROM donazioni_accettate WHERE id_donazione=?", (identifier,)).fetchone():
+            return {"id_donazione": identifier, "accettata": True}
+        if row["stato"] != "IN_ATTESA":
+            raise HTTPException(409, "Cette offre ne peut plus être acceptée")
+        if row["categoria"] == "Beni Prima Necessità (Igiene)" and acceptance.unita is None:
+            raise HTTPException(422, "Indiquez le nombre d’unités")
+        db.execute("INSERT INTO donazioni_accettate(id_donazione, unita) VALUES (?,?)",
+                   (identifier, acceptance.unita))
+    return {"id_donazione": identifier, "accettata": True}
+
+
+@app.get("/api/v1/besoins/progres")
+def accepted_totals():
+    with closing(connect()) as db:
+        rows = db.execute("""SELECT categoria, ROUND(SUM(CASE WHEN categoria = 'Beni Prima Necessità (Igiene)'
+            THEN a.unita ELSE d.quantita_kg END), 3) AS quantita
+            FROM donazioni_accettate a JOIN donazioni d USING(id_donazione) GROUP BY categoria""")
+        return {row["categoria"]: row["quantita"] for row in rows}

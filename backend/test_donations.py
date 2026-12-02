@@ -106,3 +106,21 @@ class DonationApiTests(unittest.TestCase):
                 for row in rows:
                     self.assertEqual(row["id_punto_destinazione"], row["id_punto"])
         self.assertEqual(self.request(api + "?stato=UNKNOWN")[0], 422)
+
+    def test_acceptance_counts_once_and_uses_units_for_hygiene(self):
+        api = "/api/v1/donazioni"
+        _, offer = self.request(api, self.offer)
+        accept = api + "/" + offer["id_donazione"] + "/accetta"
+        progress = "/api/v1/besoins/progres"
+        self.assertEqual(self.request(progress), (200, {}))
+        for _ in range(2):
+            self.assertEqual(self.request(accept, {})[0], 200)
+        self.assertEqual(self.request(progress), (200, {"Pasta e Cereali": 4}))
+        self.assertEqual(self.request(api + "?stato=IN_ATTESA"), (200, []))
+        self.assertEqual(self.request(api + "?stato=ACCETTATA")[1][0]["stato"], "ACCETTATA")
+        category = "Beni Prima Necessità (Igiene)"
+        _, soap = self.request(api, self.offer | {"categoria": category})
+        accept = api + "/" + soap["id_donazione"] + "/accetta"
+        self.assertEqual(self.request(accept, {})[0], 422)
+        self.assertEqual(self.request(accept, {"unita": 12})[0], 200)
+        self.assertEqual(self.request(progress)[1][category], 12)

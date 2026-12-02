@@ -42,7 +42,7 @@
     @for (item of history(); track item.id_donazione) {
       <li>
         <strong>{{ item.descrizione_prodotto }}</strong> · {{ item.quantita_kg }} kg ·
-        {{ item.stato === 'IN_ATTESA' ? 'En attente' : item.stato }}
+        {{ item.stato === 'IN_ATTESA' ? 'En attente' : item.stato === 'ACCETTATA' ? 'Accepté' : item.stato }}
       </li>
     }
   </ul>
