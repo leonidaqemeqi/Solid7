@@ -1,0 +1,59 @@
+<header class="site-header" (keydown.escape)="escape()">
+  <div class="frame header-inner">
+    <b-brand />
+    <button
+      #menuTrigger
+      class="round mobile-toggle"
+      type="button"
+      aria-controls="primary-nav"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      (click)="menuOpen.set(!menuOpen()); dropdown.set('')"
+    >
+      <app-icon [name]="menuOpen() ? 'close' : 'menu'" />
+    </button>
+    <nav id="primary-nav" aria-label="Navigation principale" [class.is-open]="menuOpen()">
+      @for (item of navigation; track item.label; let i = $index) {
+        @let current = isCurrent(item);
+        <div class="nav-group" [class.current]="current">
+          <b-site-link [destination]="item" [active]="current" (selected)="selectNavigation()" />
+          @if (item.children; as links) {
+            <button
+              type="button"
+              class="nav-reveal"
+              [attr.aria-label]="'Options : ' + item.label"
+              [attr.aria-expanded]="dropdown() === item.label"
+              [attr.aria-controls]="'navigation-' + i"
+              (click)="toggleDropdown(item.label)"
+            >
+              <app-icon name="chevron" />
+            </button>
+            <div class="nav-list" [id]="'navigation-' + i" [hidden]="dropdown() !== item.label">
+              @for (link of links; track link.label) {
+                <b-site-link [destination]="link" (selected)="selectNavigation()" />
+              }
+            </div>
+          }
+        </div>
+      }
+    </nav>
+    <div class="header-actions">
+      <button
+        class="round search-toggle"
+        type="button"
+        aria-label="Rechercher"
+        (click)="closeNavigation(); search.open()"
+      >
+        <app-icon name="search" />
+      </button>
+      <button
+        class="button header-donate"
+        type="button"
+        (click)="closeNavigation(); dialogs.donate()"
+      >
+        <app-icon name="heart" /> <span>Faire un don</span>
+      </button>
+    </div>
+  </div>
+</header>
+<b-search-dialog #search />

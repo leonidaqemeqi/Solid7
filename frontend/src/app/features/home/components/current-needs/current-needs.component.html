@@ -1,0 +1,74 @@
+<section class="home-needs" id="besoins" tabindex="-1" aria-labelledby="needs-title">
+  <div class="frame needs-inner">
+    <b-section-badge>Nos besoins actuels</b-section-badge>
+    <div class="needs-heading">
+      <h2 id="needs-title">Aidez-nous à répondre aux besoins <span>de la semaine</span></h2>
+      <p>
+        Chaque contribution, même petite, nous aide à collecter les produits essentiels et à les
+        redistribuer aux familles qui en ont le plus besoin.
+      </p>
+      <button type="button" class="button button--outline" (click)="showNeeds()">
+        Voir tous les besoins <app-icon class="arrow" name="arrow" />
+      </button>
+    </div>
+
+    <div class="needs-carousel" role="group" aria-label="Collectes de la semaine">
+      <div class="needs-track" id="needs-track">
+        @for (need of orderedNeeds(); track need.title) {
+          <b-need-card [need]="need" (contribute)="dialogs.donate($event)" />
+        }
+      </div>
+      <button
+        class="round carousel-arrow previous"
+        type="button"
+        aria-label="Collecte précédente"
+        aria-controls="needs-track"
+        (click)="move(-1)"
+      >
+        <app-icon name="chevron-left" />
+      </button>
+      <button
+        class="round carousel-arrow next"
+        type="button"
+        aria-label="Collecte suivante"
+        aria-controls="needs-track"
+        (click)="move(1)"
+      >
+        <app-icon name="chevron-right" />
+      </button>
+      <div class="carousel-dots" role="group" aria-label="Choisir la première collecte affichée">
+        @for (need of needs; track need.title; let index = $index) {
+          <button
+            type="button"
+            [attr.aria-label]="need.area"
+            [attr.aria-pressed]="active() === index"
+            aria-controls="needs-track"
+            (click)="active.set(index)"
+          ></button>
+        }
+      </div>
+      <span class="sr-only" aria-live="polite">{{ needs[active()].area }}</span>
+    </div>
+  </div>
+  <svg class="botanical botanical-top" viewBox="0 0 270 120" aria-hidden="true">
+    <path
+      d="M4 62C22 10 76 25 106-12M24 28C45 30 92 32 112-14M55-8C45 9 44 14 43 23"
+      fill="none"
+      stroke="#15643b"
+      stroke-width="2"
+    />
+    <path d="M104 60C101 28 150-10 186-15h76C217 41 159 56 104 60Z" fill="#087045" />
+    <path d="M119 60c27-35 77-54 128-72h30v35c-73 7-96 35-158 37Z" fill="#69a64e" />
+    <path d="M271 24c-62 6-94 30-88 63 4 25 41 30 88 16Z" fill="#a5c955" />
+  </svg>
+  <svg class="botanical botanical-bottom" viewBox="0 0 140 105" aria-hidden="true">
+    <path
+      d="M-9 102C21 67 55 42 100 19M27 67C12 41 32 15 53 4c2 22-9 51-26 63ZM62 39c20-26 47-28 72-20-19 16-46 29-72 20ZM27 72c27-7 54 3 65 17-28 8-47-5-65-17ZM7 89c29 2 43 11 47 20"
+      fill="none"
+      stroke="#15643b"
+      stroke-width="2.1"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</section>

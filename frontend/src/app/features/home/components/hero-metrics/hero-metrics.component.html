@@ -1,0 +1,17 @@
+<ul class="metrics" [class]="'metrics--' + variant()">
+  @for (metric of items(); track metric.label) {
+    <li>
+      <span class="metric-icon"><app-icon [name]="metric.icon" /></span>
+      <span class="metric-copy">
+        <strong
+          ><b-count-up
+            [value]="metric.value"
+            [prefix]="metric.prefix ?? ''"
+            [suffix]="metric.suffix ?? ''"
+            [animate]="variant() === 'cards'"
+        /></strong>
+        <span>{{ metric.label }}</span>
+      </span>
+    </li>
+  }
+</ul>

@@ -1,0 +1,33 @@
+<section class="impact-band" id="impact" tabindex="-1" aria-labelledby="impact-title">
+  <div class="impact-backdrop" aria-hidden="true">
+    <img src="images/forest.webp" width="1500" height="788" alt="" loading="lazy" />
+  </div>
+
+  <div class="frame impact-inner">
+    <header class="impact-copy">
+      <b-section-badge>Notre impact</b-section-badge>
+      <h2 id="impact-title">Des résultats concrets <span>pour la communauté</span></h2>
+      <p>
+        Grâce à nos partenaires et nos volontaires, nous transformons chaque don en un soutien réel.
+      </p>
+      <button type="button" class="button button--light" (click)="showImpact()">
+        Découvrir notre impact <app-icon class="arrow" name="arrow" />
+      </button>
+    </header>
+
+    <ul class="impact-stats" aria-label="Résultats de Buby Solidale">
+      @for (metric of impact; track metric.label; let index = $index) {
+        <li class="stat-card" [style.--stat]="index">
+          <span class="stat-icon"><app-icon [name]="metric.icon" /></span>
+          <strong class="stat-number">
+            <b-count-up [value]="metric.value" [animate]="true" />
+            @if (metric.suffix; as unit) {
+              <span class="stat-unit">{{ unit.trim() }}</span>
+            }
+          </strong>
+          <span class="stat-label">{{ metric.label }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

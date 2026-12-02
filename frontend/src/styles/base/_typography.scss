@@ -1,0 +1,28 @@
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.033em;
+  line-height: 1.05;
+  -webkit-text-stroke: 0.012em currentColor;
+}
+h1 .underline {
+  letter-spacing: normal;
+}
+h2 {
+  font-size: 1.66rem;
+}
+h3 {
+  font-size: 1.03rem;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

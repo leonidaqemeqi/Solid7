@@ -1,0 +1,95 @@
+<div class="home-top">
+  <section class="hero" id="accueil" tabindex="-1" aria-labelledby="home-title">
+    <div class="frame hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker">Ensemble contre le gaspillage</p>
+        <h1 id="home-title">
+          <span>De la solidarité</span>
+          <span>pour une communauté</span>
+          <span class="hero-accent"
+            >plus forte
+            <svg viewBox="0 0 304 23" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M3 19C55 12 172-1 282 3c16 1 22 5 19 10-2 4-10 5-23 4C174 11 89 19 3 22Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+        </h1>
+        <p class="hero-description">
+          Nous récupérons les excédents alimentaires et les redistribuons aux familles dans le
+          besoin. Ensemble, nous construisons une communauté plus solidaire et responsable.
+        </p>
+        <div class="actions-row hero-actions">
+          <button class="button" type="button" (click)="dialogs.donate()">
+            <app-icon name="heart" /> Contribuer maintenant <app-icon class="arrow" name="arrow" />
+          </button>
+          <button class="button button--outline" type="button" (click)="dialogs.show('volunteer')">
+            <app-icon name="volunteers" /> Devenir bénévole
+          </button>
+        </div>
+        <b-metrics [items]="highlights" variant="mini" />
+      </div>
+
+      <div class="hero-visual">
+        <div class="gallery">
+          <figure class="tile lead">
+            <img
+              src="images/about-hero.webp"
+              width="720"
+              height="480"
+              alt="Une bénévole tient une caisse de légumes frais"
+              fetchpriority="high"
+            />
+          </figure>
+          <figure class="tile connection">
+            <img
+              src="images/news-hero.webp"
+              width="720"
+              height="480"
+              alt="Une bénévole prépare la collecte à Torino"
+              loading="lazy"
+            />
+          </figure>
+          <figure class="tile teamwork">
+            <img
+              src="images/sunset-hero.webp"
+              width="720"
+              height="405"
+              alt="Des bénévoles réunis au coucher du soleil"
+              loading="lazy"
+            />
+          </figure>
+          <figure class="tile provisions">
+            <img
+              src="images/packing-hero.webp"
+              width="720"
+              height="369"
+              alt="Des produits sont préparés pour la distribution"
+              loading="lazy"
+            />
+          </figure>
+          <figure class="tile delivery">
+            <img
+              src="images/distribution.webp"
+              width="1000"
+              height="563"
+              alt="Une bénévole remet un colis alimentaire"
+              loading="lazy"
+            />
+          </figure>
+        </div>
+        <i class="rays gallery-rays" aria-hidden="true"></i>
+        <a class="gallery-cta" routerLink="/" fragment="mission">
+          <span class="gallery-cta-leaf"><app-icon name="sustainability" /></span>
+          <span>Rejoignez notre action solidaire</span>
+          <span class="gallery-cta-arrow"><app-icon class="arrow" name="arrow" /></span>
+        </a>
+        <button class="gallery-play" type="button" (click)="playImpact()">
+          <app-icon name="play" /> Voir notre impact
+        </button>
+      </div>
+    </div>
+  </section>
+  <b-solidarity-pillars [items]="pillars" />
+</div>

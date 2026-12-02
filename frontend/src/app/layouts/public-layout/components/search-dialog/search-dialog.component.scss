@@ -1,0 +1,18 @@
+dialog {
+  max-width: 25rem;
+}
+ul {
+  padding: 0;
+  list-style: none;
+  margin: 0.4rem 0 0;
+}
+li {
+  border-bottom: 1px solid var(--pale);
+}
+b-site-link {
+  display: block;
+  padding: 0.52rem 0.32rem;
+}
+.empty {
+  padding: 0.75rem 0.32rem;
+}

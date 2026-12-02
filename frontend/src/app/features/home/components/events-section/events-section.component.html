@@ -1,0 +1,54 @@
+<section id="evenements" aria-labelledby="events-title">
+  <div class="frame">
+    <header>
+      <span class="badge"><span aria-hidden="true">▦</span> Actualités &amp; Événements</span>
+      <h2 id="events-title">Nos prochains événements</h2>
+      <p>Rejoignez nos actions solidaires, nos collectes et nos rencontres avec la communauté.</p>
+    </header>
+    <div class="events">
+      @for (event of events; track event.date) {
+        <article>
+          <img [src]="'images/' + event.image" loading="lazy" alt="" />
+          <div class="copy">
+            <time [attr.datetime]="event.date"
+              ><span aria-hidden="true">▦</span> {{ event.dateLabel }}</time
+            >
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.summary }}</p>
+            <div class="meta">
+              <span><i aria-hidden="true">◷</i>{{ event.hours }}</span
+              ><span><app-icon name="pin" />{{ event.venue }}</span>
+            </div>
+            <button
+              class="details"
+              [attr.aria-label]="'Voir les détails : ' + event.title"
+              (click)="details(event)"
+            >
+              <app-icon name="arrow" /> Voir les détails
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+    <button class="button all" (click)="agenda.showModal()">
+      Voir tous les événements <app-icon name="arrow" />
+    </button>
+    <dialog #agenda aria-labelledby="agenda-title">
+      <div class="agenda-heading">
+        <h3 id="agenda-title">Tous les événements</h3>
+        <button class="round" aria-label="Fermer" (click)="agenda.close()">
+          <app-icon name="close" />
+        </button>
+      </div>
+      <ul>
+        @for (event of events; track event.date) {
+          <li>
+            <time [attr.datetime]="event.date">{{ event.dateLabel }}</time>
+            <h4>{{ event.title }}</h4>
+            <p>{{ event.hours }} · {{ event.venue }}</p>
+          </li>
+        }
+      </ul>
+    </dialog>
+  </div>
+</section>

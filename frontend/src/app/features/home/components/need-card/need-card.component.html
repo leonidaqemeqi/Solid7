@@ -1,0 +1,51 @@
+@let item = need();
+<article class="card">
+  <div class="need-photo">
+    <img
+      [src]="'images/' + item.image.src + '.webp'"
+      [width]="item.image.width"
+      [height]="item.image.height"
+      [style.object-position]="item.image.focus"
+      alt=""
+      loading="lazy"
+    />
+    <span class="need-area"><app-icon name="pin" /> {{ item.area }}</span>
+    <svg viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 19C71-15 177 22 241 20c57-2 90-26 119 0v8H0Z" fill="currentColor" />
+    </svg>
+  </div>
+  <div class="card-body">
+    <div class="need-heading">
+      <span class="need-icon"><app-icon [name]="item.icon" /></span>
+      <div>
+        <h3 lang="it">{{ item.title }}</h3>
+        <p>{{ item.description }}</p>
+      </div>
+    </div>
+    <div class="need-meter">
+      <div class="need-count">
+        <span
+          ><strong>{{ item.current }}</strong> / {{ item.target }} {{ item.unit }}</span
+        >
+        <span class="need-percent">{{ percentage() }}%</span>
+      </div>
+      <div
+        class="progress"
+        role="progressbar"
+        [attr.aria-label]="item.title"
+        [attr.aria-valuenow]="percentage()"
+        [attr.aria-valuetext]="item.current + ' sur ' + item.target + ' ' + item.unit"
+      >
+        <span [style.--progress]="percentage() + '%'"></span>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="button"
+      (click)="contribute.emit(item)"
+      [attr.aria-label]="'Contribuer : ' + item.title"
+    >
+      Contribuer <app-icon class="arrow" name="arrow" />
+    </button>
+  </div>
+</article>

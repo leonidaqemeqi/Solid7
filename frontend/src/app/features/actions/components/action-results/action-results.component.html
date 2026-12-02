@@ -1,0 +1,52 @@
+<div class="frame">
+  <section class="banner">
+    <div>
+      <h2>Envie de vous engager à nos côtés ?</h2>
+      <p>Devenez bénévole et participez concrètement à nos actions sur le terrain.</p>
+      <button class="button" (click)="dialogs.show('volunteer')">
+        Devenir volontaire <app-icon name="arrow" />
+      </button>
+    </div>
+    <b-organic-image
+      src="images/team.webp"
+      alt="Notre équipe de volontaires"
+      [width]="760"
+      [height]="428"
+      shape="wide"
+    />
+  </section>
+  <section>
+    <b-section-badge>Notre impact</b-section-badge>
+    <div class="heading">
+      <h2>Des résultats concrets</h2>
+      <button class="report" (click)="report()">
+        Voir notre rapport d’impact <app-icon name="arrow" />
+      </button>
+    </div>
+    <ul class="metrics">
+      @for (m of metrics; track m.label) {
+        <li>
+          <app-icon [name]="m.icon" />
+          <div>
+            <strong
+              >{{ m.value.toLocaleString('fr-FR')
+              }}{{ m.icon === 'donation-boxes' ? ' kg' : '' }}</strong
+            ><span>{{ m.label }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+  <section>
+    <b-section-badge>Notre démarche</b-section-badge>
+    <h2>Comment nous agissons ?</h2>
+    <ol>
+      @for (s of steps; track s.title) {
+        <li>
+          <app-icon [name]="s.icon" /><strong>{{ $index + 1 }}. {{ s.title }}</strong
+          >{{ s.text }}
+        </li>
+      }
+    </ol>
+  </section>
+</div>

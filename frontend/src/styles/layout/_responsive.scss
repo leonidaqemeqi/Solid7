@@ -1,0 +1,107 @@
+@use '../abstracts/breakpoints';
+
+@media (max-width: breakpoints.$tablet) {
+  .metrics--mini {
+    gap: 0.6rem;
+  }
+}
+@media (max-width: breakpoints.$navigation) {
+  :root {
+    --header-offset: 4.35rem;
+  }
+}
+@media (max-width: breakpoints.$compact) {
+  :root {
+    font-size: var(--font-size-compact);
+  }
+  h2 {
+    font-size: 1.47rem;
+  }
+  .split {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+  }
+  .photo-organic {
+    height: clamp(11rem, 56vw, 16rem);
+  }
+  .cards,
+  .cards--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.72rem;
+  }
+  .section-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .steps {
+    gap: 0.2rem;
+    font-size: 0.69rem;
+  }
+  .step-arrow {
+    font-size: 1.12rem;
+    top: 0.9rem;
+    right: -0.49rem;
+  }
+  .bubble {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.38rem;
+  }
+  .metrics--mini {
+    width: 100%;
+    gap: 0.37rem;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-top: 0.9rem;
+    font-size: 0.63rem;
+  }
+  .metrics--mini li {
+    gap: 0.27rem;
+  }
+  .metrics--mini strong {
+    font-size: 0.84rem;
+  }
+  .metrics--mini .metric-icon {
+    width: 1.45rem;
+    height: 1.45rem;
+    font-size: 0.94rem;
+  }
+  .metrics--cards {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics--cards li {
+    min-height: 6.5rem;
+  }
+}
+@media (max-width: 365px) {
+  .button {
+    padding-inline: 0.78rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-timeline: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.001ms !important;
+  }
+}
+.metrics--cards li:nth-child(3) .metric-copy > span {
+  max-width: 6.4em;
+}
+@media (max-width: breakpoints.$compact) {
+  main .button {
+    min-height: 2.35rem;
+  }
+  .link-button {
+    min-height: 1.7rem;
+  }
+}

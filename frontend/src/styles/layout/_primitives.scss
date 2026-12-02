@@ -1,0 +1,149 @@
+.frame {
+  width: var(--frame-width);
+  margin-inline: auto;
+}
+.sr-only,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  z-index: 20;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: var(--yellow);
+  padding: 0.6rem 1rem;
+  border-radius: 0.4rem;
+}
+.shape-defs {
+  position: absolute;
+  pointer-events: none;
+}
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+}
+.button,
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.54rem;
+  flex-shrink: 0;
+  font-weight: var(--weight-heavy);
+  line-height: 1.08;
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast);
+}
+.button {
+  background: var(--yellow);
+  color: #071d17;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: clamp(14px, 0.8rem, 16px);
+  min-height: 42px;
+  padding: 0.64rem 1.22rem;
+  width: fit-content;
+}
+.button:hover {
+  background: #ffda3d;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.button:active {
+  transform: translateY(0) scale(0.98);
+}
+.button app-icon {
+  font-size: 1.05rem;
+}
+.button--outline {
+  background: transparent;
+  border-color: #247761;
+}
+.button--outline:hover {
+  background: var(--pale);
+}
+.button--light {
+  background: transparent;
+  color: var(--white);
+  border-color: var(--white);
+}
+.button--light:hover {
+  background: var(--white);
+  color: var(--dark);
+}
+.arrow {
+  transition: translate var(--motion-fast) ease;
+}
+:is(.button, .link-button):hover .arrow {
+  translate: 0.16rem;
+}
+.round {
+  border-radius: var(--radius-circle);
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-grid;
+  place-items: center;
+  background: var(--pale);
+}
+.round:hover {
+  background: #cfe7c5;
+}
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.62rem 1rem;
+}
+.eyebrow {
+  background: var(--pale);
+  border-radius: var(--radius-pill);
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.55rem;
+  font-size: 0.66rem;
+  line-height: 1.05;
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+}
+.eyebrow app-icon {
+  color: var(--green);
+  font-size: 0.92rem;
+}
+.rays {
+  position: absolute;
+  width: 1.6rem;
+  height: 0.24rem;
+  border-radius: 1rem;
+  background: var(--yellow);
+  transform: rotate(-39deg);
+  pointer-events: none;
+}
+.rays::before,
+.rays::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  width: 0.99rem;
+  height: inherit;
+  border-radius: inherit;
+  right: 0.93rem;
+  bottom: 0.64rem;
+  transform: rotate(-32deg);
+}
+.rays::after {
+  bottom: -0.62rem;
+  right: 0.05rem;
+  transform: rotate(38deg);
+}

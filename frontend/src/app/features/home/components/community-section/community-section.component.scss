@@ -1,0 +1,93 @@
+@use '../../../../../styles/abstracts/breakpoints';
+
+.community-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.community-wrap::before,
+.community-wrap::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: var(--pale);
+  opacity: 0.76;
+  pointer-events: none;
+}
+.community-wrap::before {
+  width: 5.2rem;
+  height: 11.5rem;
+  left: 0;
+  bottom: 0.55rem;
+  border-radius: 0 98% 40% 0 / 0 35% 58% 0;
+}
+.community-wrap::after {
+  width: 5.2rem;
+  height: 11.2rem;
+  right: 0;
+  bottom: 0;
+  border-radius: 95% 0 0 50% / 52% 0 0 56%;
+}
+.home-join {
+  grid-template-columns: 38% 1fr;
+  gap: var(--layout-gap);
+  margin-top: var(--space-1);
+}
+.home-join .photo-organic {
+  height: 10.15rem;
+  --photo-focus: 15%;
+  margin-inline-start: -0.72rem;
+}
+.home-join h2 {
+  font-size: 1.34rem;
+  position: relative;
+  width: fit-content;
+}
+.home-join h2 .rays {
+  top: -0.43rem;
+  right: -2.65rem;
+}
+.home-join p {
+  font-size: clamp(15px, 1.1vw, 18px);
+  max-width: 58ch;
+  line-height: 1.3;
+}
+.home-join .actions-row {
+  margin-top: var(--space-1);
+  gap: 0.62rem 1.34rem;
+}
+.home-join .button {
+  padding-block: var(--space-2);
+}
+@media (min-width: 851px) {
+  .home-join .stack {
+    translate: 0 -0.44rem;
+  }
+  .home-join .button {
+    padding-inline: 0.92rem;
+  }
+}
+@media (max-width: breakpoints.$tablet) {
+  .home-join {
+    gap: 2.6rem;
+  }
+  .home-join h2 .rays {
+    right: -1.4rem;
+  }
+}
+@media (max-width: breakpoints.$compact) {
+  .home-join {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding-bottom: 1rem;
+  }
+  .home-join .photo-organic {
+    height: 11rem;
+    margin-inline: 0;
+  }
+  .home-join .stack {
+    grid-row: 1;
+  }
+  .home-join h2 .rays {
+    display: none;
+  }
+}

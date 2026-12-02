@@ -1,0 +1,125 @@
+<footer class="site-footer" id="pied-de-page">
+  <svg class="footer-leaves" viewBox="0 0 220 290" aria-hidden="true">
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path
+        d="M24 284c39-59 51-125 52-235m-4 127c17-41 38-71 88-99m-96 124c-6-44-25-66-52-86m57 69c34-6 69-2 99 15M48 241c20-31 45-53 77-72"
+      />
+      <path
+        d="M76 104c-13-23-8-50 13-75 7 28 1 54-13 75Zm-4 55c-27-15-39-45-36-73 26 17 42 45 36 73Zm37-17c8-33 35-53 70-61-12 30-32 58-70 61Zm25 56c22-13 43-12 66 8-24 8-48 5-66-8Zm-34-10c8-25 24-37 47-42-5 24-24 40-47 42Z"
+      />
+      <path
+        d="M11 280c14-35 12-73-6-116m7 116c23-19 35-39 40-64m-12 70c30-13 62-18 97-10m-88 11c37 4 59 19 75 28"
+      />
+    </g>
+  </svg>
+  <svg class="footer-crate" viewBox="0 0 412 225" aria-hidden="true">
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path
+        d="m52 109 96 10 183-28 37 15v80l-177 32L52 197Zm0 0 139 24 177-27m-177 27v85M53 138l138 25 176-30M53 171l138 25 176-31m-290-44v78m273-88v80"
+      />
+      <path
+        d="M102 116c-24-9-33-23-28-39 4-14 25-18 35-5 6-14 24-13 34-3 15 18-7 41-15 48m-19-45c-5-8-3-15 2-23 7 7 7 16-2 23m45 46c-16-13-18-36-2-45 14-9 32-5 38 9 8-17 30-17 39-2 8 13-2 29-20 41m-19-38c-10-9-17-20-15-37 20 5 26 19 15 37m46 24c-9-13-10-34 2-42 9-7 23-5 31 5 5-17 22-24 36-16 20 13 13 37-1 48"
+      />
+      <path
+        d="M247 62c-13-20-10-35 8-49 10 17 8 37-8 49Zm18 9c5-30 30-42 52-35-9 22-33 36-52 35Zm-36-8c-18-4-29-15-34-34 22-2 38 13 34 34ZM12 204c30-5 57-3 91 5m169 9c42-3 85-13 126-8m-76-12c18-19 39-26 71-29"
+      />
+    </g>
+  </svg>
+
+  <div class="frame footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <b-brand [light]="true" />
+        <p>Moins de gaspillage.<br />Plus de solidarité.</p>
+        <div class="footer-social">
+          <h2>Suivez-nous</h2>
+          <div class="socials">
+            @for (profile of organization.social; track profile.label) {
+              <a [href]="profile.url" [attr.aria-label]="profile.label"
+                ><app-icon [name]="profile.icon"
+              /></a>
+            } @empty {
+              <button
+                type="button"
+                aria-label="Réseaux sociaux de Buby Solidale"
+                (click)="dialogs.show('social')"
+              >
+                @for (profile of socials; track profile.icon) {
+                  <app-icon [name]="profile.icon" />
+                }
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <nav class="footer-column" aria-labelledby="footer-links">
+        <h2 id="footer-links">Liens utiles</h2>
+        <ul class="footer-links">
+          @for (item of useful; track item.label) {
+            <li><b-site-link [destination]="item" /></li>
+          }
+        </ul>
+      </nav>
+
+      <div class="footer-column footer-participation">
+        <h2>S’impliquer</h2>
+        <ul class="footer-opportunities">
+          @for (item of opportunities; track item.label) {
+            <li>
+              <button type="button" (click)="dialogs.show(item.dialog)">
+                <img [src]="'images/' + item.image" width="64" height="64" loading="lazy" alt="" />
+                <span>{{ item.label }} <app-icon class="arrow" name="arrow" /></span>
+              </button>
+            </li>
+          }
+        </ul>
+        <ul class="footer-links footer-partner-links">
+          @for (item of participation; track item.label) {
+            <li><b-site-link [destination]="item" /></li>
+          }
+        </ul>
+      </div>
+
+      <div class="footer-column footer-contact">
+        <h2>Contact</h2>
+        <address>
+          <button type="button" (click)="dialogs.show('contact')">
+            <span class="contact-icon"><app-icon name="pin" /></span>
+            <span><strong>Adresse</strong>{{ organization.city }}</span>
+          </button>
+          <a [href]="'mailto:' + organization.email">
+            <span class="contact-icon"><app-icon name="mail" /></span>
+            <span><strong>E-mail</strong>{{ organization.email }}</span>
+          </a>
+          <a [href]="organization.phoneHref">
+            <span class="contact-icon"><app-icon name="phone" /></span>
+            <span><strong>Téléphone</strong>{{ organization.phone }}</span>
+          </a>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-end">
+      <p>© 2026 {{ organization.name }}. Tous droits réservés.</p>
+      <div class="footer-legal">
+        <button type="button" (click)="dialogs.show('privacy')">
+          Politique de confidentialité
+        </button>
+        <button type="button" (click)="dialogs.show('legal')">Mentions légales</button>
+      </div>
+    </div>
+  </div>
+</footer>

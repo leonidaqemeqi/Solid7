@@ -1,0 +1,128 @@
+.frame {
+  padding-block: var(--space-8);
+}
+section + section {
+  margin-top: var(--space-8);
+}
+h2 {
+  font-size: clamp(25px, 2.4vw, 38px);
+}
+.banner {
+  overflow: hidden;
+  background: var(--green);
+  color: white;
+  border-radius: var(--space-8);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-6);
+  padding-inline: 6% 3%;
+}
+.banner > div {
+  padding-block: var(--space-6);
+}
+.banner p {
+  margin-block: 0.45rem 1rem;
+  max-width: 36ch;
+}
+.banner b-organic-image {
+  height: auto;
+  aspect-ratio: 2;
+  --photo-focus: 20%;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.report {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+ul {
+  grid-template-columns: repeat(4, 1fr);
+}
+li {
+  font-size: 0.8rem;
+}
+.metrics li {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--white);
+  border: 1px solid var(--pale);
+  border-radius: var(--radius-card);
+  padding: 1rem 0.5rem;
+}
+.metrics strong {
+  font-size: 1.35rem;
+}
+.metrics span,
+ol strong {
+  display: block;
+}
+li app-icon {
+  display: inline-grid;
+  place-items: center;
+  background: var(--pale);
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.55rem;
+}
+ol {
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+}
+ol li {
+  position: relative;
+}
+ol li:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -0.65rem;
+  top: 0.3rem;
+  color: var(--yellow);
+  font-size: 1.6rem;
+}
+@media (max-width: 850px) {
+  ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .banner {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .banner b-organic-image {
+    max-height: 210px;
+  }
+  .metrics li {
+    flex-direction: column;
+    text-align: center;
+  }
+  ol {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 1rem;
+  }
+  ol li::after {
+    display: none;
+  }
+}

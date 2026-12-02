@@ -1,0 +1,13 @@
+<section class="frame impact-strip" aria-label="Buby Solidale en chiffres">
+  <ul>
+    @for (metric of metrics; track metric.label) {
+      <li>
+        <app-icon [name]="metric.icon" />
+        <strong
+          ><b-count-up [value]="metric.value" [suffix]="metric.suffix" [animate]="true"
+        /></strong>
+        <span>{{ metric.label }}</span>
+      </li>
+    }
+  </ul>
+</section>

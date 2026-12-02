@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  color: var(--green);
+}
+:host(.light) {
+  color: var(--white);
+}
+.brand {
+  font-size: var(--brand-size, 1.04rem);
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-weight: var(--weight-black);
+  line-height: 0.91;
+  letter-spacing: -0.04em;
+}
+.brand svg {
+  width: var(--brand-mark-size, 2.33rem);
+  height: var(--brand-mark-size, 2.33rem);
+  margin-inline-end: 0.27rem;
+}
+.brand-yellow {
+  fill: var(--yellow);
+}
+.brand-leaves {
+  fill: currentColor;
+}

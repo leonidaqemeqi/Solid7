@@ -1,0 +1,114 @@
+@use '../../../../../styles/abstracts/breakpoints';
+
+.about-hero {
+  isolation: isolate;
+  position: relative;
+  padding-block: clamp(24px, 3.15vw, 52px) clamp(20px, 2.8vw, 46px);
+  background: url('/images/home-wave.svg') center bottom / 100% 55% no-repeat;
+}
+.about-hero-inner {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(24px, 4vw, 66px);
+}
+.about-copy {
+  animation: rise var(--motion-entrance) var(--ease-out) both;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: var(--space-4);
+  font-size: 0.73rem;
+  font-weight: var(--weight-bold);
+}
+.crumb a:hover {
+  text-decoration: underline;
+}
+h1 {
+  font-size: clamp(38px, 4.15vw, 67px);
+  line-height: 1.03;
+}
+h1 span {
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+}
+h1 svg {
+  position: absolute;
+  z-index: -1;
+  width: 105%;
+  height: 0.55em;
+  left: 0;
+  bottom: -0.37em;
+  color: var(--yellow);
+  clip-path: inset(0 100% 0 0);
+  animation: home-brush 0.6s 0.2s ease-out forwards;
+}
+.rays {
+  top: 0.06em;
+  right: -0.94em;
+}
+p {
+  max-width: 35ch;
+  margin-top: clamp(20px, 3vw, 38px);
+  font-size: clamp(16px, 1.65vw, 23px);
+  line-height: 1.42;
+}
+.hero-visual {
+  position: relative;
+  isolation: isolate;
+  animation: home-photo-in 0.72s ease-out both;
+}
+.hero-visual::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 79%;
+  top: -4%;
+  width: 58%;
+  height: 101%;
+  background: var(--green);
+  border-radius: 69% 25% 0 61% / 65% 31% 0 45%;
+  rotate: -22deg;
+}
+b-organic-image {
+  height: clamp(260px, 33vw, 505px);
+  --backing-inset: 10% -1% 13% -7%;
+  --photo-focus: 41%;
+}
+@media (max-width: breakpoints.$compact) {
+  .about-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 27px;
+  }
+  .hero-visual {
+    margin-inline: 9px;
+  }
+  b-organic-image {
+    height: clamp(210px, 60vw, 350px);
+  }
+  .rays {
+    right: -0.65em;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-hero {
+    overflow: clip;
+    background-size: min(100%, 1680px) 55%;
+  }
+  .hero-visual::before {
+    width: 42%;
+    height: 85%;
+    top: 3%;
+  }
+  b-organic-image {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    --photo-focus: 25%;
+  }
+  h1 { font-size: clamp(48px, 4.1vw, 60px); }
+}

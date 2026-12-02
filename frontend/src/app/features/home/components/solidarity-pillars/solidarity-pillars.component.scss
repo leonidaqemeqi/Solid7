@@ -1,0 +1,81 @@
+@use '../../../../../styles/abstracts/breakpoints';
+
+:host {
+  display: block;
+}
+.promise-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0.68rem auto 0;
+  padding: 0.85rem 1rem;
+  list-style: none;
+  background: linear-gradient(170deg, var(--dark), #007352);
+  color: var(--white);
+  width: min(61%, 54rem);
+  border-radius: 8rem;
+  font-size: 0.81rem;
+}
+.promise-band::before {
+  content: '';
+  position: absolute;
+  left: -3.3rem;
+  bottom: 0.6rem;
+  width: 4rem;
+  height: 2.65rem;
+  background: url('/images/pillar-leaf.svg') center/contain no-repeat;
+}
+li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.84rem;
+  position: relative;
+}
+li + li::before {
+  content: '';
+  width: 1px;
+  background: #ffffffa8;
+  position: absolute;
+  left: 0;
+  top: 0.42rem;
+  bottom: 0.42rem;
+}
+.bubble {
+  width: 2.62rem;
+  height: 2.62rem;
+  font-size: 1.55rem;
+  margin: 0;
+}
+strong {
+  font-weight: var(--weight-heavy);
+}
+@media (min-width: 851px) {
+  .promise-band {
+    translate: 0.5rem;
+  }
+}
+@media (max-width: breakpoints.$tablet) {
+  .promise-band {
+    width: 72%;
+  }
+}
+@media (max-width: breakpoints.$compact) {
+  .promise-band {
+    width: 90%;
+    padding: 0.69rem 0.25rem;
+    font-size: 0.65rem;
+    margin-top: var(--space-1);
+  }
+  .promise-band::before {
+    display: none;
+  }
+  li {
+    gap: 0.22rem;
+  }
+  .bubble {
+    width: 1.72rem;
+    height: 1.72rem;
+    font-size: 0.94rem;
+  }
+}

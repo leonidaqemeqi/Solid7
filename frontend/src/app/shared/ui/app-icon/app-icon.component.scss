@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  width: var(--app-icon-size, var(--icon-size-inherit));
+  height: var(--app-icon-size, var(--icon-size-inherit));
+  flex: none;
+}
+
+:host([data-size='xs']) {
+  --app-icon-size: var(--icon-size-xs);
+}
+:host([data-size='sm']) {
+  --app-icon-size: var(--icon-size-sm);
+}
+:host([data-size='md']) {
+  --app-icon-size: var(--icon-size-md);
+}
+:host([data-size='lg']) {
+  --app-icon-size: var(--icon-size-lg);
+}
+:host([data-size='xl']) {
+  --app-icon-size: var(--icon-size-xl);
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+}

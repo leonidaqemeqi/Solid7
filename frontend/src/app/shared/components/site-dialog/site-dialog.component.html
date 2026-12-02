@@ -1,0 +1,49 @@
+<dialog
+  #panel
+  aria-labelledby="dialog-title"
+  (close)="dialogs.close()"
+  (click)="dismissBackdrop($event)"
+>
+  @if (dialogs.content(); as detail) {
+    <div>
+      <button
+        class="round dialog-close"
+        type="button"
+        aria-label="Fermer"
+        autofocus
+        (click)="dialogs.close()"
+      >
+        <app-icon name="close" />
+      </button>
+      <h2 id="dialog-title">{{ detail.title }}</h2>
+      @if (detail.video; as video) {
+        <video
+          class="dialog-video"
+          controls
+          playsinline
+          preload="metadata"
+          [poster]="video.poster"
+          aria-label="Présentation en images de la mission"
+        >
+          <source [src]="video.source" type="video/webm" />
+          <track kind="captions" srclang="fr" label="Français" [src]="video.captions" />
+          Votre navigateur ne peut pas lire cette vidéo.
+        </video>
+      }
+      <p>{{ detail.text }}</p>
+      @if (detail.links?.length) {
+        <div class="actions-row">
+          @for (link of detail.links; track link.label) {
+            @if (link.href) {
+              <a class="button" [href]="link.href">{{ link.label }} <app-icon name="arrow" /></a>
+            } @else if (link.section) {
+              <a class="button" routerLink="/" [fragment]="link.section" (click)="dialogs.close()"
+                >{{ link.label }} <app-icon name="arrow"
+              /></a>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</dialog>

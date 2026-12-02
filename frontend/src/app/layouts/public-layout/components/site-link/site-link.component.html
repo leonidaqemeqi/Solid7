@@ -1,0 +1,27 @@
+@if (destination().dialog; as dialog) {
+  <button type="button" (click)="selected.emit(); dialogs.show(dialog)">
+    {{ destination().label }}
+  </button>
+} @else if (destination().path; as path) {
+  <a
+    [routerLink]="path"
+    routerLinkActive=""
+    [routerLinkActiveOptions]="{
+      paths: 'exact',
+      queryParams: 'ignored',
+      matrixParams: 'ignored',
+      fragment: path === sitePaths.home ? 'exact' : 'ignored',
+    }"
+    ariaCurrentWhenActive="page"
+    (click)="selected.emit()"
+    >{{ destination().label }}</a
+  >
+} @else {
+  <a
+    [routerLink]="sitePaths.home"
+    [fragment]="destination().section"
+    [attr.aria-current]="active() ? 'location' : null"
+    (click)="selected.emit()"
+    >{{ destination().label }}</a
+  >
+}

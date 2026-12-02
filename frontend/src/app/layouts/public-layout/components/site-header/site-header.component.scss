@@ -1,0 +1,215 @@
+@use '../../../../../styles/abstracts/breakpoints';
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.site-header {
+  background: var(--paper);
+  transition: box-shadow 0.25s;
+}
+.header-inner {
+  min-height: 3.18rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+nav,
+.nav-group,
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+.header-actions {
+  gap: 0.65rem;
+}
+nav {
+  gap: 1.1rem;
+  font-size: 0.67rem;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.nav-group {
+  position: relative;
+  min-height: 3.18rem;
+  gap: 0.12rem;
+}
+.nav-group.current {
+  font-weight: var(--weight-black);
+}
+.nav-group::after {
+  position: absolute;
+  content: '';
+  height: 2px;
+  bottom: 0.65rem;
+  border-radius: 4px;
+  background: var(--yellow);
+  left: 0;
+  right: 0;
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 0.22s;
+}
+.nav-group:hover::after,
+.nav-group:focus-within::after,
+.nav-group.current::after {
+  scale: 1 1;
+}
+.nav-reveal {
+  font-size: 0.55rem;
+  width: 1rem;
+  height: 1.65rem;
+  display: grid;
+  place-items: center;
+}
+.nav-reveal app-icon {
+  transition: rotate 0.2s;
+}
+.nav-reveal[aria-expanded='true'] app-icon {
+  rotate: 180deg;
+}
+.nav-list {
+  position: absolute;
+  left: -0.7rem;
+  top: 2.65rem;
+  min-width: 9.5rem;
+  padding: 0.42rem;
+  background: var(--paper);
+  border: 1px solid var(--pale);
+  border-radius: 0.7rem;
+  box-shadow: var(--shadow);
+  z-index: 6;
+  animation: rise 0.19s ease-out both;
+}
+.nav-list b-site-link {
+  display: block;
+  padding: 0.45rem 0.53rem;
+  border-radius: 0.35rem;
+}
+.nav-list b-site-link:hover {
+  background: var(--pale);
+}
+.header-donate {
+  padding: 0.49rem 0.85rem;
+  font-size: 0.66rem;
+}
+.header-donate app-icon {
+  font-size: 0.75rem;
+}
+.round.search-toggle,
+.round.mobile-toggle {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 0.9rem;
+}
+.mobile-toggle {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-depth linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100px;
+  }
+  @keyframes header-depth {
+    to {
+      box-shadow: 0 4px 18px #003d2c13;
+    }
+  }
+}
+@media (min-width: 751px) {
+  nav {
+    margin-left: 0.5rem;
+  }
+}
+@media (max-width: breakpoints.$tablet) {
+  nav {
+    gap: 0.72rem;
+  }
+  .header-inner {
+    gap: var(--space-3);
+  }
+}
+@media (max-width: breakpoints.$navigation) {
+  .header-inner {
+    min-height: 3.95rem;
+    justify-content: initial;
+  }
+  .header-actions {
+    margin-left: auto;
+  }
+  .mobile-toggle {
+    display: grid;
+    order: 3;
+  }
+  .round.search-toggle,
+  .round.mobile-toggle {
+    width: 2.55rem;
+    height: 2.55rem;
+    font-size: 1.05rem;
+  }
+  nav {
+    display: grid;
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: calc(100% - 0.15rem);
+    background: var(--paper);
+    border-radius: 1rem;
+    padding: 0.55rem 1rem;
+    box-shadow: var(--shadow);
+    font-size: 0.9rem;
+    gap: 0;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -0.4rem;
+    transition:
+      opacity 0.2s,
+      translate var(--motion-fast),
+      visibility 0.2s;
+    max-height: calc(100dvh - 5rem);
+    overflow: auto;
+  }
+  nav.is-open {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+  }
+  .nav-group {
+    flex-wrap: wrap;
+    min-height: 2.55rem;
+    gap: 0.3rem;
+    padding: 0.14rem 0;
+  }
+  .nav-group::after {
+    bottom: 0.15rem;
+    right: auto;
+    width: 2rem;
+  }
+  .nav-reveal {
+    font-size: 0.9rem;
+    width: 2.35rem;
+    height: 2.25rem;
+  }
+  .nav-list {
+    position: static;
+    width: 100%;
+    margin-bottom: 0.2rem;
+    box-shadow: none;
+  }
+  .header-donate {
+    min-height: 2.35rem;
+  }
+}
+@media (max-width: 365px) {
+  .header-donate {
+    padding: 0.48rem 0.6rem;
+  }
+  .header-inner,
+  .header-actions {
+    gap: 0.38rem;
+  }
+}

@@ -1,0 +1,26 @@
+<section class="team" aria-labelledby="about-team-title">
+  <div class="frame team-inner">
+    <div>
+      <b-section-badge>Notre équipe</b-section-badge>
+      <h2 id="about-team-title">Une équipe engagée et passionnée</h2>
+      <p>
+        Des professionnels, des volontaires et des partenaires unis autour d’une même cause : une
+        alimentation plus juste et solidaire.
+      </p>
+      <button class="button" type="button" (click)="meetTeam()">
+        Rencontrer notre équipe <app-icon class="arrow" name="arrow" />
+      </button>
+    </div>
+    <figure>
+      <b-organic-image
+        src="images/team.webp"
+        [width]="760"
+        [height]="428"
+        shape="wide"
+        backing="right"
+        alt="L’équipe de volontaires de Buby Solidale"
+      />
+      <i class="rays" aria-hidden="true"></i>
+    </figure>
+  </div>
+</section>

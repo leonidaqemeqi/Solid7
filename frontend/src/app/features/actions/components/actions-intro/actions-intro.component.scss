@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  background: url('/images/home-wave.svg') center bottom/100% 38% no-repeat;
+}
+section {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  gap: var(--space-8);
+  align-items: center;
+  padding-block: var(--space-6);
+}
+nav {
+  font-size: 0.76rem;
+  margin-bottom: var(--space-4);
+}
+h1 {
+  font-size: clamp(2.4rem, 4vw, 3.2rem);
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.05em;
+}
+p {
+  margin-top: var(--space-4);
+  max-width: 38ch;
+}
+b-organic-image {
+  height: auto;
+  aspect-ratio: 2.1;
+  --photo-focus: 35%;
+}
+@media (max-width: 680px) {
+  section {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}

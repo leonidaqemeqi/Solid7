@@ -1,0 +1,33 @@
+<section class="frame" aria-label="Nos initiatives">
+  <div class="filters" role="group" aria-label="Filtrer les actions">
+    <button [attr.aria-pressed]="!selected()" (click)="selected.set('')">Toutes les actions</button>
+    @for (item of categories; track item.category) {
+      <button
+        [attr.aria-pressed]="selected() === item.category"
+        (click)="selected.set(item.category)"
+      >
+        <app-icon [name]="item.icon" />{{ item.category }}
+      </button>
+    }
+  </div>
+  <span class="sr-only" aria-live="polite">{{ visible().length }} actions affichées</span>
+  <div class="grid">
+    @for (item of visible(); track item.title) {
+      <article>
+        <img [src]="'images/' + item.image" alt="" loading="lazy" />
+        <div class="copy">
+          <span class="tag"><app-icon [name]="item.icon" />{{ item.category }}</span>
+          <h2>{{ item.title }}</h2>
+          <p>{{ item.summary }}</p>
+          <button
+            class="more"
+            (click)="details(item)"
+            [attr.aria-label]="'En savoir plus : ' + item.title"
+          >
+            En savoir plus <app-icon name="arrow" />
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</section>

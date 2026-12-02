@@ -1,0 +1,43 @@
+dialog {
+  width: min(92vw, 30rem);
+  max-height: 90dvh;
+  border: 1px solid var(--pale);
+  border-radius: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.65rem;
+  box-shadow: 0 1rem 4rem #00281955;
+}
+dialog[open] {
+  animation: rise 0.24s both;
+}
+dialog::backdrop {
+  background: #002e22aa;
+  backdrop-filter: blur(3px);
+}
+dialog h2 {
+  margin: 0 1.8rem 0.7rem 0;
+}
+dialog p {
+  margin-bottom: var(--space-4);
+}
+.dialog-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+}
+.dialog-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 0.7rem;
+  background: var(--dark);
+  margin-bottom: var(--space-4);
+}
+input {
+  width: 100%;
+  border: 1px solid #82968b;
+  background: transparent;
+  border-radius: 0.6rem;
+  padding: 0.57rem 0.7rem;
+}

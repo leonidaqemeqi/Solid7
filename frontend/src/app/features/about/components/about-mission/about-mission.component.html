@@ -1,0 +1,37 @@
+<section class="frame mission" aria-labelledby="about-mission-title">
+  <div class="mission-media">
+    <img
+      src="images/seedling.jpg"
+      width="1672"
+      height="941"
+      alt="Des mains protègent une jeune plante"
+      loading="lazy"
+    />
+    <button
+      class="round mission-play"
+      type="button"
+      aria-label="Regarder la vidéo sur notre mission"
+      (click)="play()"
+    >
+      <app-icon name="play" size="xl" />
+    </button>
+  </div>
+  <div class="mission-copy">
+    <b-section-badge>Notre mission</b-section-badge>
+    <h2 id="about-mission-title">Donner une seconde vie aux excédents alimentaires</h2>
+    <p>
+      Buby Solidale collecte les surplus alimentaires auprès des entreprises, les valorise et les
+      redistribue aux personnes en situation de précarité, grâce à un réseau de partenaires et de
+      volontaires.
+    </p>
+    <ul class="goals">
+      @for (goal of goals; track goal.title) {
+        <li>
+          <span class="bubble"><app-icon [name]="goal.icon" /></span
+          ><strong>{{ goal.title }}</strong
+          ><span>{{ goal.detail }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

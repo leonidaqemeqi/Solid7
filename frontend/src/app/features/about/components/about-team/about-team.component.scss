@@ -1,0 +1,54 @@
+@use '../../../../../styles/abstracts/breakpoints';
+
+.team {
+  background: url('/images/home-wave.svg') center top / 100% 42% no-repeat;
+  padding-block: clamp(12px, 2vw, 35px) clamp(22px, 3vw, 45px);
+}
+.team-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  align-items: center;
+  gap: clamp(23px, 3.9vw, 63px);
+}
+h2 {
+  margin-block: 0.53rem 0.65rem;
+  font-size: clamp(27px, 3vw, 45px);
+}
+p {
+  font-size: clamp(15px, 1.38vw, 19px);
+  line-height: 1.42;
+  max-width: 38ch;
+}
+.button {
+  margin-top: var(--space-4);
+  min-height: 44px;
+}
+figure {
+  margin: 0;
+  position: relative;
+}
+figure .rays {
+  left: 1%;
+  top: 22%;
+  rotate: -65deg;
+}
+b-organic-image {
+  height: clamp(210px, 24vw, 365px);
+  --photo-focus: 22%;
+}
+@media (max-width: breakpoints.$compact) {
+  .team-inner {
+    grid-template-columns: 1fr;
+  }
+  figure {
+    margin-inline: 9px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .team {
+    padding-block: var(--space-6) var(--space-8);
+    background-size: min(100%, 1680px) 42%;
+  }
+  b-organic-image { height: auto; aspect-ratio: 16 / 9; }
+}

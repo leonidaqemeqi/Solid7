@@ -1,0 +1,29 @@
+<dialog #panel aria-labelledby="search-title" (click)="backdrop($event)">
+  <div>
+    <button
+      class="round dialog-close"
+      type="button"
+      aria-label="Fermer la recherche"
+      (click)="close()"
+    >
+      <app-icon name="close" />
+    </button>
+    <h2 id="search-title">Rechercher sur le site</h2>
+    <label class="sr-only" for="site-query">Rechercher une rubrique</label>
+    <input
+      id="site-query"
+      type="search"
+      placeholder="Rechercher une rubrique"
+      [value]="query()"
+      (input)="query.set($event.target.value)"
+      autofocus
+    />
+    <ul aria-label="Résultats">
+      @for (item of results(); track item.label) {
+        <li><b-site-link [destination]="item" (selected)="close()" /></li>
+      } @empty {
+        <li class="empty" role="status">Aucune rubrique trouvée.</li>
+      }
+    </ul>
+  </div>
+</dialog>

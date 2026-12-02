@@ -1,0 +1,41 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 38% 25%, #f8f6ec9c, transparent 70%), var(--paper);
+}
+main {
+  display: block;
+  overflow: clip;
+}
+main:focus,
+section[tabindex='-1']:focus {
+  outline: none;
+}
+section[id],
+main[id] {
+  scroll-margin-block-start: var(--header-offset);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #166a54;
+  outline-offset: 3px;
+}
+:is(.site-footer, .impact-band) :focus-visible {
+  outline-color: var(--yellow);
+}

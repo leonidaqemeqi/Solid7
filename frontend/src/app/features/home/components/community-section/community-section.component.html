@@ -1,0 +1,34 @@
+<div class="community-wrap">
+  <section
+    class="frame home-join split"
+    id="participer"
+    tabindex="-1"
+    aria-labelledby="community-title"
+  >
+    <b-organic-image
+      src="images/team.webp"
+      [width]="760"
+      [height]="428"
+      backing="right"
+      shape="wide"
+      alt="Des volontaires de Buby Solidale sourient ensemble"
+    />
+    <div class="stack">
+      <b-section-badge>S’impliquer</b-section-badge>
+      <h2 id="community-title">
+        Rejoignez notre communauté solidaire<i class="rays" aria-hidden="true"></i>
+      </h2>
+      <p>
+        Donnez des aliments, offrez votre temps ou devenez partenaire.<br />Chaque geste compte !
+      </p>
+      <div class="actions-row">
+        <button type="button" class="button" (click)="dialogs.show('volunteer')">
+          <app-icon name="volunteers" /> Devenir volontaire <app-icon class="arrow" name="arrow" />
+        </button>
+        <button type="button" class="button button--outline" (click)="dialogs.show('partner')">
+          <app-icon name="partnerships" /> Devenir partenaire
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

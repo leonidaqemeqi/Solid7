@@ -1,0 +1,37 @@
+<section class="about" id="mission" tabindex="-1" aria-labelledby="mission-title">
+  <div class="frame about-inner">
+    <div class="about-intro">
+      <figure class="about-photo">
+        <b-organic-image
+          src="images/distribution.webp"
+          [width]="1000"
+          [height]="563"
+          alt="Une volontaire remet un colis alimentaire à une bénéficiaire"
+        />
+        <i class="rays" aria-hidden="true"></i>
+      </figure>
+
+      <div class="about-copy">
+        <b-section-badge>À propos de nous</b-section-badge>
+        <h2 id="mission-title">Un cycle solidaire <span>et responsable</span></h2>
+        <p>
+          De la collecte à la distribution, nous créons un pont entre les excédents alimentaires et
+          les besoins de notre communauté.
+        </p>
+      </div>
+    </div>
+
+    <ol class="about-process" aria-label="Les étapes du cycle solidaire">
+      @for (step of cycle; track step.title; let index = $index) {
+        <li class="process-step" [style.--step]="index">
+          <span class="process-icon"><app-icon [name]="step.icon" /></span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.detail }}</p>
+          @if (!$last) {
+            <app-icon class="process-arrow" name="arrow" />
+          }
+        </li>
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+<section class="frame values" aria-labelledby="about-values-title">
+  <div class="values-heading">
+    <div>
+      <b-section-badge>Nos valeurs</b-section-badge>
+      <h2 id="about-values-title">Les principes qui nous guident</h2>
+    </div>
+    <div class="values-controls" role="group" aria-label="Mettre en avant une valeur">
+      <button
+        class="round"
+        type="button"
+        aria-label="Valeur précédente"
+        [disabled]="active() === 0"
+        (click)="move(-1)"
+      >
+        <app-icon name="chevron-left" />
+      </button>
+      <button
+        class="round"
+        type="button"
+        aria-label="Valeur suivante"
+        [disabled]="active() === values.length - 1"
+        (click)="move(1)"
+      >
+        <app-icon name="chevron-right" />
+      </button>
+    </div>
+  </div>
+  <ul>
+    @for (value of values; track value.title; let index = $index) {
+      <li [class.is-active]="active() === index">
+        <span class="bubble"><app-icon [name]="value.icon" /></span>
+        <h3>{{ value.title }}</h3>
+        <p>{{ value.detail }}</p>
+      </li>
+    }
+  </ul>
+  <span class="sr-only" aria-live="polite">{{ values[active()].title }}</span>
+</section>

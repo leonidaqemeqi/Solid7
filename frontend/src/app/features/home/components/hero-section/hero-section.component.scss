@@ -1,0 +1,133 @@
+:host {
+  display: block;
+}
+
+.home-top {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: clamp(20px, 3vw, 42px);
+  background: radial-gradient(ellipse at 75% 46%, #f4faee, transparent 56%), var(--paper);
+}
+
+.home-top::before {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: clamp(104px, 14vw, 212px);
+  content: '';
+  background: url('/images/home-wave.svg') center / 100% 100% no-repeat;
+  opacity: 0.78;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--layout-gap);
+  margin-inline: auto;
+  padding-block: clamp(42px, 5.2vw, 84px) clamp(27px, 3.8vw, 62px);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-kicker {
+  width: fit-content;
+  margin-bottom: clamp(18px, 2vw, 30px);
+  padding-bottom: 8px;
+  border-bottom: 4px solid var(--yellow);
+  font-size: clamp(14px, 1.45vw, 20px);
+  font-weight: var(--weight-heavy);
+  line-height: 1.15;
+  animation: rise 0.45s both;
+}
+
+.hero-copy h1 {
+  margin-bottom: clamp(20px, 2vw, 31px);
+  color: #112128;
+  font-size: clamp(39px, 4.1vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.052em;
+  animation: rise var(--motion-entrance) 0.06s both;
+}
+
+.hero-copy h1 > span {
+  display: block;
+}
+
+.hero-copy h1 .hero-accent {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  color: var(--green);
+}
+
+.hero-accent svg {
+  position: absolute;
+  z-index: -1;
+  inset: auto -4% -0.1em -2%;
+  width: 106%;
+  height: 0.26em;
+  color: var(--yellow);
+  clip-path: inset(0 100% 0 0);
+  animation: home-brush 0.54s 0.28s var(--ease-out) forwards;
+}
+
+.hero-description {
+  max-width: 53ch;
+  margin-bottom: clamp(20px, 2.45vw, 35px);
+  color: #40504d;
+  font-size: clamp(16px, 1.4vw, 22px);
+  line-height: 1.52;
+  animation: rise var(--motion-entrance) 0.13s both;
+}
+
+.hero-actions {
+  gap: 10px 13px;
+  animation: rise var(--motion-entrance) 0.2s both;
+}
+.hero-actions .button {
+  min-height: 47px;
+  padding: 10px clamp(13px, 1.3vw, 21px);
+  font-size: clamp(13px, 1.2vw, 17px);
+}
+.hero-actions .button app-icon {
+  font-size: 1.1em;
+}
+
+.hero-copy b-metrics {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: clamp(16px, 2vw, 32px);
+  padding-top: 1px;
+  border-top: 1px solid #00573e27;
+}
+
+@media (max-width: 1020px) and (min-width: 861px) {
+  .hero-grid {
+    gap: 30px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(34px, 4.1vw, 45px);
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(25px, 6vw, 43px);
+    padding-block: 34px 26px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(35px, 7.1vw, 53px);
+  }
+  .hero-kicker {
+    border-bottom-width: 3px;
+  }
+  .hero-actions .button {
+    min-height: 44px;
+  }
+}

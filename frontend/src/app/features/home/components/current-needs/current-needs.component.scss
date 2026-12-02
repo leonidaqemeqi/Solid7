@@ -1,0 +1,207 @@
+.home-needs {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(2.15rem, 3.1vw, 3.5rem) clamp(1.7rem, 4vw, 3.9rem);
+  --needs-text: #14202d;
+  --needs-muted: #505b67;
+}
+.home-needs::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -4% -4.6rem auto;
+  width: min(38%, 34rem);
+  height: 7.4rem;
+  border-radius: 95% 0 0 0;
+  background: linear-gradient(150deg, #dcebc5 38%, #76ae62 68%, #167349);
+  transform: rotate(-7deg);
+}
+.needs-inner {
+  margin-inline: auto;
+}
+.needs-inner b-section-badge {
+  font-size: clamp(0.78rem, 1.17vw, 1.04rem);
+  padding: 0.48rem 0.78rem;
+  background: #e2efc9;
+}
+.needs-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.2rem, 2.5vw, 2.75rem);
+  margin-block: 0.62rem clamp(2.5rem, 4vw, 3.55rem);
+}
+.needs-heading h2 {
+  color: var(--needs-text);
+  font-size: clamp(1.95rem, 2.87vw, 2.75rem);
+  line-height: 1.035;
+}
+.needs-heading h2 span {
+  color: var(--green);
+  white-space: nowrap;
+  position: relative;
+}
+.needs-heading h2 span::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -0.36rem 13%;
+  height: 0.55rem;
+  background: var(--yellow);
+  border-radius: 70% 100% 10% 12%;
+  transform: rotate(-2.5deg) scaleY(0.65);
+}
+.needs-heading p {
+  border-inline-start: 1px solid #d5d8ce;
+  padding-inline-start: clamp(1.1rem, 2.35vw, 2.1rem);
+  color: #293644;
+  font-size: clamp(0.88rem, 1.15vw, 1.06rem);
+  line-height: 1.42;
+  max-width: 29rem;
+}
+.needs-heading .button {
+  background: var(--white);
+  border-color: var(--green);
+  font-size: clamp(0.78rem, 1.12vw, 1.05rem);
+  min-height: 2.65rem;
+  padding-inline: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+.needs-heading .button:hover {
+  background: var(--pale);
+}
+.needs-carousel {
+  position: relative;
+}
+.needs-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.8rem, 1.45vw, 1.5rem);
+}
+.carousel-arrow {
+  position: absolute;
+  top: 42%;
+  z-index: 1;
+  width: clamp(1.95rem, 3.15vw, 2.9rem);
+  height: clamp(1.95rem, 3.15vw, 2.9rem);
+  color: var(--green);
+  background: var(--white);
+  box-shadow: 0 0.45rem 0.95rem #33291c17;
+  font-size: 1.25rem;
+}
+.carousel-arrow:hover {
+  background: var(--pale);
+}
+.previous {
+  left: 0;
+  translate: -95% -50%;
+}
+.next {
+  right: 0;
+  translate: 95% -50%;
+}
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(0.9rem, 2vw, 1.8rem);
+}
+.carousel-dots button {
+  display: grid;
+  place-items: center;
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+}
+.carousel-dots button::after {
+  content: '';
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: var(--radius-circle);
+  background: #d7dad3;
+  transition:
+    background var(--motion-fast),
+    scale var(--motion-fast);
+}
+.carousel-dots button:hover::after {
+  scale: 1.14;
+}
+.carousel-dots button[aria-pressed='true']::after {
+  background: var(--green);
+}
+.botanical {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.botanical-top {
+  width: clamp(7rem, 16vw, 14rem);
+  right: 0;
+  top: 0;
+}
+.botanical-bottom {
+  width: clamp(3.4rem, 7.3vw, 6.7rem);
+  left: 0;
+  bottom: -0.45rem;
+}
+@media (max-width: 1200px) {
+  .needs-heading {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.9fr);
+    row-gap: 1.15rem;
+  }
+  .needs-heading .button {
+    grid-column: 2;
+  }
+}
+@media (max-width: 860px) {
+  .needs-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .needs-track > b-need-card:nth-child(n + 3) {
+    display: none;
+  }
+  .previous {
+    translate: -66% -50%;
+  }
+  .next {
+    translate: 66% -50%;
+  }
+}
+@media (max-width: 580px) {
+  .home-needs {
+    padding-block-start: 2rem;
+  }
+  .needs-heading {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+    margin-bottom: 1.65rem;
+  }
+  .needs-heading h2 {
+    font-size: clamp(1.6rem, 7vw, 2.15rem);
+    text-wrap: wrap;
+  }
+  .needs-heading p {
+    padding: 0;
+    border: 0;
+    margin-top: 0.2rem;
+  }
+  .needs-heading .button {
+    grid-column: 1;
+  }
+  .needs-track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .needs-track > b-need-card:nth-child(n + 2) {
+    display: none;
+  }
+  .carousel-arrow {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+  .previous {
+    translate: -40% -50%;
+  }
+  .next {
+    translate: 40% -50%;
+  }
+  .botanical-top {
+    opacity: 0.63;
+  }
+}
