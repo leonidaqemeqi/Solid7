@@ -75,3 +75,34 @@ class DonationApiTests(unittest.TestCase):
                 self.assertEqual(self.request("/api/v1/donazioni", self.offer | {key: value})[0], 422)
         self.assertEqual(self.request("/api/v1/donazioni", {} )[0], 422)
         self.assertEqual(self.request("/api/v1/donazioni"), (200, []))
+
+    def test_list_filters_and_demo_views(self):
+        from contextlib import closing
+        from main import connect
+
+        api = "/api/v1/donazioni"
+        _, pending = self.request(api, self.offer)
+        _, assigned = self.request(api, self.offer)
+        with closing(connect()) as db, db:
+            db.execute("INSERT INTO donatori VALUES ('OTHER','Test',NULL)")
+            db.execute("INSERT INTO punti_ritiro(id_punto,nome,quartiere) VALUES ('P1','Test','Nord')")
+            db.execute("""UPDATE donazioni SET stato='RITIRATA_STOCCATA', id_punto='P1',
+                          id_donatore='OTHER' WHERE id_donazione=?""", (assigned["id_donazione"],))
+
+        cases = [
+            ("", [pending]),
+            ("?vista=coordinatore", [assigned, pending]),
+            ("?vista=coordinatore&stato=IN_ATTESA", [pending]),
+            ("?vista=coordinatore&id_punto_destinazione=P1", [assigned]),
+            ("?vista=coordinatore&stato=RITIRATA_STOCCATA&id_punto_destinazione=P1", [assigned]),
+            ("?vista=coordinatore&stato=IN_ATTESA&id_punto_destinazione=P1", []),
+            ("?id_punto_destinazione=P1", []),
+        ]
+        for query, expected in cases:
+            with self.subTest(query=query):
+                status, rows = self.request(api + query)
+                self.assertEqual(status, 200)
+                self.assertEqual([r["id_donazione"] for r in rows], [r["id_donazione"] for r in expected])
+                for row in rows:
+                    self.assertEqual(row["id_punto_destinazione"], row["id_punto"])
+        self.assertEqual(self.request(api + "?stato=UNKNOWN")[0], 422)

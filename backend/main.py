@@ -59,6 +59,25 @@ def create_offer(offer: Offer):
     return {"id_donazione": identifier, "stato": "IN_ATTESA"}
 
 @app.get("/api/v1/donazioni")
-def list_offers():
+def list_offers(
+    stato: Literal["IN_ATTESA", "RITIRATA_STOCCATA", "DISTRIBUITA", "SCADUTA"] | None = None,
+    id_punto_destinazione: str | None = None,
+    vista: Literal["donatore", "coordinatore"] = "donatore",
+):
+    conditions = []
+    values = []
+    if vista == "donatore":
+        conditions.append("id_donatore = ?")
+        values.append(DEMO_DONOR)
+    if stato is not None:
+        conditions.append("stato = ?")
+        values.append(stato)
+    if id_punto_destinazione is not None:
+        conditions.append("id_punto = ?")
+        values.append(id_punto_destinazione)
+
+    query = "SELECT donazioni.*, id_punto AS id_punto_destinazione FROM donazioni"
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
     with closing(connect()) as db:
-        return [dict(row) for row in db.execute("SELECT * FROM donazioni WHERE id_donatore=? ORDER BY rowid DESC", (DEMO_DONOR,))]
+        return [dict(row) for row in db.execute(query + " ORDER BY rowid DESC", values)]
