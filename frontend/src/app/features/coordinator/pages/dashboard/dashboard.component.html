@@ -10,7 +10,9 @@
       ><a routerLink="/faire-un-don"><app-icon name="food-collection" /> Enregistrer un don</a>
     </nav>
     <div class="signature">
-      <app-icon name="food-baskets" /><strong>Récupérer,<br />valoriser, partager.</strong>
+      <img src="images/dashboard/crate.png" alt="" /><strong
+        >Récupérer,<br />valoriser, partager.</strong
+      >
     </div>
   </aside>
   <div class="workspace">
@@ -22,6 +24,8 @@
         (click)="menu.set(!menu())"
       >
         <app-icon name="menu" /></button
+      ><a class="brand mobile-brand" routerLink="/"
+        ><img src="brand.svg" alt="" />Buby<br />Solidale</a
       ><span class="space"><app-icon name="community" /> Espace coordinateur</span
       ><span class="profile"
         ><b>CM</b><span>Chiara Martini<small>Coordinatrice · Démo</small></span></span
@@ -30,10 +34,16 @@
     <main id="overview">
       <div class="intro">
         <div>
-          <h1>Tableau de bord</h1>
+          <h1>
+            <span class="desktop-title">Tableau de bord</span
+            ><span class="mobile-title">Espace coordinateur</span>
+          </h1>
           <p>Vue d’ensemble des collectes et de la redistribution alimentaire à Torino.</p>
         </div>
-        <img src="images/produce-card.webp" alt="" class="hero-photo" />
+        <picture class="hero-art"
+          ><source media="(max-width:760px)" srcset="images/dashboard/clipboard.png" />
+          <img src="images/dashboard/skyline.png" alt=""
+        /></picture>
       </div>
       <div class="shortcuts">
         <a routerLink="/faire-un-don">Nouveau don</a
@@ -61,7 +71,7 @@
       <section id="impact" aria-label="Indicateurs de démonstration" class="cards">
         @for (m of cards(); track m.label) {
           <article>
-            <app-icon [name]="m.icon" />
+            <img class="metric-photo" [src]="'images/dashboard/' + m.image + '.png'" alt="" />
             <div>
               <h2>{{ m.label }}</h2>
               <strong>{{ m.value }}{{ m.unit }}</strong
@@ -83,14 +93,12 @@
           </div>
           @for (a of visible(); track a.name) {
             <div class="stockrow">
-              <app-icon [name]="a.icon" />
+              <img class="stock-photo" [src]="'images/dashboard/' + a.image + '.png'" alt="" />
               <div>
-                <b>{{ a.name }}</b
-                ><small>{{ a.point }}</small>
+                <b>{{ a.name }}</b><small>{{ a.point }}</small>
               </div>
               <div>
-                <em>{{ a.qty }}</em
-                ><small>{{ a.detail }}</small>
+                <em>{{ a.qty }}</em><small>{{ a.detail }}</small>
               </div>
             </div>
           } @empty {
@@ -112,7 +120,14 @@
               <tbody>
                 @for (d of donations().rows.slice(0, 5); track d.id_donazione) {
                   <tr>
-                    <td>{{ d.descrizione_prodotto || d.categoria }}</td>
+                    <td>
+                      <div class="product">
+                        @if (productPhotos[d.categoria]; as photo) {
+                          <img [src]="'images/dashboard/' + photo + '.png'" alt="" />
+                        }
+                        <b>{{ d.descrizione_prodotto || d.categoria }}</b>
+                      </div>
+                    </td>
                     <td>{{ d.quantita_kg }} kg</td>
                     <td>
                       <span class="pill">{{
@@ -122,12 +137,16 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="3">Aucun don en attente.</td>
+                    <td colspan="3">
+                      <img class="state-art" src="images/dashboard/empty.png" alt="" />Aucun don en
+                      attente.
+                    </td>
                   </tr>
                 }
               </tbody>
             </table>
           } @else if (donations().state === 'error') {
+            <img class="state-art" src="images/dashboard/offline.png" alt="" />
             <p role="status">Liste des dons indisponible.</p>
             <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
           } @else {

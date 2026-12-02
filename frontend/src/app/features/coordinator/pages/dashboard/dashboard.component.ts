@@ -62,6 +62,14 @@ export class DashboardComponent {
     ),
     { initialValue: { rows: [] as Offer[], state: 'loading' } },
   );
+  protected readonly productPhotos: Record<string, string> = {
+    'Pasta e Cereali': 'meals',
+    'Frutta e Verdura': 'crate',
+    'Latticini e Formaggi': 'cheese',
+    'Prodotti da Forno': 'bread',
+    'Scatolame e Legumi': 'crate',
+    'Prodotti Infanzia': 'milk',
+  };
   protected jump(id: string) {
     this.menu.set(false);
     document.getElementById(id)?.scrollIntoView({ block: 'start' });
