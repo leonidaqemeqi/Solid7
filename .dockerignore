@@ -1,0 +1,36 @@
+# File esclusi dal contesto di build Docker (vale per entrambe le immagini).
+.git
+.gitignore
+.vscode
+.idea
+**/.DS_Store
+**/Thumbs.db
+
+# segreti e configurazione locale
+.env
+.env.*
+
+# Python
+**/__pycache__
+**/*.pyc
+**/.venv
+**/venv
+
+# database locali: nel container il DB vive nel volume /data
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-journal
+**/*.sqlite-wal
+**/*.sqlite-shm
+
+# Node / Angular: dipendenze e build vengono rifatte dentro l'immagine
+**/node_modules
+**/dist
+**/.angular
+
+# non necessari a runtime
+data-ai-engine
+docs
+frontend/design-references
+**/*.log

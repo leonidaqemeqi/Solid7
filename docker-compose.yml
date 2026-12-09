@@ -1,0 +1,42 @@
+# Buby Solidale in locale con Docker.
+#   docker compose up -d --build   →  http://localhost:7840
+# Piano e comandi: docs/docker-plan.md
+#
+# Il nome di progetto fisso evita conflitti con altri progetti Docker sullo stesso PC:
+# container, rete e volume avranno tutti il prefisso "solid7".
+name: solid7
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: solid7-api
+    restart: unless-stopped
+    environment:
+      SOLID7_DB: /data/buby.sqlite
+      # 1 = pagina /demo con accesso in un clic agli account finti @bubby.test (solo uso locale)
+      SOLID7_DEMO: ${SOLID7_DEMO:-1}
+      # 1 solo dietro HTTPS; in locale resta vuoto
+      SOLID7_SECURE_COOKIE: ${SOLID7_SECURE_COOKIE:-}
+      # password comune degli account demo (seed_demo.py / seed_admin.py); se vuota viene chiesta
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    volumes:
+      - buby-data:/data
+    # nessuna porta pubblicata: l'API si raggiunge solo dal sito (via nginx)
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: solid7-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # solo da questo PC; 7840 scelta per non scontrarsi con altri progetti (80, 8000, 8080, 8081)
+      - "127.0.0.1:${WEB_PORT:-7840}:80"
+
+volumes:
+  buby-data:
