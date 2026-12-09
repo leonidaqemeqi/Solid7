@@ -1,0 +1,52 @@
+<button
+  type="button"
+  class="round bell"
+  aria-controls="notification-panel"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="unread() ? 'Notifications, ' + unread() + ' non lue' + (unread() > 1 ? 's' : '') : 'Notifications'"
+  (click)="toggle()"
+>
+  <app-icon name="bell" />
+  @if (badge(unread()); as b) {
+    <span class="count" aria-hidden="true">{{ b }}</span>
+  }
+</button>
+
+@if (open()) {
+  <section id="notification-panel" class="panel" aria-label="Notifications">
+    <header>
+      <h2>Notifications</h2>
+      <button type="button" class="link" [disabled]="!unread()" (click)="readAll()">Tout marquer comme lu</button>
+    </header>
+
+    @if (state() === 'error' && !items().length) {
+      <p class="state" role="alert">
+        Notifications indisponibles. <button type="button" class="link" (click)="load()">Réessayer</button>
+      </p>
+    } @else if (state() === 'loading' && !items().length) {
+      <p class="state" role="status">Chargement…</p>
+    } @else {
+      <ul>
+        @for (n of items(); track n.id) {
+          <li>
+            <button type="button" class="item" [class.unread]="!n.read" (click)="pick(n)">
+              <i class="dot" [attr.data-tone]="tone(n.kind)" aria-hidden="true"></i>
+              <span class="text">
+                <b>{{ n.title }}</b>
+                @if (n.body) {<span>{{ n.body }}</span>}
+                <small>{{ ago(n.created_at) }}@if (!n.read) {<span class="sr"> · non lue</span>}</small>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="state">Rien de nouveau pour l’instant.</li>
+        }
+      </ul>
+      @if (more()) {
+        <button type="button" class="link more" [disabled]="state() === 'loading'" (click)="loadMore()">
+          {{ state() === 'loading' ? 'Chargement…' : 'Voir plus' }}
+        </button>
+      }
+    }
+  </section>
+}

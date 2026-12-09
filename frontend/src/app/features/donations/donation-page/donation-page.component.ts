@@ -1,86 +1,28 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-
-interface Donation {
-  id_donazione: string;
-  descrizione_prodotto: string;
-  quantita_kg: number;
-  stato: string;
-}
-@Component({
-  imports: [ReactiveFormsModule, RouterLink],
-  templateUrl: './donation-page.component.html',
-  styleUrl: './donation-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class DonationPageComponent {
-  private readonly http = inject(HttpClient);
-  private readonly fb = inject(FormBuilder).nonNullable;
-  protected readonly categories = [
-    'Pasta e Cereali',
-    'Frutta e Verdura',
-    'Latticini e Formaggi',
-    'Prodotti da Forno',
-    'Scatolame e Legumi',
-    'Prodotti Infanzia',
-    'Beni Prima Necessità (Igiene)',
-  ];
-  protected readonly storage = [
-    'Alta (Fresco)',
-    'Immediata',
-    'Lunga Conservazione',
-    'Media Conservazione',
-    'Non Deperibile',
-  ];
-  protected readonly form = this.fb.group({
-    categoria: ['', Validators.required],
-    deperibilita: ['', Validators.required],
-    descrizione_prodotto: [
-      inject(ActivatedRoute).snapshot.queryParamMap.get('collecte') ?? '',
-      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(250)],
-    ],
-    quantita_kg: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.001)]),
-    data_scadenza: ['', Validators.required],
-  });
-  protected readonly status = signal('');
-  protected readonly busy = signal(false);
-  protected readonly history = signal<Donation[]>([]);
-  protected readonly historyState = signal('Chargement…');
-  constructor() {
-    this.load();
-  }
-  protected load() {
-    this.historyState.set('Chargement…');
-    this.http.get<Donation[]>('/api/v1/donazioni').subscribe({
-      next: (items) => {
-        this.history.set(items);
-        this.historyState.set(items.length ? '' : 'Aucune offre enregistrée.');
-      },
-      error: () => this.historyState.set('Historique indisponible.'),
-    });
-  }
-  protected submit() {
-    if (this.busy()) return;
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      this.status.set('Vérifiez les cinq champs avant de continuer.');
-      return;
-    }
-    this.busy.set(true);
-    this.status.set('Envoi en cours…');
-    this.http.post('/api/v1/donazioni', this.form.getRawValue()).subscribe({
-      next: () => {
-        this.form.reset({ descrizione_prodotto: '' });
-        this.status.set('Votre offre a été enregistrée.');
-        this.busy.set(false);
-        this.load();
-      },
-      error: () => {
-        this.busy.set(false);
-        this.status.set('Envoi impossible. Vérifiez vos données et réessayez.');
-      },
-    });
-  }
+import {Component,computed,inject,signal} from '@angular/core';
+import {FormArray,FormControl,FormGroup,ReactiveFormsModule,Validators} from '@angular/forms';
+import {ActivatedRoute} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {ConfirmationService,MessageService} from 'primeng/api';
+import {ButtonModule} from 'primeng/button';import {ToastModule} from 'primeng/toast';import {ConfirmDialogModule} from 'primeng/confirmdialog';import {TextareaModule} from 'primeng/textarea';
+import {CategorySelectorComponent} from './category-selector/category-selector.component';
+import {DonationItemFormComponent} from './donation-item-form/donation-item-form.component';
+import {DonationSummaryComponent} from './donation-summary/donation-summary.component';
+import {OfferFormService,ItemGroup,Draft,Catalog,itemGroup,formatDate} from '../data-access/offer-form';
+@Component({imports:[ReactiveFormsModule,ButtonModule,ToastModule,ConfirmDialogModule,TextareaModule,CategorySelectorComponent,DonationItemFormComponent,DonationSummaryComponent],providers:[ConfirmationService,MessageService],templateUrl:'./donation-page.component.html',styleUrl:'./donation-page.component.scss'})
+export class DonationPageComponent{
+ private api=inject(OfferFormService);private confirm=inject(ConfirmationService);private toast=inject(MessageService);private route=inject(ActivatedRoute);
+ protected catalog=signal<Catalog|null>(null);protected active=signal(0);protected drafts=signal<Draft[]>([]);protected selected=computed(()=>this.drafts()[this.active()]?.category||'');
+ protected busy=signal(false);protected error=signal('');protected success=signal('');
+ protected items=new FormArray<ItemGroup>([]);protected form=new FormGroup({items:this.items,notes:new FormControl('',{nonNullable:true,validators:Validators.maxLength(500)})});
+ private lastBody='';private key='';
+ constructor(){this.items.valueChanges.pipe(takeUntilDestroyed()).subscribe(()=>this.drafts.set(this.items.getRawValue()));this.load()}
+ protected load(){this.error.set('');this.api.catalog().subscribe({next:c=>{this.catalog.set(c);if(!this.items.length)this.items.push(itemGroup(c.categories[0],this.route.snapshot.queryParamMap.get('collection')||''))},error:()=>this.error.set('Impossible de charger le catalogue. Vérifiez votre accès et réessayez.')})}
+ protected choose(code:string){this.items.at(this.active()).controls.category.setValue(code);this.success.set('')}
+ protected add(){if(this.items.length>=30)return;this.items.push(itemGroup(this.selected()));this.active.set(this.items.length-1);this.success.set('')}
+ protected remove(i:number){if(this.items.length<=1)return;this.items.removeAt(i);this.active.set(Math.min(i,this.items.length-1))}
+ protected review(){if(this.busy())return;this.error.set('');this.success.set('');if(this.form.invalid){this.form.markAllAsTouched();this.error.set('Vérifiez les produits avant l’envoi.');return}
+ this.confirm.confirm({header:'Confirmer votre don',message:'Envoyer cette offre de '+this.items.length+' produit(s) à notre équipe ?',acceptLabel:'Confirmer',rejectLabel:'Revenir',accept:()=>this.submit()})}
+ private submit(){if(this.busy()||this.form.invalid)return;const body={notes:this.form.controls.notes.value.trim(),items:this.items.getRawValue().map(i=>({categoria:i.category,descrizione_prodotto:i.description.trim(),quantity:i.quantity!,unit:i.unit,quantita_kg:i.unit==='kg'?i.quantity!:i.weight!,deperibilita:i.storage,data_scadenza:formatDate(i.expiry!)}))};const serialized=JSON.stringify(body);
+ if(serialized!==this.lastBody){this.key=crypto.randomUUID();this.lastBody=serialized}
+ this.busy.set(true);this.api.submit({...body,request_id:this.key}).subscribe({next:r=>{this.busy.set(false);this.success.set('Offre nº '+r.batch_id+' enregistrée · '+r.donation_ids.length+' produit(s).');this.toast.add({severity:'success',summary:'Offre enregistrée',detail:this.success()});this.items.clear();this.items.push(itemGroup(this.catalog()!.categories[0]));this.active.set(0);this.form.controls.notes.reset();this.form.markAsPristine();this.form.markAsUntouched();this.lastBody=''},error:()=>{this.busy.set(false);this.error.set('Envoi non confirmé. Vos produits sont conservés. Réessayez.');this.toast.add({severity:'error',summary:'Envoi non confirmé',detail:'Vos données sont conservées.'})}})}
 }

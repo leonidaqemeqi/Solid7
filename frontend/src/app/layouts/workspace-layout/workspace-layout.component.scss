@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  background: var(--paper);
+  min-height: 100vh;
+}
+.shell {
+  max-width: 1700px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: clamp(195px, 16vw, 245px) minmax(0, 1fr);
+  min-height: 100vh;
+}
+.workspace {
+  min-width: 0;
+}
+aside {
+  background: linear-gradient(165deg, var(--white) 74%, var(--pale));
+  border-inline-end: 1px solid #163b2420;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 55px;
+  color: var(--green);
+  font-size: 24px;
+  font-weight: var(--weight-black);
+  line-height: 0.95;
+}
+.brand img {
+  width: 45px;
+}
+nav {
+  display: grid;
+  gap: 8px;
+}
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 12px;
+  border-radius: 10px;
+}
+nav a:hover {
+  background: var(--pale);
+}
+nav a.selected {
+  background: var(--green);
+  color: white;
+}
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.signature {
+  margin: auto auto 35px;
+  padding-top: 50px;
+  text-align: center;
+  color: var(--green);
+  line-height: 1.15;
+}
+.signature img {
+  display: block;
+  width: clamp(100px, 10vw, 155px);
+  margin: 0 auto 12px;
+}
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    display: none;
+  }
+  aside.open {
+    display: flex;
+    position: absolute;
+    inset: 65px 12px auto;
+    z-index: 4;
+    box-shadow: var(--shadow);
+    border-radius: 15px;
+  }
+  .brand {
+    display: none;
+  }
+  .signature {
+    display: none;
+  }
+}

@@ -1,0 +1,93 @@
+<div class="head">
+  <div>
+    <h2>Stock par point de retrait</h2>
+    <p class="muted">Quantités disponibles par catégorie, comparées au seuil minimum.</p>
+  </div>
+</div>
+
+<p-selectbutton
+  [options]="options()"
+  optionValue="value"
+  [allowEmpty]="false"
+  [ngModel]="selectedId()"
+  (ngModelChange)="selectedId.set($event)"
+  ariaLabelledBy="point-label"
+>
+  <ng-template #item let-o>
+    <span>{{ o.label }}</span><span class="note">{{ o.note }}</span>
+  </ng-template>
+</p-selectbutton>
+<span id="point-label" class="sr-only">Point de retrait</span>
+
+@if (point(); as p) {
+  <div class="capacity">
+    <div class="bar-block">
+      <span class="bar-title"><b>Capacité · {{ p.nome }}</b><span>{{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }}</span></span>
+      <span
+        class="bar"
+        role="img"
+        [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', en arrivée ' + kg(p.in_arrivo_kg) + ', libre ' + kg(p.capacita_libera_kg)"
+      >
+        <span class="in-stock" [style.width.%]="bar().stock"></span>
+        <span class="incoming" [style.width.%]="bar().incoming"></span>
+      </span>
+      <span class="legend">
+        <span><i class="in-stock"></i>En stock {{ kg(p.stock_kg) }}</span>
+        <span><i class="incoming"></i>En arrivée {{ kg(p.in_arrivo_kg) }}</span>
+        <span>Libre {{ kg(p.capacita_libera_kg) }}</span>
+      </span>
+    </div>
+    <div class="facts">
+      <div><b>{{ p.famiglie_assistite }}</b>familles suivies</div>
+      <div><b>{{ p.quartiere }}</b>quartier</div>
+    </div>
+  </div>
+
+  <div class="table">
+    <p-table [value]="rows()" sortField="coverage" [sortOrder]="1" [rowHover]="true">
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="label">Catégorie <p-sorticon field="label" /></th>
+          <th pSortableColumn="disponibile_kg">Disponible <p-sorticon field="disponibile_kg" /></th>
+          <th pSortableColumn="soglia_minima_kg">Seuil <p-sorticon field="soglia_minima_kg" /></th>
+          <th pSortableColumn="coverage" class="cov">Couverture <p-sorticon field="coverage" /></th>
+          <th pSortableColumn="in_scadenza_48h_kg">Sous 48 h <p-sorticon field="in_scadenza_48h_kg" /></th>
+          <th>État</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-r>
+        <tr>
+          <td>
+            <span class="cat"><img [src]="r.image" alt="" /><b>{{ r.label }}</b></span>
+          </td>
+          <td class="strong">{{ kg(r.disponibile_kg) }}</td>
+          <td class="muted">{{ kg(r.soglia_minima_kg) }}</td>
+          <td>
+            <p-progressbar
+              [value]="r.coverage > 100 ? 100 : r.coverage"
+              [showValue]="false"
+              [color]="r.statusKey === 'short' ? '#c0392b' : r.statusKey === 'risk' ? '#e0a100' : undefined"
+              [attr.aria-label]="r.coverage + ' % du seuil'"
+            />
+            <small>{{ r.coverage }} % du seuil</small>
+          </td>
+          <td>
+            @if (r.in_scadenza_48h_kg > 0) {
+              <p-tag [value]="kg(r.in_scadenza_48h_kg)" severity="danger" />
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+          <td><p-tag [value]="r.status.label" [severity]="r.status.severity" [rounded]="true" /></td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="empty">Aucun stock enregistré pour ce point.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+} @else {
+  <p-message severity="info" size="small">Aucun point de retrait n’est enregistré.</p-message>
+}

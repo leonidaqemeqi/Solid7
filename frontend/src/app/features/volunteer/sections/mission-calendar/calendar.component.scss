@@ -1,0 +1,48 @@
+section {
+  background: var(--white);
+  border: 1px solid #294d3017;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+h2 {
+  font-size: 1.05rem;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 0.6rem;
+}
+button {
+  font: inherit;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--pale);
+  color: var(--green);
+  cursor: pointer;
+}
+header button {
+  padding: 0.2rem 0.65rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.15rem;
+  text-align: center;
+}
+.grid button {
+  font-size: 0.78rem;
+  min-height: 1.7rem;
+}
+.grid button:disabled {
+  background: transparent;
+  color: inherit;
+  cursor: default;
+}
+.grid button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+small {
+  font-weight: 700;
+}

@@ -228,3 +228,8 @@ Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, vali
 - Definire chi anonimizza i testi a runtime e come la pipeline AI scrive nel database (evitare doppi scrittori su SQLite).
 - Chiarire i canali esterni (Telegram, WhatsApp, SMS, email) nel diagramma C4.
 - Decidere il framework frontend definitivo (React).
+
+Per lo schema identità e profili, consultare il [dizionario profili e relazioni](profile-contract.md). I dati personali non fanno parte dei dataset analitici operativi.
+
+### Migration 4 — identifiants numériques de la base applicative
+Dans backend/demo.sqlite, les identifiants applicatifs et leurs références sont des INTEGER. profiles.created_by et updated_by référencent accounts.id. NULL indique un acteur système ou inconnu. user_roles.role_id et role_permissions.permission_id référencent les tables de catalogue. Les codes lisibles des rôles et permissions restent stables. Les API renvoient les identifiants sous forme de nombres JSON. Les jetons restent opaques et secrets, distincts des clés de ligne. Les anciens exports et jeux de données sources conservent leurs identifiants historiques.

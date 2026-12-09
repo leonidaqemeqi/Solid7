@@ -1,0 +1,40 @@
+<div class="cols">
+  <ul class="list" aria-label="Points de retrait">
+    @for (p of points(); track p.id_punto) {
+      <li>
+        <button type="button" [class.on]="editing() === p.id_punto" [attr.aria-current]="editing() === p.id_punto" (click)="edit(p)">
+          <b>{{ p.nome }}</b><small>{{ p.quartiere }} · {{ kg(p.capacita_max_kg) }}</small>
+        </button>
+      </li>
+    }
+    <li><button type="button" class="new" [class.on]="isCreating()" (click)="add()">+ Ajouter un point</button></li>
+  </ul>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h3>{{ isCreating() ? 'Nouveau point de retrait' : 'Modifier le point' }}</h3>
+    <label for="pt-name">Nom</label>
+    <input pInputText id="pt-name" formControlName="nome" maxlength="80" />
+    @if (sent() && problems().nome) { <small class="err">{{ problems().nome }}</small> }
+
+    <label for="pt-district">Quartier</label>
+    <input pInputText id="pt-district" formControlName="quartiere" maxlength="60" />
+    @if (sent() && problems().quartiere) { <small class="err">{{ problems().quartiere }}</small> }
+
+    <label for="pt-capacity">Capacité maximale</label>
+    <p-inputnumber inputId="pt-capacity" formControlName="capacita_max_kg" [min]="0" [max]="100000" suffix=" kg" styleClass="full" />
+    @if (sent() && problems().capacita_max_kg) { <small class="err">{{ problems().capacita_max_kg }}</small> }
+    @if (current(); as p) {
+      <div class="use">
+        <span class="bar" aria-hidden="true"><i [style.width.%]="used()"></i></span>
+        <small>{{ kg(p.stock_kg) }} en stock · {{ kg(p.in_arrivo_kg) }} en route : la capacité ne peut pas descendre sous {{ kg(floor()) }}.</small>
+      </div>
+    }
+
+    @if (error()) { <p-message severity="error" styleClass="msg">{{ error() }}</p-message> }
+    <div class="buttons">
+      <button pButton type="submit" [loading]="busy()" [disabled]="!isCreating() && form.pristine">
+        {{ isCreating() ? 'Ajouter le point' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>

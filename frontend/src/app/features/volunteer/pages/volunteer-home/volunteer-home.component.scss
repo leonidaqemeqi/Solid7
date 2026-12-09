@@ -1,0 +1,17 @@
+main {
+  display: grid;
+  gap: clamp(0.9rem, 1.4vw, 1.35rem);
+  padding: 0 clamp(1rem, 2vw, 2rem) var(--space-8);
+  max-width: 1440px;
+  margin: auto;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(0.9rem, 1.4vw, 1.35rem);
+}
+@media (max-width: 1050px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

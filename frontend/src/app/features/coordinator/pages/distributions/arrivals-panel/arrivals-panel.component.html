@@ -1,0 +1,18 @@
+<h2><app-icon name="transportation" /> Arrivées à réceptionner</h2>
+<p class="lead">Dons acceptés et affectés. Réceptionnez-les à leur arrivée pour les ajouter au stock.</p>
+<ul>
+  @for (o of offers(); track o.id_donazione) {
+    <li>
+      <img [src]="categoryImage(o.categoria)" alt="" />
+      <span class="what">
+        <b>{{ o.descrizione_prodotto || categoryLabel(o.categoria) }}</b>
+        <small>{{ categoryLabel(o.categoria) }} · {{ pointName(o) }}</small>
+      </span>
+      <b class="qty">{{ kg(o.quantita_kg) }}</b>
+      <button pButton size="small" [loading]="busyId() === o.id_donazione" [disabled]="busyId() !== null"
+        [attr.aria-label]="'Réceptionner ' + kg(o.quantita_kg) + ' à ' + pointName(o)" (click)="receive.emit(o)">Réceptionner</button>
+    </li>
+  } @empty {
+    <li class="empty"><app-icon name="donation-boxes" /> Aucun don en route. Affectez des dons depuis « Dons et collectes ».</li>
+  }
+</ul>

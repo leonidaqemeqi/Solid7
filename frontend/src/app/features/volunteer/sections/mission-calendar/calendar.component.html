@@ -1,0 +1,26 @@
+<section>
+  <h2>Calendrier des missions</h2>
+  <header>
+    <button aria-label="Mois précédent" (click)="move(-1)">‹</button><strong>{{ title() }}</strong
+    ><button aria-label="Mois suivant" (click)="move(1)">›</button>
+  </header>
+  <div class="grid">
+    @for (d of ['L', 'M', 'M', 'J', 'V', 'S', 'D']; track $index) {
+      <small>{{ d }}</small>
+    }
+    @for (d of grid(); track $index) {
+      @if (d) {
+        <button
+          [disabled]="!days().includes(d.key)"
+          [attr.aria-label]="d.key"
+          [attr.aria-pressed]="selected() === d.key"
+          (click)="picked.emit(selected() === d.key ? '' : d.key)"
+        >
+          {{ d.label }}
+        </button>
+      } @else {
+        <span></span>
+      }
+    }
+  </div>
+</section>

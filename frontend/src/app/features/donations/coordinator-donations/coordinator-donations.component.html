@@ -1,71 +1,119 @@
-<section class="frame">
-  <header>
-    <span class="eyebrow"><app-icon name="food-baskets" /> Espace coordinateur · Démo</span>
-    <h1>Suivi des dons</h1>
-    <p>Consultez les offres par statut et par point de retrait.</p>
+<p-toast position="top-right" />
+<main>
+  <header class="hero">
+    <div>
+      <h1>Dons et collectes <i aria-hidden="true"></i></h1>
+      <p>Examinez les offres, acceptez-les et affectez-les au bon point de retrait.</p>
+      @if (canCreate()) {
+        <a pButton class="cta" [routerLink]="paths.donor"><app-icon name="donation-boxes" size="md" /> Enregistrer un don</a>
+      }
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
   </header>
-  <form [formGroup]="form" (ngSubmit)="refresh.next()">
-    <label
-      >Statut<select formControlName="stato">
-        <option value="">Tous les statuts</option>
-        @for (option of options; track option[0]) {
-          <option [value]="option[0]">{{ option[1] }}</option>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="cards-skeleton" aria-busy="true" aria-label="Chargement">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <p-skeleton height="5.5rem" borderRadius="1rem" />
         }
-      </select></label
-    ><label
-      >Identifiant du point de retrait<input
-        formControlName="point"
-        placeholder="Tous les points" /></label
-    ><button class="button">Filtrer</button
-    ><button type="button" class="button button--outline" (click)="reset()">Réinitialiser</button>
-  </form>
-  <h2>Offres de dons</h2>
-  <div aria-live="polite">
-    @switch (view().status) {
-      @case ('loading') {
-        <p>Chargement des offres…</p>
-      }
-      @case ('error') {
-        <p>Impossible de charger les offres.</p>
-        <button class="button" (click)="refresh.next()">Réessayer</button>
-      }
-      @case ('ready') {
-        @if (!view().offers.length) {
-          <p>Aucune offre pour ces critères.</p>
-        } @else {
-          <p>{{ view().offers.length }} offre(s)</p>
-        }
-      }
+      </div>
+      <div class="layout">
+        <p-skeleton height="28rem" borderRadius="1.1rem" />
+        <p-skeleton height="28rem" borderRadius="1.1rem" />
+      </div>
     }
-  </div>
-  <p role="status">{{ feedback() }}</p>
-  <ul>
-    @for (offer of view().offers; track offer.id_donazione) {
-      <li>
-        <div>
-          <h3>{{ offer.descrizione_prodotto || offer.categoria }}</h3>
-          <span>{{ offer.categoria }}</span>
-        </div>
-        <strong>{{ offer.quantita_kg }} kg</strong
-        ><span><app-icon name="pin" /> {{ offer.id_punto_destinazione || 'À affecter' }}</span
-        ><span class="status" [class.pending]="offer.stato === 'IN_ATTESA'">{{
-          labels[offer.stato]
-        }}</span>
-        @if (offer.stato === 'IN_ATTESA') {
-          <div class="approval">
-            @if (offer.categoria === 'Beni Prima Necessità (Igiene)') {
-              <label>Unités reçues<input type="number" min="1" step="1" #units /></label>
-              <button class="button" [disabled]="!!pending()" (click)="accept(offer, units.value)">
-                Accepter
-              </button>
-            } @else {
-              <button class="button" [disabled]="!!pending()" (click)="accept(offer, '')">
-                Accepter
-              </button>
-            }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger les dons.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+      </p-message>
+    }
+    @default {
+      <app-summary-cards [data]="totals()" [active]="filter()" (pick)="setFilter($event)" />
+
+      <div class="layout">
+        <section class="card list" aria-label="Liste des dons">
+          <p-selectbutton
+            [options]="tabs()"
+            optionValue="value"
+            [allowEmpty]="false"
+            [ngModel]="filter()"
+            (ngModelChange)="filter.set($event)"
+            ariaLabelledBy="tabs-label"
+          >
+            <ng-template #item let-t>
+              <span>{{ t.label }}</span><span class="count">{{ t.count }}</span>
+            </ng-template>
+          </p-selectbutton>
+          <span id="tabs-label" class="sr-only">Étape du traitement</span>
+
+          <div class="filters">
+            <p-iconfield class="search">
+              <p-inputicon><app-icon name="search" size="sm" /></p-inputicon>
+              <input
+                pInputText
+                type="search"
+                [fluid]="true"
+                aria-label="Rechercher un don"
+                placeholder="Rechercher un produit, un donateur, un numéro…"
+                [ngModel]="query()"
+                (ngModelChange)="query.set($event)"
+              />
+            </p-iconfield>
+            <p-select
+              [options]="categories()"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Toutes les catégories"
+              ariaLabel="Catégorie"
+              appendTo="body"
+              [showClear]="!!category()"
+              [ngModel]="category() || null"
+              (ngModelChange)="category.set($event ?? '')"
+            />
+            <p-select
+              [options]="pointOptions()"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Tous les points"
+              ariaLabel="Point de retrait"
+              appendTo="body"
+              [showClear]="point() !== null"
+              [ngModel]="point()"
+              (ngModelChange)="point.set($event ?? null)"
+            />
           </div>
-        }
-      </li>
+          @if (hasFilters()) {
+            <p class="result" aria-live="polite">
+              {{ visible().length }} don{{ visible().length > 1 ? 's' : '' }}
+              <button pButton [text]="true" size="small" (click)="reset()">Effacer les filtres</button>
+            </p>
+          }
+
+          <app-donations-table [offers]="visible()" [selectedId]="selected()?.id_donazione ?? null" [day]="day" (selected)="select($event)" />
+        </section>
+
+        <aside #panel class="card panel" aria-label="Don sélectionné">
+          @if (selected(); as o) {
+            <app-assignment-panel
+              [offer]="o"
+              [points]="ranked()"
+              [pointsUnavailable]="pointsFailed()"
+              [busy]="busy()"
+              [canAccept]="canAccept()"
+              [canAssign]="canAssign()"
+              (accept)="accept($event)"
+              (assign)="assign($event)"
+            />
+          } @else {
+            <div class="empty">
+              <img src="images/dashboard/crate.png" alt="" />
+              <p>Sélectionnez un don pour voir ses détails.</p>
+            </div>
+          }
+        </aside>
+      </div>
     }
-  </ul>
-</section>
+  }
+</main>

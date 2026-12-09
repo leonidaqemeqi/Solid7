@@ -1,0 +1,259 @@
+<main>
+  <header class="hero">
+    <div>
+      <h1>Mes dons <i aria-hidden="true"></i></h1>
+      <p>Suivez et gérez toutes vos propositions de don.</p>
+      @if (user()?.permissions?.includes('donations.create')) {
+        <a pButton class="cta" [routerLink]="paths.donor">
+          <app-icon name="donation-boxes" size="md" />
+          Proposer un don
+        </a>
+      }
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <section class="stats" aria-busy="true" aria-label="Chargement">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <p-skeleton height="6.5rem" borderRadius="1.1rem" />
+        }
+      </section>
+      <p-skeleton height="7.5rem" borderRadius="1.1rem" styleClass="gap" />
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="5.5rem" borderRadius="1.1rem" styleClass="gap-sm" />
+      }
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger votre historique de dons.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">
+        Votre compte ne peut pas consulter cet historique.
+      </p-message>
+    }
+    @default {
+      <section class="stats" aria-label="Bilan de vos dons">
+        <article>
+          <span class="ico"><app-icon name="donation-boxes" size="xl" /></span>
+          <div><strong>{{ stats().total }}</strong><span>Dons proposés</span></div>
+        </article>
+        <article>
+          <span class="ico"><app-icon name="food-baskets" size="xl" /></span>
+          <div><strong>{{ stats().kg }} kg</strong><span>Quantité offerte</span></div>
+        </article>
+        <article>
+          <span class="ico"><app-icon name="transportation" size="xl" /></span>
+          <div><strong>{{ stats().active }}</strong><span>En cours de traitement</span></div>
+        </article>
+        <article>
+          <span class="ico"><app-icon name="distribution" size="xl" /></span>
+          <div>
+            <strong>{{ stats().distributed }}</strong><span>Distribués · {{ stats().distributedKg }} kg</span>
+            <p-progressbar
+              [value]="stats().share"
+              [showValue]="false"
+              [pTooltip]="stats().share + ' % de vos dons ont été distribués'"
+              tooltipPosition="bottom"
+              [attr.aria-label]="stats().share + ' % distribués'"
+            />
+          </div>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Filtrer les dons">
+        <p-selectbutton
+          [options]="statusOptions()"
+          optionValue="value"
+          [allowEmpty]="false"
+          [ngModel]="status()"
+          (ngModelChange)="status.set($event); first.set(0)"
+          ariaLabelledBy="status-label"
+        >
+          <ng-template #item let-o>
+            <span>{{ o.label }}</span><span class="count">{{ o.count }}</span>
+          </ng-template>
+        </p-selectbutton>
+        <span id="status-label" class="sr-only">Statut des dons</span>
+
+        <div class="filters">
+          <p-iconfield class="search">
+            <p-inputicon><app-icon name="search" size="sm" /></p-inputicon>
+            <input
+              pInputText
+              type="search"
+              [fluid]="true"
+              aria-label="Rechercher un don"
+              placeholder="Rechercher un produit, une catégorie, un numéro…"
+              [ngModel]="query()"
+              (ngModelChange)="query.set($event); first.set(0)"
+            />
+          </p-iconfield>
+          <p-select
+            [options]="periods"
+            optionLabel="label"
+            optionValue="value"
+            ariaLabel="Période"
+            appendTo="body"
+            [ngModel]="period()"
+            (ngModelChange)="period.set($event ?? ''); first.set(0)"
+          />
+          <p-select
+            [options]="categories()"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Toutes les catégories"
+            ariaLabel="Catégorie"
+            appendTo="body"
+            [showClear]="!!category()"
+            [ngModel]="category() || null"
+            (ngModelChange)="category.set($event ?? ''); first.set(0)"
+          />
+          <p-select
+            [options]="points()"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Tous les points"
+            ariaLabel="Point de retrait"
+            appendTo="body"
+            [showClear]="!!point()"
+            [ngModel]="point() || null"
+            (ngModelChange)="point.set($event ?? ''); first.set(0)"
+          />
+          <p-select
+            [options]="orders"
+            optionLabel="label"
+            optionValue="value"
+            ariaLabel="Trier"
+            appendTo="body"
+            [ngModel]="order()"
+            (ngModelChange)="order.set($event); first.set(0)"
+          />
+        </div>
+        @if (hasFilters()) {
+          <p class="result" aria-live="polite">
+            {{ filtered().length }} don{{ filtered().length > 1 ? 's' : '' }} trouvé{{ filtered().length > 1 ? 's' : '' }}
+            <button pButton [text]="true" size="small" (click)="reset()">Effacer les filtres</button>
+          </p>
+        }
+      </section>
+
+      <p-dataview
+        [value]="filtered()"
+        [paginator]="filtered().length > pageSize()"
+        [rows]="pageSize()"
+        [first]="first()"
+        (onPage)="onPage($event)"
+        [rowsPerPageOptions]="[6, 12, 24]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="{first}–{last} sur {totalRecords} dons"
+        paginatorDropdownAppendTo="body"
+      >
+        <ng-template #list let-items>
+          <ul class="list">
+            @for (o of items; track o.id_donazione) {
+              <li>
+                <img [src]="'images/' + photo(o.categoria)" alt="" />
+                <div class="product">
+                  <strong>{{ o.descrizione_prodotto || label(o.categoria) }}</strong>
+                  <span class="muted">{{ label(o.categoria) }} · nº {{ o.id_donazione }}</span>
+                  <span class="muted"><app-icon name="pin" size="xs" /> {{ location(o) }}</span>
+                </div>
+                <dl>
+                  <div><dt>Proposé le</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
+                  <div><dt>Quantité</dt><dd>{{ o.quantita_kg }} kg</dd></div>
+                  <div>
+                    <dt>Péremption</dt>
+                    <dd>
+                      {{ date(o.data_scadenza) }}
+                      @if (expiryHint(o); as h) {
+                        <p-tag [value]="h.label" [severity]="h.severity" />
+                      }
+                    </dd>
+                  </div>
+                </dl>
+                <p-tag
+                  class="status"
+                  [value]="meta[o.stato]?.label || o.stato"
+                  [severity]="meta[o.stato]?.severity || 'secondary'"
+                  [rounded]="true"
+                />
+                <button
+                  pButton
+                  [outlined]="true"
+                  size="small"
+                  [attr.aria-label]="'Voir le détail du don nº ' + o.id_donazione"
+                  (click)="selected.set(o)"
+                >
+                  Détails <app-icon name="arrow" size="sm" />
+                </button>
+              </li>
+            }
+          </ul>
+        </ng-template>
+        <ng-template #emptymessage>
+          <div class="empty">
+            <img src="images/dashboard/crate.png" alt="" />
+            <h2>{{ rows().length ? 'Aucun don ne correspond à vos filtres' : 'Aucun don enregistré pour le moment' }}</h2>
+            <p class="muted">
+              {{ rows().length ? 'Modifiez ou effacez les filtres pour revoir tous vos dons.' : 'Vos propositions apparaîtront ici dès leur envoi.' }}
+            </p>
+            @if (rows().length) {
+              <button pButton [outlined]="true" (click)="reset()">Effacer les filtres</button>
+            } @else if (user()?.permissions?.includes('donations.create')) {
+              <a pButton class="cta" [routerLink]="paths.donor">Proposer mon premier don</a>
+            }
+          </div>
+        </ng-template>
+      </p-dataview>
+    }
+  }
+</main>
+
+<p-drawer
+  position="right"
+  styleClass="donation-drawer"
+  [visible]="!!selected()"
+  (visibleChange)="!$event && selected.set(null)"
+  [header]="selected()?.descrizione_prodotto || 'Détail du don'"
+>
+  @if (selected(); as o) {
+    <div class="drawer-head">
+      <img [src]="'images/' + photo(o.categoria)" alt="" />
+      <p-tag [value]="meta[o.stato]?.label || o.stato" [severity]="meta[o.stato]?.severity || 'secondary'" [rounded]="true" />
+    </div>
+    @if (o.stato === 'IN_ATTESA') {
+      <p-message severity="info" size="small">Un coordinateur va examiner votre offre et organiser la collecte.</p-message>
+    } @else if (o.stato === 'SCADUTA') {
+      <p-message severity="error" size="small">La date de péremption est passée avant la collecte.</p-message>
+    }
+    <dl class="facts">
+      <div><dt>Numéro de don</dt><dd>nº {{ o.id_donazione }}</dd></div>
+      <div><dt>Catégorie</dt><dd>{{ label(o.categoria) }}</dd></div>
+      <div><dt>Quantité</dt><dd>{{ o.quantita_kg }} kg</dd></div>
+      <div><dt>Conservation</dt><dd>{{ storage(o.deperibilita) }}</dd></div>
+      <div><dt>Proposé le</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
+      <div><dt>Péremption</dt><dd>{{ date(o.data_scadenza) }}</dd></div>
+      <div class="wide"><dt>Point de retrait</dt><dd>{{ location(o) }}</dd></div>
+    </dl>
+    <div class="track-row">
+      <h3>Suivi du don</h3>
+      <a pButton size="small" [routerLink]="[paths.myDonations, o.id_donazione]">Suivre jusqu’aux familles →</a>
+    </div>
+    <p-timeline [value]="timeline()">
+      <ng-template #marker let-s>
+        <span class="marker" [attr.data-state]="s.state"></span>
+      </ng-template>
+      <ng-template #content let-s>
+        <div class="step" [attr.data-state]="s.state">
+          <strong>{{ s.label }}</strong>
+          <small class="muted">{{ s.state === 'todo' ? 'À venir' : s.hint }}</small>
+        </div>
+      </ng-template>
+    </p-timeline>
+  }
+</p-drawer>

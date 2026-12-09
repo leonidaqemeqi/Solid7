@@ -1,0 +1,140 @@
+<main>
+  <header>
+    <div>
+      <h1>Bienvenue, {{ user()?.name }} !</h1>
+      <p>Merci de faire partie de Buby Solidale.<br />Chaque don compte pour notre communauté.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+  @if (state() === 'loading') {
+    <p role="status">Chargement de votre bilan…</p>
+  } @else if (state() === 'error') {
+    <p role="alert">Impossible de charger votre bilan.</p>
+    <button (click)="load()">Réessayer</button>
+  } @else if (state() === 'denied') {
+    <p>Votre compte ne peut pas consulter le bilan des dons.</p>
+  } @else {
+    <section class="metrics" aria-label="Vos contributions">
+      @for (c of cards(); track c.label) {
+        <article>
+          <app-icon [name]="c.icon" size="xl" />
+          <div>
+            <strong>{{ c.value }}</strong
+            >{{ c.label }}
+          </div>
+        </article>
+      }
+    </section>
+    <div class="middle">
+      <section class="banner">
+        <h2>Faire un don</h2>
+        <p>Partagez des aliments ou des produits essentiels.</p>
+        @if (user()?.permissions?.includes('donations.create')) {
+          <a [routerLink]="paths.donor">Proposer un don →</a>
+        }
+        <img src="images/dashboard/crate.png" alt="" />
+      </section>
+      <section class="panel">
+        <div class="heading">
+          <h2>Votre impact</h2>
+          <select
+            aria-label="Période du graphique"
+            [value]="months()"
+            (change)="months.set(+$any($event.target).value)"
+          >
+            <option value="3">3 derniers mois</option>
+            <option value="6">6 derniers mois</option>
+            <option value="12">12 derniers mois</option>
+          </select>
+        </div>
+        <p>Vos dons proposés au fil des mois</p>
+        <div class="chart">
+          <svg viewBox="0 0 300 88" aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="donorFill" x2="0" y2="1">
+                <stop stop-color="#95c98b" />
+                <stop offset="1" stop-color="#eef7e7" />
+              </linearGradient>
+            </defs>
+            <polygon [attr.points]="'0,88 ' + trend().points + ' 300,88'" fill="url(#donorFill)" />
+            <polyline
+              [attr.points]="trend().points"
+              fill="none"
+              stroke="#168146"
+              stroke-width="3"
+            />
+          </svg>
+          <aside>
+            <strong>{{ trend().total }}</strong> dons sur la période
+            @if (trend().change !== null) {
+              <small>{{ trend().change }} % sur la période précédente</small>
+            }
+          </aside>
+        </div>
+      </section>
+    </div>
+    <div class="bottom">
+      <section class="panel">
+        <div class="heading">
+          <h2>Dons récents</h2>
+          <a [routerLink]="paths.myDonations">Voir tout →</a>
+        </div>
+        @if (offers().length) {
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Quantité</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of offers().slice(0, 4); track row.id_donazione) {
+                  <tr>
+                    <td>{{ row.data_ricezione.slice(0, 10) }}</td>
+                    <td>{{ row.descrizione_prodotto || row.categoria }}</td>
+                    <td>{{ row.quantita_kg }} kg</td>
+                    <td>
+                      <small>{{ status[row.stato] || row.stato }}</small>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">Votre premier don apparaîtra ici après son enregistrement.</p>
+        }
+      </section>
+      <section class="panel">
+        <div class="heading">
+          <h2>Besoins actuels</h2>
+          @if (needs().length > 4) {
+            <button (click)="allNeeds.set(!allNeeds())">
+              {{ allNeeds() ? 'Réduire' : 'Voir tout →' }}
+            </button>
+          }
+        </div>
+        <p>Stocks sous le seuil minimum</p>
+        @for (n of needs().slice(0, allNeeds() ? undefined : 4); track $index) {
+          <div class="need">
+            <div>
+              <b>{{ n.category }}</b
+              ><span>{{ n.available }} / {{ n.target }} kg</span>
+            </div>
+            <small>{{ n.point }}</small
+            ><progress
+              [value]="n.available"
+              [max]="n.target"
+              [attr.aria-label]="n.category"
+            ></progress>
+          </div>
+        } @empty {
+          <p class="empty">Aucun besoin de réapprovisionnement signalé.</p>
+        }
+      </section>
+    </div>
+  }
+</main>

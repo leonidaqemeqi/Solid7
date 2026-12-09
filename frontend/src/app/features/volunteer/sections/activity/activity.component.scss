@@ -1,0 +1,24 @@
+@use '../panel';
+ol {
+  list-style: none;
+  padding-left: 1rem;
+}
+li {
+  position: relative;
+  border-left: 2px solid var(--pale);
+  padding: 0.55rem 0 0.55rem 1.6rem;
+}
+li:before {
+  content: '';
+  position: absolute;
+  left: -0.36rem;
+  top: 0.9rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--green);
+}
+small {
+  display: block;
+  margin-top: 0.25rem;
+}

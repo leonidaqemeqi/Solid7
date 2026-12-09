@@ -21,8 +21,8 @@ export class DialogService {
 
   donate(need?: { title: string; area: string }): void {
     this.close();
-    void this.router.navigate(['/faire-un-don'], {
-      queryParams: need ? { collecte: need.title + ' · ' + need.area } : {},
+    void this.router.navigate(['/donate'], {
+      queryParams: need ? { collection: need.title + ' · ' + need.area } : {},
     });
   }
 
@@ -53,7 +53,7 @@ export class DialogService {
       news: {
         title: 'Actualités',
         text: 'Les actualités seront publiées dans cette rubrique. Retrouvez les collectes présentées sur la page d’accueil.',
-        links: [{ label: 'Voir les besoins actuels', section: 'besoins' }],
+        links: [{ label: 'Voir les besoins actuels', section: 'needs' }],
       },
       privacy: {
         title: 'Politique de confidentialité',

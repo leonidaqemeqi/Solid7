@@ -1,0 +1,22 @@
+<section class="panel">
+  <header>
+    <app-icon name="sustainability" size="lg" />
+    <div>
+      <h2>Activité récente</h2>
+      <p>Les dernières nouvelles de votre engagement.</p>
+    </div>
+  </header>
+  <ol>
+    @for (e of events().slice(0, all() ? 12 : 3); track $index) {
+      <li>
+        <strong>{{ labels[e.kind] }} · {{ e.title }}</strong
+        ><small>{{ e.point }} · {{ date(e.occurred_at) }}</small>
+      </li>
+    } @empty {
+      <li>Aucune activité enregistrée.</li>
+    }
+  </ol>
+  @if (events().length > 3) {
+    <button (click)="all.set(!all())">{{ all() ? 'Réduire' : 'Voir plus d’activité' }}</button>
+  }
+</section>

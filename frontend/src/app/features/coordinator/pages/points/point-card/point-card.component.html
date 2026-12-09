@@ -1,0 +1,25 @@
+@let p = point();
+<button type="button" class="card" [class.selected]="selected()" [attr.aria-pressed]="selected()" (click)="choose.emit()">
+  <img class="photo" [src]="photo()" alt="" loading="lazy" />
+  <span class="body">
+    <span class="tags">
+      <p-tag [value]="status().label" [severity]="status().severity" [rounded]="true" />
+      @for (m of missing(); track m.label) {
+        <p-tag [value]="'Manque : ' + m.label" severity="warn" [rounded]="true" />
+      }
+    </span>
+    <strong class="name">{{ p.nome }}</strong>
+    <span class="where"><app-icon name="pin" /> {{ p.quartiere }}, Torino</span>
+    <span class="cap"><b>Capacité</b> {{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }} · {{ kg(p.capacita_libera_kg) }} libres</span>
+    <span class="bar" role="img" [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', à recevoir ' + kg(p.in_arrivo_kg)">
+      <i class="in-stock" [style.width.%]="bar().stock"></i><i class="incoming" [style.width.%]="bar().incoming"></i>
+    </span>
+    <span class="stats">
+      <span><app-icon name="donation-boxes" /><b>{{ kg(p.stock_kg) }}</b> en stock</span>
+      <span><app-icon name="transportation" /><b>{{ kg(p.in_arrivo_kg) }}</b> à recevoir</span>
+      <span><app-icon name="families" /><b>{{ p.famiglie_assistite }}</b> familles</span>
+      <span><app-icon name="volunteers" /><b>{{ shifts().covered }} / {{ shifts().total }}</b> créneaux</span>
+    </span>
+  </span>
+  <span class="go" aria-hidden="true"><app-icon name="chevron-right" /></span>
+</button>

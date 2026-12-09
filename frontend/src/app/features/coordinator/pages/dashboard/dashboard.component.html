@@ -1,164 +1,162 @@
-<div class="shell">
-  <aside [class.open]="menu()">
-    <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
-    <nav aria-label="Coordination">
-      <button class="selected" (click)="jump('overview')">
-        <app-icon name="community" /> Tableau de bord</button
-      ><a routerLink="/coordinateur/dons"><app-icon name="donation-boxes" /> Suivi des dons</a
-      ><button (click)="jump('stock')"><app-icon name="warehouses" /> Stock et échéances</button
-      ><button (click)="jump('impact')"><app-icon name="environment" /> Rapport et impact</button
-      ><a routerLink="/faire-un-don"><app-icon name="food-collection" /> Enregistrer un don</a>
-    </nav>
-    <div class="signature">
-      <img src="images/dashboard/crate.png" alt="" /><strong
-        >Récupérer,<br />valoriser, partager.</strong
-      >
+<main id="overview">
+  <div class="intro">
+    <div>
+      <h1>
+        <span class="desktop-title">Tableau de bord</span
+        ><span class="mobile-title">Espace coordinateur</span>
+      </h1>
+      <p>Vue d’ensemble de la collecte et de la redistribution alimentaire à Turin.</p>
     </div>
-  </aside>
-  <div class="workspace">
-    <header>
-      <button
-        class="round toggle"
-        aria-label="Menu de coordination"
-        [attr.aria-expanded]="menu()"
-        (click)="menu.set(!menu())"
-      >
-        <app-icon name="menu" /></button
-      ><a class="brand mobile-brand" routerLink="/"
-        ><img src="brand.svg" alt="" />Buby<br />Solidale</a
-      ><span class="space"><app-icon name="community" /> Espace coordinateur</span
-      ><span class="profile"
-        ><b>CM</b><span>Chiara Martini<small>Coordinatrice · Démo</small></span></span
-      >
-    </header>
-    <main id="overview">
-      <div class="intro">
-        <div>
-          <h1>
-            <span class="desktop-title">Tableau de bord</span
-            ><span class="mobile-title">Espace coordinateur</span>
-          </h1>
-          <p>Vue d’ensemble des collectes et de la redistribution alimentaire à Torino.</p>
-        </div>
-        <picture class="hero-art"
-          ><source media="(max-width:760px)" srcset="images/dashboard/clipboard.png" />
-          <img src="images/dashboard/skyline.png" alt=""
-        /></picture>
-      </div>
-      <div class="shortcuts">
-        <a routerLink="/faire-un-don">Nouveau don</a
-        ><a routerLink="/coordinateur/dons">Suivi des dons</a
-        ><button (click)="jump('stock')">Voir le stock</button>
-      </div>
-      <div class="filters">
-        <label
-          >Point de retrait
-          <select #site (change)="point.set(site.value)">
-            <option value="">Tous les points</option>
-            @for (p of locations; track p) {
-              <option>{{ p }}</option>
-            }
-          </select></label
-        ><label
-          >Période
-          <select #range (change)="days.set(+range.value)">
-            @for (p of periods; track p.days) {
-              <option [value]="p.days" [selected]="p.days === days()">{{ p.label }}</option>
-            }
-          </select></label
-        >
-      </div>
-      <section id="impact" aria-label="Indicateurs de démonstration" class="cards">
+    <picture class="hero-art"
+      ><source media="(max-width:760px)" srcset="images/dashboard/clipboard.png" />
+      <img src="images/dashboard/skyline.png" alt=""
+    /></picture>
+  </div>
+  <div class="shortcuts">
+    @if (accounts.user()?.permissions?.includes('donations.create')) {<a routerLink="/donate">Nouveau don</a
+    >}<a [routerLink]="paths.coordinatorDonations">Dons et collectes</a
+    ><button (click)="jump('stock')">Voir les alertes de stock</button>
+  </div>
+  <div class="filters">
+    <label
+      ><span class="filter-label"><app-icon name="pin" /> Point de retrait</span>
+      <select #site (change)="setPoint(site.value)">
+        <option value="">Tous les points de retrait</option>
+        @for (p of locations(); track p.id) {
+          <option [value]="p.id" [selected]="p.id === point()">{{ p.name }}</option>
+        }
+      </select></label
+    ><label
+      >Période :
+      <select #range (change)="days.set(+range.value)">
+        @for (p of periods; track p.days) {
+          <option [value]="p.days" [selected]="p.days === days()">{{ p.label }}</option>
+        }
+      </select></label
+    >
+  </div>
+
+  @switch (report().state) {
+    @case ('ready') {
+      <section id="impact" aria-label="Indicateurs d’impact" class="cards">
         @for (m of cards(); track m.label) {
           <article>
             <img class="metric-photo" [src]="'images/dashboard/' + m.image + '.png'" alt="" />
             <div>
               <h2>{{ m.label }}</h2>
-              <strong>{{ m.value }}{{ m.unit }}</strong
-              ><small>Données de démonstration</small>
+              <strong>{{ num(m.value) }}{{ m.unit }}</strong>
+              @if (m.trend; as t) {
+                <span class="trend" [class.down]="!t.up">{{ t.up ? '↗' : '↘' }} {{ t.up ? '+' : '−' }}{{ t.pct }} %</span>
+                <small>{{ periodNote() }}</small>
+              } @else {
+                <small>{{ m.note }}</small>
+              }
             </div>
           </article>
         }
       </section>
-      <div class="panels">
-        <section class="panel" id="stock">
-          <h2><span class="warning">⚠</span> Alertes de stock</h2>
-          <p>Produits à traiter en priorité · Démo</p>
-          <div class="tabs">
-            @for (tab of [false, true]; track tab) {
-              <button [attr.aria-pressed]="expiry() === tab" (click)="expiry.set(tab)">
-                {{ tab ? 'Échéance 48 h' : 'Stock faible' }} ({{ count(tab) }})
-              </button>
-            }
-          </div>
-          @for (a of visible(); track a.name) {
-            <div class="stockrow">
-              <img class="stock-photo" [src]="'images/dashboard/' + a.image + '.png'" alt="" />
-              <div>
-                <b>{{ a.name }}</b><small>{{ a.point }}</small>
-              </div>
-              <div>
-                <em>{{ a.qty }}</em><small>{{ a.detail }}</small>
-              </div>
-            </div>
-          } @empty {
-            <p>Aucune alerte pour ce point.</p>
-          }
-        </section>
-        <section class="panel">
-          <h2><app-icon name="donation-boxes" /> Dons à affecter</h2>
-          <p>Offres en attente de destination · Tous les points</p>
-          @if (donations().state === 'ready') {
-            <table>
-              <thead>
-                <tr>
-                  <th>Produit</th>
-                  <th>Quantité</th>
-                  <th>Statut</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (d of donations().rows.slice(0, 5); track d.id_donazione) {
-                  <tr>
-                    <td>
-                      <div class="product">
-                        @if (productPhotos[d.categoria]; as photo) {
-                          <img [src]="'images/dashboard/' + photo + '.png'" alt="" />
-                        }
-                        <b>{{ d.descrizione_prodotto || d.categoria }}</b>
-                      </div>
-                    </td>
-                    <td>{{ d.quantita_kg }} kg</td>
-                    <td>
-                      <span class="pill">{{
-                        d.stato === 'ACCETTATA' ? 'Accepté' : 'En attente'
-                      }}</span>
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="3">
-                      <img class="state-art" src="images/dashboard/empty.png" alt="" />Aucun don en
-                      attente.
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          } @else if (donations().state === 'error') {
-            <img class="state-art" src="images/dashboard/offline.png" alt="" />
-            <p role="status">Liste des dons indisponible.</p>
-            <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
-          } @else {
-            <p role="status">Chargement des dons…</p>
-          }
-          <div class="actions">
-            <a class="button button--outline" routerLink="/coordinateur/dons"
-              >Voir tous les dons →</a
-            ><a class="button" routerLink="/faire-un-don">＋ Nouveau don</a>
-          </div>
-        </section>
+    }
+    @case ('loading') {
+      <section class="cards" aria-busy="true"><p role="status" class="demo-note">Chargement des indicateurs…</p></section>
+    }
+    @case ('denied') {
+      <p class="demo-note" role="status">Votre compte ne peut pas consulter les indicateurs d’impact.</p>
+    }
+    @default {
+      <p class="demo-note" role="status">
+        Indicateurs indisponibles. <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
+      </p>
+    }
+  }
+
+  <div class="panels">
+    <section class="panel" id="stock">
+      <h2><span class="warning">⚠</span> Alertes de stock</h2>
+      <p>Catégories à traiter en priorité pour éviter les manques et le gaspillage.</p>
+      <div class="tabs">
+        @for (tab of [false, true]; track tab) {
+          <button [attr.aria-pressed]="expiry() === tab" (click)="expiry.set(tab)">
+            {{ tab ? 'Péremption (48 h)' : 'Stock bas' }} ({{ tab ? stock().expiring.length : stock().low.length }})
+          </button>
+        }
       </div>
-    </main>
+      @if (report().state === 'ready') {
+        @for (a of visible().slice(0, 6); track a.id_giacenza) {
+          <div class="stockrow">
+            <img class="stock-photo" [src]="image(a.categoria)" alt="" />
+            <div>
+              <b>{{ label(a.categoria) }}</b><small>{{ a.nome_punto }}</small>
+            </div>
+            <div>
+              @if (a.stato_scorte === 'RISCHIO_SPRECO') {
+                <em>{{ num(a.kg_in_scadenza_48h) }} kg</em><small>périment sous 48 h</small>
+              } @else {
+                <em>{{ num(a.quantita_disponibile_kg) }} kg</em><small>Seuil : {{ num(a.soglia_minima_kg) }} kg</small>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p>Aucune alerte pour ce point.</p>
+        }
+      } @else if (report().state === 'loading') {
+        <p role="status">Chargement des alertes…</p>
+      } @else {
+        <p role="status">Alertes indisponibles.</p>
+      }
+      <div class="actions">
+        <a class="button button--outline" [routerLink]="paths.coordinatorStocks">Gérer les stocks →</a>
+      </div>
+    </section>
+    <section class="panel">
+      <h2><app-icon name="donation-boxes" /> Dons à placer</h2>
+      <p>Dons en attente de validation ou d’affectation à un point de retrait.</p>
+      @if (donations().state === 'ready') {
+        <table>
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Quantité</th>
+              <th>État</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of donations().rows.slice(0, 5); track d.id_donazione) {
+              <tr>
+                <td>
+                  <div class="product">
+                    <img [src]="image(d.categoria)" alt="" />
+                    <b>{{ d.descrizione_prodotto || label(d.categoria) }}</b>
+                  </div>
+                </td>
+                <td>{{ num(d.quantita_kg) }} kg</td>
+                <td>
+                  <span class="pill">{{ d.stato === 'ACCETTATA' ? 'À affecter' : 'À valider' }}</span>
+                </td>
+                <td>
+                  <a class="assign" [routerLink]="paths.coordinatorDonations">Traiter →</a>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">
+                  <img class="state-art" src="images/dashboard/empty.png" alt="" />Aucun don en attente.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else if (donations().state === 'error') {
+        <img class="state-art" src="images/dashboard/offline.png" alt="" />
+        <p role="status">Liste des dons indisponible.</p>
+        <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
+      } @else {
+        <p role="status">Chargement des dons…</p>
+      }
+      <div class="actions">
+        <a class="button button--outline" [routerLink]="paths.coordinatorDonations">Voir tous les dons →</a
+        >@if (accounts.user()?.permissions?.includes('donations.create')) {<a class="button" routerLink="/donate">＋ Enregistrer un don</a>}
+      </div>
+    </section>
   </div>
-</div>
+</main>

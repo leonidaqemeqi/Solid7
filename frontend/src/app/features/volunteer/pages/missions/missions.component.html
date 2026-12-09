@@ -1,0 +1,145 @@
+<main>
+  <header class="hero">
+    <div>
+      <h1>Missions disponibles</h1>
+      <p>Trouvez votre prochaine mission solidaire à Torino.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+  <section class="filters" aria-label="Filtrer les missions">
+    <label class="search"
+      ><app-icon name="search" /><input
+        aria-label="Rechercher une mission"
+        placeholder="Rechercher une mission…"
+        [value]="query()"
+        (input)="query.set($any($event.target).value); page.set(1)"
+    /></label>
+    <select
+      aria-label="Lieu"
+      [value]="point()"
+      (change)="point.set($any($event.target).value); page.set(1)"
+    >
+      <option value="">Tous les lieux</option>
+      @for (l of locations(); track l) {
+        <option>{{ l }}</option>
+      }
+    </select>
+    <select aria-label="Date" [value]="day()" (change)="selectDay($any($event.target).value)">
+      <option value="">Toutes les dates</option>
+      @for (d of dates(); track d) {
+        <option [value]="d">{{ date(d) }}</option>
+      }
+    </select>
+    <select
+      aria-label="Activité"
+      [value]="type()"
+      (change)="type.set($any($event.target).value); page.set(1)"
+    >
+      @for (t of categories; track t) {
+        <option>{{ t }}</option>
+      }
+    </select>
+    <button (click)="reset(); load()" aria-label="Réinitialiser et actualiser">↻</button>
+  </section>
+  <nav class="chips" aria-label="Catégories">
+    @for (t of categories; track t) {
+      <button [attr.aria-pressed]="type() === t" (click)="type.set(t); page.set(1)">
+        {{ t }} ({{ counts(t) }})
+      </button>
+    }
+  </nav>
+  @if (notice()) {
+    <p role="status" class="notice">
+      {{ notice() }} <a [routerLink]="paths.bookings">Mes réservations →</a>
+    </p>
+  }
+  <div class="layout">
+    <section aria-label="Liste des missions">
+      @if (status() === 'loading') {
+        <p role="status">Chargement des missions…</p>
+      } @else if (status() === 'error') {
+        <p role="alert">Les missions sont indisponibles.</p>
+        <button (click)="load()">Réessayer</button>
+      } @else {
+        <div class="cards">
+          @for (m of shown(); track m.id) {
+            <article>
+              <div class="photo">
+                <img [src]="'images/' + photos[category(m.title)]" alt="" /><b>{{
+                  category(m.title)
+                }}</b
+                ><button
+                  [attr.aria-label]="'Favori : ' + m.title"
+                  [attr.aria-pressed]="m.favorite"
+                  [disabled]="!!busy()"
+                  (click)="favorite(m)"
+                >
+                  <app-icon name="heart" />
+                </button>
+              </div>
+              <div class="body">
+                <h2>{{ m.title }}</h2>
+                <p><app-icon name="pin" size="xs" /> {{ m.point }}</p>
+                <p>{{ date(m.day) }}</p>
+                <div class="slot">{{ m.slot }} <small>1 place</small></div>
+                <div class="actions">
+                  <button
+                    [attr.aria-expanded]="detail() === m.id"
+                    (click)="detail.set(detail() === m.id ? 0 : m.id)"
+                  >
+                    Détails
+                  </button>
+                  @if (accounts.user()?.permissions?.includes('missions.book')) {
+                    <button class="yellow" (click)="confirm.set(m.id)">Réserver →</button>
+                  }
+                </div>
+                @if (detail() === m.id) {
+                  <p class="extra">{{ m.district }} · Durée de la mission : {{ m.duration }} h</p>
+                }
+                @if (confirm() === m.id) {
+                  <p>Confirmer ce créneau ?</p>
+                  <div class="actions">
+                    <button (click)="confirm.set(0)">Annuler</button
+                    ><button class="yellow" [disabled]="!!busy()" (click)="book(m)">
+                      Confirmer
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p>
+              Aucune mission ne correspond à ces critères.
+              <button (click)="reset()">Effacer les filtres</button>
+            </p>
+          }
+        </div>
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Pagination">
+            <button [disabled]="current() === 1" (click)="page.set(current() - 1)">←</button>
+            {{ current() }} / {{ pages() }}
+            <button [disabled]="current() === pages()" (click)="page.set(current() + 1)">→</button>
+          </nav>
+        }
+      }
+    </section>
+    <aside>
+      <b-mission-calendar [days]="dates()" [selected]="day()" (picked)="selectDay($event)" />
+      <section>
+        <h2>Vos disponibilités</h2>
+        <p>{{ availability() }}</p>
+        @if (accounts.user()?.permissions?.includes('profile.edit')) {
+          <a [routerLink]="paths.profile" fragment="settings">Modifier mes disponibilités →</a>
+        }
+      </section>
+      <section>
+        <h2>Infos pratiques</h2>
+        <p>Jusqu’à trois missions par semaine.</p>
+        <p>
+          Retrouvez vos réservations dans
+          <a [routerLink]="paths.bookings">Mes réservations</a>.
+        </p>
+      </section>
+    </aside>
+  </div>
+</main>

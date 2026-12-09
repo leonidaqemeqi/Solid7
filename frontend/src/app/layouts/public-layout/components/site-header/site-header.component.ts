@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { navigation } from '../../../../core/config/site-navigation';
@@ -20,7 +20,7 @@ import { SearchDialogComponent } from '../search-dialog/search-dialog.component'
 
 @Component({
   selector: 'b-site-header',
-  imports: [BrandComponent, AppIconComponent, SiteLinkComponent, SearchDialogComponent],
+  imports: [RouterLink,BrandComponent, AppIconComponent, SiteLinkComponent, SearchDialogComponent],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.scss',
   host: { '(document:click)': 'outsideClick($event)' },
@@ -47,14 +47,14 @@ export class SiteHeaderComponent {
     const fragment = this.fragment();
     const path = this.currentPath();
     if (item.path === sitePaths.home) {
-      return path === sitePaths.home && (!fragment || fragment === 'accueil');
+      return path === sitePaths.home && (!fragment || fragment === 'home');
     }
     if (item.path) return path === item.path;
 
     return (
       path === sitePaths.home &&
       !!item.section &&
-      (item.section === fragment || (item.section === 'impact' && fragment === 'besoins'))
+      (item.section === fragment || (item.section === 'impact' && fragment === 'needs'))
     );
   }
 

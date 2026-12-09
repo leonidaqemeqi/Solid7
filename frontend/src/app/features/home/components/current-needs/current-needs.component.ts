@@ -61,7 +61,7 @@ export class CurrentNeedsComponent {
     this.dialogs.open({
       title: 'Besoins de la semaine',
       text: remaining + '. Ces besoins sont présentés à titre d’exemple.',
-      links: [{ label: 'Revenir aux collectes', section: 'besoins' }],
+      links: [{ label: 'Revenir aux collectes', section: 'needs' }],
     });
   }
 }

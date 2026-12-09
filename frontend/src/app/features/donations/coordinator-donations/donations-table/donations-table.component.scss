@@ -1,0 +1,22 @@
+:host{display:block;overflow-x:auto}
+.product{display:flex;align-items:center;gap:.75rem}
+.product img{width:2.9rem;height:2.9rem;object-fit:contain;background:#faf7f0;border-radius:.65rem;flex:none}
+.product span{display:grid;min-width:0}
+small{color:#4c6560;font-size:.8rem}
+.qty{font-weight:700;white-space:nowrap}
+.empty{text-align:center;padding:2rem 1rem}
+.empty img{height:4rem}
+:host ::ng-deep{
+  table{min-width:44rem}
+  .p-datatable-thead>tr>th{white-space:nowrap}
+  .p-datatable-thead>tr>th{background:#eef6e7;color:#3c5650;font-size:.82rem;font-weight:700}
+  .p-datatable-thead>tr>th:first-child{border-radius:.7rem 0 0 .7rem}
+  .p-datatable-thead>tr>th:last-child{border-radius:0 .7rem .7rem 0}
+  .p-datatable-tbody>tr{cursor:pointer;background:transparent}
+  .p-datatable-tbody>tr.p-datatable-row-selected{background:#eef6e7;color:inherit;box-shadow:inset 4px 0 0 var(--green)}
+  .p-datatable-tbody>tr>td{border-color:#efe9dc}
+  .p-tag{white-space:nowrap}
+  .p-paginator{background:transparent}
+}
+@media(max-width:640px){:host ::ng-deep table{min-width:30rem}.donor{display:none}}
+@media(max-width:640px){.product img{width:2.2rem;height:2.2rem}.product{gap:.5rem}}

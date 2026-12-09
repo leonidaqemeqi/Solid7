@@ -4,28 +4,31 @@ from pathlib import Path
 import os
 import sqlite3
 from typing import Annotated, Literal
-from uuid import uuid4
+import numeric_ids
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
+import auth
+import profiles
+import volunteer_dashboard
+import volunteer_missions
+import volunteer_bookings
+import donor_dashboard
+import pickup_points
+import distributions
+import volunteer_planning
+import reports
+import coordinator_settings
+import account_security
+import notifications
+import donation_journey
+from rbac import require_permission
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_DONOR = "DON_DEMO"
 
-class Offer(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    categoria: Literal["Pasta e Cereali", "Frutta e Verdura", "Latticini e Formaggi", "Prodotti da Forno", "Scatolame e Legumi", "Prodotti Infanzia", "Beni Prima Necessità (Igiene)"]
-    deperibilita: Literal["Alta (Fresco)", "Immediata", "Lunga Conservazione", "Media Conservazione", "Non Deperibile"]
-    descrizione_prodotto: Annotated[str, Field(min_length=1, max_length=250)]
-    quantita_kg: Annotated[float, Field(gt=0, allow_inf_nan=False, strict=True)]
-    data_scadenza: date
-
-    @field_validator("data_scadenza", mode="before")
-    @classmethod
-    def calendar_date(cls, value):
-        if not isinstance(value, str) or len(value) != 10 or value[4:5] != "-" or value[7:8] != "-":
-            raise ValueError("Expected YYYY-MM-DD")
-        return value
+import donation_offers
+from donation_offers import Offer
 
 def connect():
     db = sqlite3.connect(os.getenv("SOLID7_DB", ROOT / "backend" / "demo.sqlite"))
@@ -39,41 +42,75 @@ async def lifespan(app):
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
             schema = (ROOT / "database/buby_solidale.sql").read_text(encoding="utf-8-sig")
             db.executescript("BEGIN;\n" + schema + "\nCOMMIT;")
+        auth.install(db)
+        volunteer_dashboard.install(db)
         db.execute("""CREATE TABLE IF NOT EXISTS donazioni_accettate (
             id_donazione TEXT PRIMARY KEY REFERENCES donazioni(id_donazione),
             unita INTEGER CHECK(unita > 0),
             accettata_il TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )""")
-        db.execute("INSERT OR IGNORE INTO donatori(id_donatore,nome_donatore) VALUES (?,?)", (DEMO_DONOR, "Donateur démo"))
+        if not db.execute("SELECT 1 FROM auth_migrations WHERE version=4").fetchone():
+            db.execute("INSERT OR IGNORE INTO donatori(id_donatore,nome_donatore) VALUES (?,?)", (DEMO_DONOR, "Donateur démo"))
+        db.commit()
+        numeric_ids.migrate(db)
+        volunteer_missions.install(db)
+        donation_offers.install(db)
+        pickup_points.install(db)
+        distributions.install(db)
+        volunteer_planning.install(db)
+        reports.install(db)
+        coordinator_settings.install(db)
+        notifications.install(db)
     yield
 
 app = FastAPI(title="Buby Solidale", lifespan=lifespan)
+
+current_user = auth.configure(connect)
+app.include_router(auth.router)
+app.include_router(donation_offers.routes(connect,current_user))
+app.include_router(donor_dashboard.routes(connect,current_user))
+app.include_router(volunteer_bookings.routes(connect,current_user))
+app.include_router(volunteer_missions.routes(connect,current_user))
+app.include_router(volunteer_dashboard.routes(connect,current_user))
+app.include_router(profiles.routes(connect,current_user))
+app.include_router(pickup_points.routes(connect,current_user))
+app.include_router(distributions.routes(connect,current_user))
+app.include_router(volunteer_planning.routes(connect,current_user))
+app.include_router(reports.routes(connect,current_user))
+app.include_router(coordinator_settings.routes(connect,current_user))
+app.include_router(account_security.routes(connect,current_user))
+app.include_router(notifications.routes(connect,current_user))
+app.include_router(donation_journey.routes(connect,current_user))
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
 @app.post("/api/v1/donazioni", status_code=201)
-def create_offer(offer: Offer):
-    identifier = uuid4().hex
+def create_offer(offer: Offer, account=Depends(current_user)):
+    require_permission(account, "donations.create")
     with closing(connect()) as db, db:
-        db.execute("""INSERT INTO donazioni
-            (id_donazione,id_donatore,categoria,deperibilita,descrizione_prodotto,quantita_kg,data_scadenza)
-            VALUES (?,?,?,?,?,?,?)""", (identifier, DEMO_DONOR, offer.categoria, offer.deperibilita,
-            offer.descrizione_prodotto, offer.quantita_kg, offer.data_scadenza.isoformat()))
+        donation_offers.ensure_donor(db,account)
+        identifier = donation_offers.insert_item(db,account['id'],offer)
+        notifications.offers_submitted(db, account['id'], [identifier], account['id'])
     return {"id_donazione": identifier, "stato": "IN_ATTESA"}
 
 @app.get("/api/v1/donazioni")
 def list_offers(
     stato: Literal["IN_ATTESA", "ACCETTATA", "RITIRATA_STOCCATA", "DISTRIBUITA", "SCADUTA"] | None = None,
-    id_punto_destinazione: str | None = None,
+    id_punto_destinazione: int | None = None,
+    account=Depends(current_user),
     vista: Literal["donatore", "coordinatore"] = "donatore",
 ):
+    if vista == "coordinatore":
+        require_permission(account, "donations.read_all")
+    else:
+        require_permission(account, "donations.read_own")
     conditions = []
     values = []
     if vista == "donatore":
         conditions.append("id_donatore = ?")
-        values.append(DEMO_DONOR)
+        values.append(account["id"])
     if stato is not None:
         conditions.append("stato = ?")
         values.append(stato)
@@ -84,10 +121,12 @@ def list_offers(
     query = """SELECT * FROM (
         SELECT d.id_donazione, d.id_donatore, d.id_punto, d.id_punto AS id_punto_destinazione,
                d.categoria, d.deperibilita, d.descrizione_prodotto, d.quantita_kg,
-               d.data_ricezione, d.data_scadenza, d.rowid AS ordine,
+               d.data_ricezione, d.data_scadenza, d.rowid AS ordine, n.nome_donatore, p.nome AS nome_punto,
                CASE WHEN a.id_donazione IS NOT NULL AND d.stato = 'IN_ATTESA'
                     THEN 'ACCETTATA' ELSE d.stato END AS stato
         FROM donazioni d LEFT JOIN donazioni_accettate a USING (id_donazione)
+        LEFT JOIN donatori n ON n.id_donatore = d.id_donatore
+        LEFT JOIN punti_ritiro p ON p.id_punto = d.id_punto
     )"""
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
@@ -101,7 +140,8 @@ class Acceptance(BaseModel):
 
 
 @app.post("/api/v1/donazioni/{identifier}/accetta")
-def accept_offer(identifier: str, acceptance: Acceptance):
+def accept_offer(identifier: int, acceptance: Acceptance, account=Depends(current_user)):
+    require_permission(account, "donations.accept")
     with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT categoria, stato FROM donazioni WHERE id_donazione=?", (identifier,)).fetchone()
@@ -115,6 +155,9 @@ def accept_offer(identifier: str, acceptance: Acceptance):
             raise HTTPException(422, "Indiquez le nombre d’unités")
         db.execute("INSERT INTO donazioni_accettate(id_donazione, unita) VALUES (?,?)",
                    (identifier, acceptance.unita))
+        db.execute("INSERT INTO audit_logs(actor_id,action,target_id) VALUES(?,'donation.accept',?)",
+                   (account["id"], identifier))
+        notifications.donation_accepted(db, identifier, account["id"])
     return {"id_donazione": identifier, "accettata": True}
 
 

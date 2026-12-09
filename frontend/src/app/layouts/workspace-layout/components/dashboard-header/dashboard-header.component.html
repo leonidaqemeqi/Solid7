@@ -1,0 +1,63 @@
+<header class="bar">
+  <button
+    type="button"
+    class="round toggle"
+    aria-label="Menu de navigation"
+    aria-controls="workspace-nav"
+    [attr.aria-expanded]="navOpen()"
+    (click)="navToggle.emit()"
+  >
+    <app-icon name="menu" />
+  </button>
+  <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
+  <span class="space"><app-icon name="community" /> {{ spaceLabel() }}</span>
+
+  <div class="tools">
+    <b-notification-bell />
+
+    <div class="profile">
+      <button
+        #trigger
+        type="button"
+        class="profile-trigger"
+        aria-haspopup="menu"
+        aria-controls="profile-menu"
+        [attr.aria-expanded]="open()"
+        (click)="toggle()"
+        (keydown.arrowdown)="openFromKeyboard($event)"
+      >
+        <app-user-avatar [name]="account().name" [imageUrl]="account().avatarUrl" />
+        <span class="who">
+          <strong>{{ account().name }}</strong>
+          <small>{{ roleLabel() }}</small>
+        </span>
+        <app-icon class="chevron" [class.up]="open()" name="chevron" />
+      </button>
+
+      @if (open()) {
+        <div
+          #menu
+          id="profile-menu"
+          class="menu"
+          role="menu"
+          aria-label="Menu du profil"
+          (keydown)="menuKey($event)"
+        >
+          <a role="menuitem" [routerLink]="paths.profile" (click)="close()">Mon profil</a>
+          <a role="menuitem" [routerLink]="home()" (click)="close()">Mon espace</a>
+          <a role="menuitem" [routerLink]="paths.profile" fragment="settings" (click)="close()"
+            >Paramètres</a
+          >
+          <a role="menuitem" [routerLink]="paths.site" (click)="close()">Retour au site</a>
+          <hr role="separator" />
+          <button type="button" role="menuitem" [disabled]="busy()" (click)="logout()">
+            {{ busy() ? 'Déconnexion…' : 'Se déconnecter' }}
+          </button>
+          @if (error()) {
+            <p role="alert">{{ error() }}</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</header>

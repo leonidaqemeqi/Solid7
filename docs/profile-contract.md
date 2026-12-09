@@ -1,0 +1,11 @@
+# Personal profiles — Phase 1 backend contract
+
+Proposed additive contract on migration. Keep the existing login/register payloads. Extend GET /api/v1/auth/me with permissions and avatarUrl. GET and PUT /api/v1/profile operate exclusively on the authenticated principal. PUT replaces editable fields only. Role, email, status, membership date, assignments and permissions are server-owned. Photos in this phase are selectable local assets. File uploads and media library administration are deferred.
+
+## Data dictionary
+- accounts contains login credentials and active status. accounts.name is retained for compatibility. profiles.display_name is authoritative for display. user_roles and role_permissions resolve current grants.
+- profiles.account_id is a one-to-one FK. first_name, last_name, display_name, biography, description, phone, city and country are private text. avatar is a catalog key. reminder_emails is the user's preference, not evidence of delivery. joined_at is UTC for new registrations and unknown for legacy accounts. created_at and updated_at describe profile records, not original membership. created_by and updated_by reference accounts; NULL means migration/system.
+- donor_details.account_id links one donor to kind (individual or corporate) and company_name for corporate donors. Operational donatori remains unchanged.
+- volunteer_days stores ISO weekday availability (1 Monday through 7 Sunday) per account. coordinator_points links accounts to existing punti_ritiro IDs. Assignments are read-only to the coordinator. These relationships carry no quantities or calculated metrics.
+- Changes to personal fields and dependent rows form one transaction. The parent records the editor and update time; audit_logs contains action, actor and target IDs only. No public profile listing. No self-delete operation; suspension preserves historical relationships. No new analytical facts or operational KPI definitions.
+- GET returns editable fields plus account status, membership date and assigned pickup-point names. PUT returns the persisted representation. 401 indicates no active session; 403 means missing permission; 422 indicates invalid fields or role-specific input. Responses are private and non-cacheable.

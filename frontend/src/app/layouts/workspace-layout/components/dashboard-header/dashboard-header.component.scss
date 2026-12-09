@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 5;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) clamp(18px, 3vw, 46px);
+  background: var(--white);
+  border-bottom: 1px solid #12351b18;
+}
+.brand {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  margin-inline-end: auto;
+  color: var(--green);
+  font-size: 19px;
+  font-weight: var(--weight-black);
+  line-height: 0.95;
+}
+.brand img {
+  width: 32px;
+}
+.toggle {
+  display: none;
+}
+.space {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--pale);
+  color: var(--green);
+  font-size: 15px;
+  font-weight: var(--weight-heavy);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+.profile {
+  position: relative;
+}
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.profile-trigger:hover {
+  background: var(--paper);
+}
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.who {
+  display: grid;
+  line-height: 1.2;
+}
+.who strong {
+  font-size: 15px;
+  font-weight: var(--weight-heavy);
+}
+.who small {
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+}
+.chevron {
+  transition: rotate var(--motion-fast) var(--ease-out);
+}
+.chevron.up {
+  rotate: 180deg;
+}
+.menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  display: grid;
+  min-width: 14rem;
+  padding: var(--space-2);
+  border: 1px solid #18381b18;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 10px 30px #3c2c1526;
+}
+.menu :is(a, button) {
+  display: block;
+  padding: 0.6rem 0.8rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-align: start;
+  cursor: pointer;
+}
+.menu :is(a, button):is(:hover, :focus-visible) {
+  background: var(--pale);
+}
+.menu button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.menu hr {
+  width: 100%;
+  margin: var(--space-2) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.menu p {
+  margin: var(--space-2) 0.8rem 0;
+  color: #8e2815;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .toggle,
+  .brand {
+    display: inline-flex;
+  }
+  .toggle {
+    display: inline-grid;
+  }
+  .space,
+  .who,
+  .chevron {
+    display: none;
+  }
+  .bar {
+    gap: var(--space-2);
+  }
+  .menu {
+    position: fixed;
+    inset-block-start: 4.2rem;
+    inset-inline: var(--space-3);
+  }
+}

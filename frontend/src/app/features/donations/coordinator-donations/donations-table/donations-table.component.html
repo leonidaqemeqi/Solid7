@@ -1,0 +1,56 @@
+<p-table
+  [value]="rows()"
+  dataKey="id_donazione"
+  selectionMode="single"
+  [metaKeySelection]="false"
+  [selection]="selection()"
+  (selectionChange)="$event && selected.emit($event.id_donazione)"
+  [rowHover]="true"
+  [paginator]="rows().length > 8"
+  [rows]="8"
+  [rowsPerPageOptions]="[8, 16, 32]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="{first}–{last} sur {totalRecords} dons"
+  paginatorDropdownAppendTo="body"
+>
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="product">Produit <p-sorticon field="product" /></th>
+      <th class="donor" pSortableColumn="nome_donatore">Donateur <p-sorticon field="nome_donatore" /></th>
+      <th pSortableColumn="quantita_kg">Quantité <p-sorticon field="quantita_kg" /></th>
+      <th pSortableColumn="data_scadenza">Péremption <p-sorticon field="data_scadenza" /></th>
+      <th>Statut</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-r>
+    <tr [pSelectableRow]="r" [attr.aria-label]="'Don nº ' + r.id_donazione + ', ' + r.product">
+      <td>
+        <div class="product">
+          <img [src]="image(r.categoria)" alt="" />
+          <span>
+            <strong>{{ r.product }}</strong>
+            <small>{{ label(r.categoria) }} · nº {{ r.id_donazione }}</small>
+          </span>
+        </div>
+      </td>
+      <td class="donor">{{ r.nome_donatore || '—' }}</td>
+      <td class="qty">{{ r.quantita_kg }} kg</td>
+      <td>
+        @if (r.urgent) {
+          <p-tag [value]="r.expiryLabel" severity="danger" />
+        } @else {
+          {{ r.expiryLabel }}
+        }
+      </td>
+      <td><p-tag [value]="r.stage.label" [severity]="r.stage.severity" [rounded]="true" /></td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="5" class="empty">
+        <img src="images/dashboard/crate.png" alt="" />
+        <p>Aucun don ne correspond à ces critères.</p>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,0 +1,11 @@
+<section aria-label="Votre engagement">
+  @for (item of items(); track item.label) {
+    <article>
+      <app-icon [name]="item.icon" size="xl" />
+      <div>
+        <strong>{{ item.value }}</strong
+        ><span>{{ item.label }}</span>
+      </div>
+    </article>
+  }
+</section>

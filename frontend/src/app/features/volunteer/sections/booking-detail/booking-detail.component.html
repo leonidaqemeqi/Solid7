@@ -1,0 +1,44 @@
+@let b = booking();
+<section aria-label="Détails de la réservation">
+  <div class="photo">
+    <img [src]="'images/' + photos[category(b.title)]" alt="" /><b>{{ category(b.title) }}</b
+    ><small>{{ b.status === 'upcoming' ? 'Confirmée' : labels[b.status] }}</small>
+  </div>
+  <div class="content">
+    <h2>{{ b.title }}</h2>
+    <p>Votre mission solidaire à {{ b.point }}.</p>
+    <dl>
+      <div>
+        <dt>Date</dt>
+        <dd>{{ date(b.day) }}</dd>
+      </div>
+      <div>
+        <dt>Horaire</dt>
+        <dd>{{ b.slot }} · {{ b.duration }} h</dd>
+      </div>
+      <div>
+        <dt><app-icon name="pin" size="xs" /> Lieu</dt>
+        <dd>{{ b.point }} · {{ b.district }}</dd>
+      </div>
+      @if (b.status === 'completed') {
+        <div>
+          <dt>Heures vérifiées</dt>
+          <dd>{{ b.verified_hours }} h</dd>
+        </div>
+      }
+    </dl>
+    @if (b.status === 'upcoming' && editable()) {
+      @if (asking() === b.key) {
+        <p>Annuler cette réservation et libérer la place ?</p>
+        <button class="keep" [disabled]="busy()" (click)="asking.set('')">
+          Garder ma réservation</button
+        ><button [disabled]="busy()" (click)="cancel.emit()">Confirmer l’annulation</button>
+      } @else {
+        <button [disabled]="!b.can_cancel || busy()" (click)="asking.set(b.key)">
+          Annuler ma réservation
+        </button>
+      }
+      <small>L’annulation est possible jusqu’à 24 heures avant le début de la mission.</small>
+    }
+  </div>
+</section>

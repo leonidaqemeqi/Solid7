@@ -1,0 +1,56 @@
+<main class="frame">
+  <h1>Mon profil</h1>
+  @if(error()){<p role="alert">{{error()}}</p>@if(!profile()){<button class="button"
+    (click)="load()">Réessayer</button>}}
+  @if(!profile() && busy()){<p role="status">Chargement du profil…</p>}
+  @if(profile(); as p){ @if(user(); as a){
+  <section class="card identity-card">
+    <div class="identity">
+      <app-user-avatar size="lg" [name]="a.name" [imageUrl]="a.avatarUrl" />
+      <div>
+        <h2>{{p.display_name}}</h2>
+        <p>{{roleLabels[a.role]}} · {{a.email}}</p>
+      </div>
+    </div>
+    <p>Compte {{p.status==='active'?'actif':'suspendu'}} · {{p.joined_at ? 'Membre depuis le '+p.joined_at.slice(0,10) :
+      'Date d’adhésion non renseignée'}}</p>
+  </section>
+  <form id="settings" [formGroup]="form" (ngSubmit)="save()" ngNativeValidate class="card" (input)="saved.set(false)">
+    <fieldset [disabled]="busy() || !a.permissions?.includes('profile.edit')">
+      <legend>Informations personnelles</legend>
+      <div class="fields">
+        <label>Nom affiché<input formControlName="display_name" required maxlength="80" autocomplete="nickname"></label>
+        @for(f of fields; track f[0]){<label>{{f[1]}}<input [type]="f[0]==='phone'?'tel':'text'"
+            [formControlName]="f[0]" [attr.autocomplete]="f[2]" [attr.maxlength]="f[0]==='phone'?32:80"></label>}
+        <label class="wide">Présentation courte<input formControlName="description" maxlength="240"></label>
+        <label class="wide">Biographie<textarea rows="3" maxlength="1200"
+            formControlName="biography"></textarea></label>
+        <label>Photo de profil<select formControlName="avatar">
+            <option [ngValue]="null">Mes initiales</option>
+            <option value="forest">Forêt</option>
+            <option value="seedling">Jeune pousse</option>
+            <option value="harvest">Récolte</option>
+          </select></label>
+        @if(a.role==='donor'){<label>Type de donateur<select formControlName="donor_kind">
+            <option [ngValue]="null">Non renseigné</option>
+            <option value="individual">Particulier</option>
+            <option value="corporate">Entreprise</option>
+          </select></label>
+        @if(form.controls.donor_kind.value==='corporate'){<label>Entreprise<input formControlName="company_name"
+            required maxlength="160" autocomplete="organization"></label>}}
+        @if(a.role==='volunteer'){<label>Disponibilités hebdomadaires<select multiple size="7"
+            formControlName="weekdays">
+            @for(day of days; track day){<option [ngValue]="$index+1">{{day}}</option>}</select></label>}
+      </div><label class="check"><input type="checkbox" formControlName="reminder_emails"> Recevoir les rappels par
+        e-mail</label>
+      @if(a.permissions?.includes('profile.edit')){<button class="button" type="submit"
+        [disabled]="busy() || !form.dirty">{{busy()?'Enregistrement…':'Enregistrer les modifications'}}</button>}
+    </fieldset>
+    @if(saved()){<p role="status">Profil enregistré.</p>}
+  </form>
+  @if(a.role==='coordinator'){<section class="card">
+    <h2>Mes points de retrait</h2>@for(point of p.pickup_points; track $index){<p>{{point}}</p>}@empty{<p>Aucun point de
+      retrait attribué.</p>}
+  </section>}
+  }}
+</main>

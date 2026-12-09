@@ -1,0 +1,18 @@
+<ul class="legend" aria-label="Légende">
+  <li><i class="collected"></i>Collecté</li>
+  <li><i class="given"></i>Distribué</li>
+</ul>
+<ul class="rows">
+  @for (r of rows(); track r.categoria) {
+    <li [attr.aria-label]="label(r.categoria) + ' : ' + kg(r.kg_recuperati) + ' collectés, ' + kg(r.kg_distribuiti) + ' distribués'">
+      <img [src]="image(r.categoria)" alt="" />
+      <span class="name">{{ label(r.categoria) }}</span>
+      <span class="bars" aria-hidden="true">
+        <span class="bar"><i class="collected" [style.width.%]="width(r.kg_recuperati)" [title]="kg(r.kg_recuperati) + ' collectés'"></i><b>{{ kg(r.kg_recuperati) }}</b></span>
+        <span class="bar"><i class="given" [style.width.%]="width(r.kg_distribuiti)" [title]="kg(r.kg_distribuiti) + ' distribués'"></i><b>{{ kg(r.kg_distribuiti) }}</b></span>
+      </span>
+    </li>
+  } @empty {
+    <li class="empty">Aucun mouvement sur la période.</li>
+  }
+</ul>

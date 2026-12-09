@@ -1,18 +1,28 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { Subject, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
+import { AccountService } from '../../../../core/services/account.service';
+import { accountPaths } from '../../../../core/config/site-paths';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
-import { activity, alerts, locations, metrics, periods } from '../../data/dashboard.data';
+import { categoryImage, categoryLabel, today } from '../../../donations/data-access/coordinator-donations.logic';
+import { DASHBOARD_PERIODS, dashboardCards, splitAlerts } from '../../data-access/dashboard.logic';
+import { range } from '../../data-access/reports.logic';
+import type { ImpactReport } from '../../data-access/reports.model';
+import { ReportsService } from '../../data-access/reports.service';
+
 interface Offer {
-  id_donazione: string;
+  id_donazione: number;
   descrizione_prodotto: string | null;
   categoria: string;
   quantita_kg: number;
   stato: string;
-  id_punto: string | null;
+  id_punto: number | null;
 }
+type Load<T> = { state: 'loading' | 'error' | 'denied' } | { state: 'ready'; data: T };
+
+/** Coordinator home: live impact figures, stock alerts and donations still to place. */
 @Component({
   imports: [RouterLink, AppIconComponent],
   templateUrl: './dashboard.component.html',
@@ -20,58 +30,62 @@ interface Offer {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
-  protected readonly locations = locations;
-  protected readonly periods = periods;
-  protected readonly point = signal('');
+  protected readonly accounts = inject(AccountService);
+  private readonly http = inject(HttpClient);
+  private readonly reports = inject(ReportsService);
+  protected readonly paths = accountPaths;
+  protected readonly periods = DASHBOARD_PERIODS;
+  protected readonly label = categoryLabel;
+  protected readonly image = categoryImage;
+
+  protected readonly point = signal<number | null>(null);
   protected readonly days = signal(7);
   protected readonly expiry = signal(false);
-  protected readonly menu = signal(false);
-  protected readonly cards = computed(() =>
-    metrics.map((m, i) => ({
-      ...m,
-      value: activity
-        .filter((a) => !this.point() || a.point === this.point())
-        .reduce((sum, a) => sum + (this.days() === 1 ? a.today : a.week)[i], 0)
-        .toLocaleString('fr-FR'),
-    })),
-  );
-  protected readonly stock = computed(() =>
-    alerts.filter((a) => !this.point() || a.point === this.point()),
-  );
-  protected readonly visible = computed(() =>
-    this.stock().filter((a) => a.expiry === this.expiry()),
-  );
-  protected count(expiry: boolean) {
-    return this.stock().filter((a) => a.expiry === expiry).length;
-  }
-  private readonly http = inject(HttpClient);
   protected readonly reload = new Subject<void>();
+
+  protected readonly report = toSignal(
+    combineLatest([toObservable(this.days), this.reload.pipe(startWith(undefined))]).pipe(
+      switchMap(([days]) => {
+        const { from, to } = range(today(), days);
+        return this.reports.report(from, to).pipe(
+          map((data): Load<ImpactReport> => ({ state: 'ready', data })),
+          catchError((e: { status?: number }) => of<Load<ImpactReport>>({ state: e.status === 403 ? 'denied' : 'error' })),
+          startWith<Load<ImpactReport>>({ state: 'loading' }),
+        );
+      }),
+    ),
+    { initialValue: { state: 'loading' } as Load<ImpactReport> },
+  );
+  private readonly data = computed(() => { const r = this.report(); return r.state === 'ready' ? r.data : null; });
+  protected readonly locations = computed(() => this.data()?.per_punto.map((p) => ({ id: p.id_punto, name: p.nome })) ?? []);
+  protected readonly cards = computed(() => { const d = this.data(); return d ? dashboardCards(d, this.point()) : []; });
+  protected readonly stock = computed(() => splitAlerts(this.data()?.alert_scorte ?? [], this.point()));
+  protected readonly visible = computed(() => (this.expiry() ? this.stock().expiring : this.stock().low));
+  protected readonly periodNote = computed(() => (this.days() === 1 ? 'par rapport à hier' : `par rapport aux ${this.days()} jours précédents`));
+
   protected readonly donations = toSignal(
     this.reload.pipe(
       startWith(undefined),
       switchMap(() =>
         this.http.get<Offer[]>('/api/v1/donazioni', { params: { vista: 'coordinatore' } }).pipe(
-          map((rows) => ({
-            rows: rows.filter((r) => !r.id_punto && ['ACCETTATA', 'IN_ATTESA'].includes(r.stato)),
-            state: 'ready',
-          })),
-          catchError(() => of({ rows: [], state: 'error' })),
-          startWith({ rows: [], state: 'loading' }),
+          map((rows) => ({ rows: rows.filter((r) => !r.id_punto && ['ACCETTATA', 'IN_ATTESA'].includes(r.stato)), state: 'ready' })),
+          catchError(() => of({ rows: [] as Offer[], state: 'error' })),
+          startWith({ rows: [] as Offer[], state: 'loading' }),
         ),
       ),
     ),
     { initialValue: { rows: [] as Offer[], state: 'loading' } },
   );
-  protected readonly productPhotos: Record<string, string> = {
-    'Pasta e Cereali': 'meals',
-    'Frutta e Verdura': 'crate',
-    'Latticini e Formaggi': 'cheese',
-    'Prodotti da Forno': 'bread',
-    'Scatolame e Legumi': 'crate',
-    'Prodotti Infanzia': 'milk',
-  };
+
+  protected setPoint(value: string) {
+    this.point.set(value ? +value : null);
+  }
+
+  protected num(v: number) {
+    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v);
+  }
+
   protected jump(id: string) {
-    this.menu.set(false);
     document.getElementById(id)?.scrollIntoView({ block: 'start' });
   }
 }

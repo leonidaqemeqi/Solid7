@@ -1,0 +1,95 @@
+<main>
+  <header class="hero">
+    <div>
+      <h1>Points de retrait <i aria-hidden="true"></i></h1>
+      <p>Suivez la capacité, les arrivées et l’équipe bénévole de chaque point solidaire.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="kpis" aria-busy="true" aria-label="Chargement">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <p-skeleton height="5.5rem" borderRadius="1rem" />
+        }
+      </div>
+      <div class="layout">
+        <div class="list">
+          @for (i of [1, 2, 3]; track i) {
+            <p-skeleton height="12rem" borderRadius="1.1rem" />
+          }
+        </div>
+        <p-skeleton height="34rem" borderRadius="1.1rem" />
+      </div>
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger les points de retrait.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter les points de retrait.</p-message>
+    }
+    @default {
+      @let s = summary();
+      <section class="kpis" aria-label="Chiffres clés">
+        <article class="green">
+          <app-icon name="location" />
+          <span><strong>{{ s.points }}</strong>Point{{ s.points > 1 ? 's' : '' }} actif{{ s.points > 1 ? 's' : '' }} à Turin</span>
+        </article>
+        <article class="green">
+          <app-icon name="donation-boxes" />
+          <span><strong>{{ kg(s.freeKg) }}</strong>Capacité libre</span>
+        </article>
+        <article class="yellow">
+          <app-icon name="transportation" />
+          <span><strong>{{ kg(s.incomingKg) }}</strong>À recevoir · {{ s.incomingOffers }} don{{ s.incomingOffers > 1 ? 's' : '' }}</span>
+        </article>
+        <article class="red">
+          <app-icon name="volunteers" />
+          <span><strong>{{ s.openShifts }}</strong>Créneau{{ s.openShifts > 1 ? 'x' : '' }} à pourvoir (7 j)</span>
+        </article>
+      </section>
+
+      @if (points().length) {
+        <div class="filters">
+          <p-iconfield class="search">
+            <p-inputicon><app-icon name="search" /></p-inputicon>
+            <input pInputText type="search" placeholder="Rechercher un point ou un quartier…" aria-label="Rechercher un point"
+              [ngModel]="query()" (ngModelChange)="query.set($event)" />
+          </p-iconfield>
+          <p-select [options]="districts()" placeholder="Tous les quartiers" [showClear]="!!district()" ariaLabel="Quartier"
+            [ngModel]="district() || null" (ngModelChange)="district.set($event ?? '')" />
+          <p-select [options]="sorts" optionValue="value" ariaLabel="Ordre" [ngModel]="sort()" (ngModelChange)="sort.set($event)" />
+        </div>
+
+        <div class="layout">
+          <section class="list" aria-label="Points de retrait">
+            @for (p of visible(); track p.id_punto) {
+              <app-point-card [point]="p" [selected]="selected()?.id_punto === p.id_punto" (choose)="choose(p)" />
+            } @empty {
+              <p-message severity="info" styleClass="notice">
+                <span>Aucun point ne correspond à ces filtres.</span>
+                <button pButton size="small" [outlined]="true" (click)="clear()">Effacer les filtres</button>
+              </p-message>
+            }
+            <p class="tip"><app-icon name="sustainability" />
+              <span><b>Conseil d’affectation</b> Le point conseillé pour un don est celui qui a de la place et le plus grand manque dans sa catégorie.</span></p>
+          </section>
+          @if (selected(); as p) {
+            <aside #detail class="card" aria-live="polite" aria-label="Détail du point">
+              <!-- Recreated for each point so the panel visibly refreshes on selection. -->
+              @for (d of [p]; track d.id_punto) {
+                <app-point-detail [point]="d" [incoming]="incoming()" />
+              }
+            </aside>
+          }
+        </div>
+      } @else {
+        <p-message severity="info" styleClass="notice">Aucun point de retrait n’est encore enregistré.</p-message>
+      }
+    }
+  }
+</main>

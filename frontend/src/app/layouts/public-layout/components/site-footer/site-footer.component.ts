@@ -18,7 +18,7 @@ export class SiteFooterComponent {
   protected readonly organization = inject(ORGANIZATION);
   protected readonly dialogs = inject(DialogService);
   protected readonly useful = navigation.filter(
-    (item) => item.section !== 'participer' && item.dialog !== 'contact',
+    (item) => item.section !== 'get-involved' && item.dialog !== 'contact',
   );
   protected readonly opportunities: readonly {
     label: string;

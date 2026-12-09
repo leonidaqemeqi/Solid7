@@ -1,0 +1,111 @@
+<p-toast />
+<main>
+  <header class="hero">
+    <div>
+      <h1>Bénévoles <i aria-hidden="true"></i></h1>
+      <p>Planifiez les créneaux de chaque point, affectez l’équipe et validez les heures.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="kpis" aria-busy="true" aria-label="Chargement">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <p-skeleton height="5.5rem" borderRadius="1rem" />
+        }
+      </div>
+      <div class="layout">
+        <p-skeleton height="30rem" borderRadius="1.1rem" />
+        <p-skeleton height="24rem" borderRadius="1.1rem" />
+      </div>
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger les bénévoles.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter les bénévoles.</p-message>
+    }
+    @default {
+      @let s = summary();
+      <section class="kpis" aria-label="Chiffres clés">
+        <article class="green">
+          <app-icon name="volunteers" />
+          <span><strong>{{ s.volunteers }}</strong>Bénévole{{ s.volunteers > 1 ? 's' : '' }} actif{{ s.volunteers > 1 ? 's' : '' }}</span>
+        </article>
+        <article class="yellow">
+          <app-icon name="heart" />
+          <span><strong>{{ hours(s.hours) }}</strong>Heures validées</span>
+        </article>
+        <article [class]="s.open ? 'red' : 'green'">
+          <app-icon name="community" />
+          <span><strong>{{ s.open }}</strong>Créneau{{ s.open > 1 ? 'x' : '' }} à pourvoir · {{ s.coverage }} % couverts</span>
+        </article>
+        <article class="yellow">
+          <app-icon name="solidarity" />
+          <span><strong>{{ s.toValidate }}</strong>Présence{{ s.toValidate > 1 ? 's' : '' }} à valider</span>
+        </article>
+      </section>
+
+      <div class="layout">
+        <section class="card" aria-labelledby="planning-title">
+          <div class="head">
+            <h2 id="planning-title"><app-icon name="food-collection" /> Planning des créneaux</h2>
+            <button pButton (click)="openForm()" [disabled]="!points().length">+ Nouveau créneau</button>
+          </div>
+          <div class="filters">
+            <p-selectbutton [options]="filters" optionValue="value" [allowEmpty]="false" ariaLabel="Créneaux à afficher"
+              [ngModel]="filter()" (ngModelChange)="filter.set($event)" />
+            <p-select [options]="pointOptions()" optionValue="value" placeholder="Tous les points" [showClear]="point() !== null"
+              ariaLabel="Point de retrait" [ngModel]="point()" (ngModelChange)="point.set($event ?? null)" />
+          </div>
+          @for (d of days(); track d.day) {
+            <h3 [class.today]="d.day === today">{{ date(d.day) }}</h3>
+            <div class="rows">
+              @for (sh of d.shifts; track sh.id_turno) {
+                <app-shift-row [shift]="sh" [today]="today" [roster]="roster()" [shifts]="shifts()" [busy]="busyId() === sh.id_turno"
+                  (assign)="assign(sh, $event)" (complete)="complete(sh)" (cancel)="cancel(sh)" />
+              }
+            </div>
+          } @empty {
+            <p class="empty">
+              @switch (filter()) {
+                @case ('open') { Tous les créneaux à venir sont pourvus. }
+                @case ('todo') { Aucune présence à valider. }
+                @default { Aucun créneau sur les deux dernières semaines ni les quatre prochaines. }
+              }
+            </p>
+          }
+        </section>
+
+        <section class="card team" aria-labelledby="team-title">
+          <h2 id="team-title"><app-icon name="volunteers" /> Équipe bénévole</h2>
+          <ul>
+            @for (v of roster(); track v.id_volontario) {
+              <li>
+                <span class="avatar" aria-hidden="true">{{ initials(v.nome) }}</span>
+                <span class="who">
+                  <b>{{ v.nome }}</b>
+                  <small>{{ v.citta || 'Turin' }}@if (v.giorni.length) { · {{ weekdays(v.giorni) }}}</small>
+                  <small>{{ v.prossimo_turno ? 'Prochain créneau : ' + date(v.prossimo_turno) : 'Aucun créneau prévu' }}</small>
+                </span>
+                <span class="stats"><b>{{ hours(v.ore_verificate) }}</b><small>{{ v.turni_completati }} mission{{ v.turni_completati > 1 ? 's' : '' }}</small></span>
+              </li>
+            } @empty {
+              <li class="empty">Aucun bénévole inscrit pour l’instant.</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <p-dialog header="Nouveau créneau" [modal]="true" [visible]="planning()" (visibleChange)="planning.set($event)"
+        [style]="{ width: 'min(34rem, 94vw)' }" [draggable]="false">
+        <app-shift-form [points]="points()" [roster]="roster()" [shifts]="shifts()" [today]="today"
+          (created)="created($event)" (closed)="planning.set(false)" />
+      </p-dialog>
+    }
+  }
+</main>

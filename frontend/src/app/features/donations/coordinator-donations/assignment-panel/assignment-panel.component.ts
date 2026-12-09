@@ -1,0 +1,69 @@
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { LowerCasePipe, NgTemplateOutlet } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ButtonDirective } from 'primeng/button';
+import { InputNumber } from 'primeng/inputnumber';
+import { Message } from 'primeng/message';
+import { ProgressBar } from 'primeng/progressbar';
+import { RadioButton } from 'primeng/radiobutton';
+import { Tag } from 'primeng/tag';
+import type { CoordinatorOffer, RankedPoint } from '../../data-access/coordinator-donations.model';
+import { HYGIENE, STAGES, categoryImage, categoryLabel, stageOf, storageLabel } from '../../data-access/coordinator-donations.logic';
+
+/** Details of the selected donation, with the accept and assign actions. */
+@Component({
+  selector: 'app-assignment-panel',
+  imports: [FormsModule, LowerCasePipe, NgTemplateOutlet, ButtonDirective, InputNumber, Message, ProgressBar, RadioButton, Tag],
+  templateUrl: './assignment-panel.component.html',
+  styleUrl: './assignment-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AssignmentPanelComponent {
+  readonly offer = input.required<CoordinatorOffer>();
+  readonly points = input.required<readonly RankedPoint[]>();
+  readonly pointsUnavailable = input(false);
+  readonly busy = input(false);
+  readonly canAccept = input(false);
+  readonly canAssign = input(false);
+  readonly accept = output<number | undefined>();
+  readonly assign = output<number>();
+
+  protected readonly image = categoryImage;
+  protected readonly label = categoryLabel;
+  protected readonly storage = storageLabel;
+  protected readonly stageKey = computed(() => stageOf(this.offer()));
+  protected readonly stage = computed(() => STAGES[this.stageKey()]);
+  protected readonly hygiene = computed(() => this.offer().categoria === HYGIENE);
+
+  /** The chosen point: resets to the current or recommended one whenever another donation is shown. */
+  protected readonly chosen = linkedSignal(() => {
+    const ranked = this.points();
+    return (ranked.find((r) => r.current) ?? ranked.find((r) => r.recommended))?.point.id_punto ?? null;
+  });
+  protected readonly units = linkedSignal<CoordinatorOffer, number | null>({ source: this.offer, computation: () => null });
+
+  protected readonly current = computed(() => this.points().find((r) => r.current)?.point ?? null);
+  protected readonly unchanged = computed(() => this.chosen() === this.offer().id_punto_destinazione);
+
+  protected fill(r: RankedPoint) {
+    const max = r.point.capacita_max_kg || 1;
+    return Math.min(100, Math.round(((r.point.stock_kg + r.point.in_arrivo_kg) / max) * 100));
+  }
+
+  protected kg(v: number) {
+    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+  }
+
+  protected date(d: string | null) {
+    return d
+      ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+          new Date(d.slice(0, 10) + 'T12:00:00Z'),
+        )
+      : '—';
+  }
+
+  protected submitAccept() {
+    if (this.hygiene() && !this.units()) return;
+    this.accept.emit(this.hygiene() ? this.units()! : undefined);
+  }
+}

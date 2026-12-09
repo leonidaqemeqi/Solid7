@@ -1,0 +1,32 @@
+@let s = shift();
+<div class="row" [class.done]="s.stato === 'COMPLETATO' || s.stato === 'ANNULLATO'">
+  <span class="time"><b>{{ s.fascia_oraria }}</b><small>{{ hours(s.ore_durata) }}</small></span>
+  <span class="what">
+    <b>{{ s.mansione }}</b>
+    <small>{{ s.nome_punto }} · {{ s.volontario ?? 'Aucun bénévole' }}@if (s.ore_verificate) { · {{ hours(s.ore_verificate) }} validées}</small>
+  </span>
+  <p-tag [value]="state().label" [severity]="state().severity" />
+
+  @if (assignable() || completable() || cancellable()) {
+    <div class="actions">
+      @if (assignable()) {
+        <p-select [options]="options()" optionValue="value" placeholder="Choisir un bénévole" [ngModel]="chosen()"
+          (ngModelChange)="chosen.set($event)" emptyMessage="Personne de libre sur ce créneau" size="small" appendTo="body"
+          [ariaLabel]="'Bénévole pour ' + s.mansione + ' le ' + s.data_turno" />
+        <button pButton size="small" [disabled]="!chosen() || busy()" [loading]="busy() && !!chosen()"
+          (click)="assign.emit(chosen()!)">Affecter</button>
+      }
+      @if (completable()) {
+        <button pButton size="small" [loading]="busy()" (click)="complete.emit()">Valider la présence</button>
+      }
+      @if (cancellable()) {
+        @if (confirming()) {
+          <button pButton size="small" severity="danger" [disabled]="busy()" (click)="cancel.emit(); confirming.set(false)">Confirmer l’annulation</button>
+          <button pButton size="small" [text]="true" severity="secondary" (click)="confirming.set(false)">Garder</button>
+        } @else {
+          <button pButton size="small" [text]="true" severity="danger" [disabled]="busy()" (click)="confirming.set(true)">Annuler</button>
+        }
+      }
+    </div>
+  }
+</div>

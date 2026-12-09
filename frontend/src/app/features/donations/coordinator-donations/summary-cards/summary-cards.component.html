@@ -1,0 +1,16 @@
+<button type="button" class="tone-yellow" [attr.aria-pressed]="active() === 'review'" (click)="pick.emit('review')">
+  <img src="images/dashboard/crate.png" alt="" />
+  <span><strong>{{ data().review }}</strong>Offres à examiner</span>
+</button>
+<button type="button" class="tone-green" [attr.aria-pressed]="active() === 'assign'" (click)="pick.emit('assign')">
+  <img src="images/dashboard/bread.png" alt="" />
+  <span><strong>{{ data().assign }}</strong>Dons acceptés à affecter</span>
+</button>
+<button type="button" class="tone-green" [attr.aria-pressed]="active() === 'planned'" (click)="pick.emit('planned')">
+  <img src="images/dashboard/spinach.png" alt="" />
+  <span><strong>{{ kg(data().awaitingKg) }}</strong>En attente de collecte</span>
+</button>
+<button type="button" class="tone-red" [attr.aria-pressed]="active() === 'urgent'" (click)="pick.emit('urgent')">
+  <img src="images/dashboard/yogurt.png" alt="" />
+  <span><strong>{{ data().expiring }}</strong>Expirent sous 48 h</span>
+</button>

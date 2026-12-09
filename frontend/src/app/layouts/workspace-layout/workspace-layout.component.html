@@ -1,0 +1,33 @@
+@if (accounts.user(); as account) {
+  <div class="shell">
+    <aside id="workspace-nav" [class.open]="navOpen()">
+      <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
+      <nav aria-label="Navigation de l’espace">
+        <a routerLink="/" (click)="navOpen.set(false)">Retour à l’accueil</a>
+        @for (link of links(); track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="selected"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="navOpen.set(false)"
+          >
+            <app-icon [name]="link.icon" /> {{ link.label }}
+          </a>
+        }
+      </nav>
+      <div class="signature">
+        <img src="images/dashboard/crate.png" alt="" />
+        <strong>Recupera,<br />valorizza, condividi.</strong>
+      </div>
+    </aside>
+    <div class="workspace">
+      <b-dashboard-header
+        [account]="account"
+        [navOpen]="navOpen()"
+        (navToggle)="navOpen.set(!navOpen())"
+      />
+      <router-outlet />
+    </div>
+  </div>
+}

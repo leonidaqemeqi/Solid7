@@ -1,0 +1,37 @@
+<section class="card" aria-labelledby="expiring-title">
+  <h2 id="expiring-title">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>
+    Expirent bientôt
+  </h2>
+  <p class="muted">À distribuer en premier : premier périmé, premier sorti.</p>
+  @for (e of expiring(); track e.point.id_punto + e.line.categoria) {
+    <div class="item">
+      <img [src]="image(e.line.categoria)" alt="" />
+      <span class="text"><b>{{ label(e.line.categoria) }}</b><small>{{ e.point.nome }}</small></span>
+      <p-tag [value]="kg(e.line.in_scadenza_48h_kg)" severity="danger" />
+    </div>
+  } @empty {
+    <p class="ok">Rien n’expire dans les 48 prochaines heures.</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="short-title">
+  <h2 id="short-title">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b07800" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" /></svg>
+    Plus fortes carences
+  </h2>
+  @for (s of shortages(); track s.point.id_punto + s.line.categoria) {
+    <div class="shortage">
+      <span class="row"><span class="text"><b>{{ label(s.line.categoria) }}</b><small>{{ s.point.nome }}</small></span><span class="value">{{ s.line.disponibile_kg }} / {{ kg(s.line.soglia_minima_kg) }}</span></span>
+      <p-progressbar
+        [value]="coverage(s.line)"
+        [showValue]="false"
+        [color]="coverage(s.line) < 25 ? '#c0392b' : '#e0a100'"
+        [attr.aria-label]="coverage(s.line) + ' % du seuil'"
+      />
+    </div>
+  } @empty {
+    <p class="ok">Aucune catégorie sous son seuil minimum.</p>
+  }
+  <a pButton class="link" [outlined]="true" [fluid]="true" [routerLink]="paths.coordinatorDonations">Voir les dons à affecter</a>
+</section>

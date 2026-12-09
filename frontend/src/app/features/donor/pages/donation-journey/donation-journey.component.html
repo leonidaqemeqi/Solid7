@@ -1,0 +1,80 @@
+<main>
+  <a class="back" [routerLink]="back">← Mes dons</a>
+
+  @switch (load().state) {
+    @case ('loading') {
+      <p-skeleton height="7rem" borderRadius="1.1rem" />
+      <p-skeleton height="24rem" borderRadius="1.1rem" />
+    }
+    @case ('missing') {
+      <p-message severity="warn">Ce don est introuvable ou ne vous appartient pas.</p-message>
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger le suivi de ce don.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="reload.next()">Réessayer</button>
+      </p-message>
+    }
+  }
+
+  @if (journey(); as j) {
+    <header class="hero">
+      <img [src]="image(j.categoria)" alt="" />
+      <div>
+        <p class="eyebrow">Suivi du don nº {{ j.id_donazione }}</p>
+        <h1>{{ j.descrizione_prodotto || label(j.categoria) }}</h1>
+        <p>{{ label(j.categoria) }} · {{ num(j.quantita_kg) }} kg@if (j.punto) { · {{ j.punto.nome }}}</p>
+      </div>
+    </header>
+
+    <section class="impact" aria-label="Ce que votre don a permis">
+      <article><strong>{{ num(j.impatto.kg_distribuiti) }} kg</strong><span>remis aux familles</span></article>
+      <article><strong>{{ j.impatto.famiglie }}</strong><span>famille{{ j.impatto.famiglie > 1 ? 's' : '' }} aidée{{ j.impatto.famiglie > 1 ? 's' : '' }}</span></article>
+      <article><strong>{{ j.impatto.persone }}</strong><span>personne{{ j.impatto.persone > 1 ? 's' : '' }} nourrie{{ j.impatto.persone > 1 ? 's' : '' }}</span></article>
+      <article><strong>{{ j.impatto.pasti }}</strong><span>repas équivalents</span></article>
+    </section>
+
+    <ol class="timeline" aria-label="Étapes du don">
+      @for (s of steps(); track s.key; let odd = $odd) {
+        <li [class.flip]="odd" [attr.data-state]="s.state" [attr.aria-current]="s.state === 'current' ? 'step' : null">
+          <div class="when">
+            @if (s.date) {
+              <b>{{ s.date }}</b>@if (s.time) {<small>{{ s.time }}</small>}
+            } @else {
+              <small>{{ s.state === 'current' ? 'En cours' : 'À venir' }}</small>
+            }
+          </div>
+          <span class="marker" [attr.data-tone]="s.tone" aria-hidden="true"><app-icon [name]="s.icon" /></span>
+          <article class="card">
+            <h2>
+              @if (initials(s.by); as ini) {<span class="avatar" [title]="s.by">{{ ini }}</span>}
+              {{ s.title }}
+              <span class="sr">{{ s.state === 'done' ? '(terminé)' : s.state === 'current' ? '(en cours)' : '(à venir)' }}</span>
+            </h2>
+            <p>{{ s.body }}</p>
+            @if (s.key === 'offered') {
+              <ul class="facts">
+                <li>{{ label(j.categoria) }}</li>
+                @if (j.data_scadenza) {<li>Péremption : {{ day(j.data_scadenza) }}</li>}
+              </ul>
+            }
+            @if (s.key === 'assigned' && j.punto && s.state === 'done') {
+              <div class="box"><app-icon name="pin" /> {{ j.punto.nome }} · {{ j.punto.quartiere }}</div>
+            }
+            @if (s.key === 'distributed' && j.distribuzioni.length) {
+              <ul class="families">
+                @for (d of deliveries(); track $index) {
+                  <li><small>{{ day(d.data) }}</small> {{ line(d) }}</li>
+                }
+              </ul>
+              @if (hidden() && !all()) {
+                <button type="button" class="more" (click)="all.set(true)">Voir les {{ hidden() }} autres remises</button>
+              }
+              <small class="note">Les foyers restent anonymes. Les denrées sortent du stock dans l’ordre d’arrivée.</small>
+            }
+          </article>
+        </li>
+      }
+    </ol>
+  }
+</main>

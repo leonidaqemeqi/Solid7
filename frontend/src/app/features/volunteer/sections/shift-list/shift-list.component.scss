@@ -1,0 +1,64 @@
+@use '../panel';
+:host {
+  display: block;
+}
+.panel {
+  height: 100%;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details + details {
+  border-top: 1px solid var(--pale);
+}
+summary strong,
+small {
+  display: block;
+}
+small {
+  margin-top: 0.3rem;
+  font-size: 0.81rem;
+}
+time,
+.thumb {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 0.75rem;
+  flex: none;
+}
+time {
+  background: var(--pale);
+  color: var(--green);
+  font-weight: 750;
+  padding: 0.4rem;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  line-height: 1.15;
+  font-size: 0.85rem;
+}
+.thumb {
+  object-fit: cover;
+}
+.arrow {
+  margin-left: auto;
+  background: var(--pale);
+  color: var(--green);
+  border-radius: 50%;
+  padding: 0 0.6rem;
+  font-size: 1.35rem;
+}
+.detail {
+  padding: 0 0 0.7rem 4.4rem;
+}
+details[open] .arrow {
+  transform: rotate(90deg);
+}

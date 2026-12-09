@@ -1,0 +1,33 @@
+.panel {
+  background: var(--white);
+  border: 1px solid #163b2416;
+  padding: clamp(1rem, 1.6vw, 1.65rem);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 14px #2c382009;
+}
+.panel header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+.panel h2 {
+  font-size: clamp(1.12rem, 1.45vw, 1.5rem);
+  line-height: 1.2;
+}
+.panel header p,
+.detail,
+.empty {
+  font-size: 0.875rem;
+  color: #425650;
+  margin-top: 0.25rem;
+}
+.panel button {
+  cursor: pointer;
+  color: var(--green);
+  background: var(--white);
+  border: 1px solid;
+  border-radius: 2rem;
+  padding: 0.4rem 0.8rem;
+  font-weight: 700;
+}

@@ -9,12 +9,12 @@ export const navigation: readonly NavItem[] = [
     path: sitePaths.actions,
     children: [
       { label: 'Notre impact', section: 'impact' },
-      { label: 'Nos besoins actuels', section: 'besoins' },
+      { label: 'Nos besoins actuels', section: 'needs' },
     ],
   },
   {
     label: 'S’impliquer',
-    section: 'participer',
+    section: 'get-involved',
     children: [
       { label: 'Devenir volontaire', dialog: 'volunteer' },
       { label: 'Devenir partenaire', dialog: 'partner' },
@@ -29,7 +29,7 @@ export const searchableDestinations: readonly (Destination & { keywords?: string
   { label: 'Notre impact', section: 'impact', keywords: 'repas nourriture gaspillage résultats' },
   {
     label: 'Nos besoins actuels',
-    section: 'besoins',
+    section: 'needs',
     keywords: 'collecte légumes produits aliments',
   },
   { label: 'Devenir volontaire', dialog: 'volunteer', keywords: 'bénévolat mission candidature' },

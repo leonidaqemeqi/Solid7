@@ -1,0 +1,1 @@
+<div class="cards">@for(c of categories();track c){<button type="button" [attr.aria-pressed]="selected()===c" (click)="choose.emit(c)"><img [src]="art[c][1]" alt=""/><span>{{art[c][0]}}</span></button>}</div>

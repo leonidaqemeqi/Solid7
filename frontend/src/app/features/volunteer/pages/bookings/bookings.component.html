@@ -1,0 +1,80 @@
+<main>
+  <header>
+    <div>
+      <h1>Mes réservations</h1>
+      <p>Retrouvez vos missions et gérez votre participation.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+  @if (notice()) {
+    <p role="status" class="notice">{{ notice() }}</p>
+  }
+  @if (state() === 'loading') {
+    <p role="status">Chargement de vos réservations…</p>
+  } @else if (state() === 'error') {
+    <p role="alert">Impossible de charger vos réservations.</p>
+    <button (click)="load()">Réessayer</button>
+  } @else {
+    <section class="metrics" aria-label="Bilan des réservations">
+      @for (m of metrics(); track m.label) {
+        <div>
+          <app-icon [name]="m.icon" size="lg" /><span
+            ><strong>{{ m.v }}</strong
+            >{{ m.label }}</span
+          >
+        </div>
+      }
+    </section>
+    <div class="columns">
+      <section>
+        <nav aria-label="Statut des réservations">
+          @for (t of tabs(); track t) {
+            <button
+              [disabled]="busy()"
+              [attr.aria-pressed]="tab() === t"
+              (click)="tab.set(t); key.set('')"
+            >
+              {{ labels[t] }} ({{ count(t) }})
+            </button>
+          }
+        </nav>
+        @for (b of list(); track b.key) {
+          <button
+            class="row"
+            [disabled]="busy()"
+            [attr.aria-pressed]="selected()?.key === b.key"
+            (click)="pick(b, detail)"
+          >
+            <img [src]="'images/' + photos[category(b.title)]" alt="" /><span class="info"
+              ><small>{{ category(b.title) }}</small
+              ><strong>{{ b.title }}</strong
+              ><span><app-icon name="pin" size="xs" /> {{ b.point }}</span
+              ><span>{{ date(b.day) }}</span
+              ><span>{{ b.slot }}</span></span
+            ><span class="badge">{{
+              b.status === 'upcoming' ? 'Confirmée' : labels[b.status]
+            }}</span
+            ><span aria-hidden="true">›</span>
+          </button>
+        } @empty {
+          <div class="empty">
+            <h2>Aucune réservation dans cette catégorie</h2>
+            @if (accounts.user()?.permissions?.includes('missions.read')) {
+              <a [routerLink]="paths.missions">Découvrir les missions disponibles →</a>
+            }
+          </div>
+        }
+      </section>
+      <aside #detail>
+        @if (selected(); as b) {
+          <b-booking-detail
+            [booking]="b"
+            [editable]="!!accounts.user()?.permissions?.includes('missions.book')"
+            [busy]="busy()"
+            (cancel)="cancel(b)"
+          />
+        }
+      </aside>
+    </div>
+  }
+</main>

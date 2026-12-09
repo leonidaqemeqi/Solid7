@@ -1,0 +1,26 @@
+<main>
+  @let s = state();
+  @if (s?.status === 'ready') {
+    <b-volunteer-welcome
+      [first]="s.profile?.first_name || user()?.name?.split(' ')?.[0] || ''"
+      [full]="
+        ((s.profile?.first_name || '') + ' ' + (s.profile?.last_name || '')).trim() ||
+        user()?.name ||
+        ''
+      "
+    /><b-volunteer-metrics [data]="s.data" />
+    <div class="columns">
+      <b-volunteer-shifts [shifts]="s.data.bookings" /><b-volunteer-shifts
+        [shifts]="s.data.available"
+        [available]="true"
+      />
+    </div>
+    <b-volunteer-activity [events]="s.data.activity" />
+  } @else if (s?.status === 'error') {
+    <h1>Espace bénévole</h1>
+    <p role="alert">Impossible de charger votre tableau de bord.</p>
+    <button class="button" (click)="refresh.next()">Réessayer</button>
+  } @else {
+    <p role="status">Chargement de votre tableau de bord…</p>
+  }
+</main>

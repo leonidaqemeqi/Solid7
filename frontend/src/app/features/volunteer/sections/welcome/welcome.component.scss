@@ -1,0 +1,46 @@
+header {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(110px, 10vw, 155px);
+  isolation: isolate;
+}
+header div {
+  max-width: 68%;
+}
+h1 {
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+p {
+  margin-top: 0.5rem;
+}
+small {
+  color: var(--green);
+}
+img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom right;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent, #000 22%);
+}
+@media (max-width: 700px) {
+  header div {
+    max-width: 82%;
+  }
+  img {
+    width: 37%;
+    opacity: 0.35;
+  }
+  header {
+    padding-block: 1rem;
+  }
+}

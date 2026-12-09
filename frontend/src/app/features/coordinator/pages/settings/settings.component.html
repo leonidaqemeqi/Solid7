@@ -1,0 +1,78 @@
+<p-toast />
+<main>
+  <header class="hero">
+    <div>
+      <h1>Paramètres <i aria-hidden="true"></i></h1>
+      <p>Réglez le réseau de points, les seuils de stock et la sécurité de votre compte.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="layout">
+        <p-skeleton height="20rem" borderRadius="1.1rem" />
+        <p-skeleton height="26rem" borderRadius="1.1rem" />
+      </div>
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger les paramètres.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter ces paramètres.</p-message>
+    }
+    @default {
+      @if (settings(); as s) {
+        <div class="layout">
+          <nav class="card menu" aria-label="Sections des paramètres">
+            @for (x of sections; track x.id) {
+              <button type="button" [class.on]="section() === x.id" [attr.aria-current]="section() === x.id ? 'page' : null"
+                (click)="section.set(x.id)">
+                <app-icon [name]="x.icon" />
+                <span><b>{{ x.label }}</b><small>{{ x.hint }}</small></span>
+              </button>
+            }
+            <a [routerLink]="profilePath" class="profile">
+              <app-icon name="contact" />
+              <span><b>Mon profil</b><small>Nom, photo, coordonnées</small></span>
+            </a>
+          </nav>
+
+          <section class="card panel" [attr.aria-labelledby]="'panel-' + section()">
+            <h2 [id]="'panel-' + section()"><app-icon [name]="current().icon" /> {{ current().label }}</h2>
+            @switch (section()) {
+              @case ('points') {
+                <app-point-settings [points]="s.punti" (saved)="saved($event)" />
+              }
+              @case ('thresholds') {
+                <app-threshold-settings [points]="s.punti" [fallback]="s.soglia_predefinita_kg" (saved)="saved($event)" />
+              }
+              @case ('mine') {
+                <p class="lead">Les points cochés affichent votre nom comme référent sur la page « Points de retrait ».</p>
+                <ul class="mine">
+                  @for (p of s.punti; track p.id_punto) {
+                    <li>
+                      <p-checkbox [inputId]="'mine-' + p.id_punto" [value]="p.id_punto" [ngModel]="mine()" (ngModelChange)="mine.set($event)" />
+                      <label [for]="'mine-' + p.id_punto"><b>{{ p.nome }}</b><small>{{ p.quartiere }}</small></label>
+                    </li>
+                  } @empty {
+                    <li>Aucun point de retrait enregistré.</li>
+                  }
+                </ul>
+                <div class="buttons">
+                  <button pButton (click)="saveMine()" [loading]="savingMine()" [disabled]="!mineChanged()">Enregistrer</button>
+                </div>
+              }
+              @case ('security') {
+                <app-security-settings (saved)="saved($event)" />
+              }
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+</main>

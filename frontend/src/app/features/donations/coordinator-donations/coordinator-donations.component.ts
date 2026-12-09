@@ -1,87 +1,188 @@
-import { ChangeDetectionStrategy, Component, signal, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Observable, forkJoin, of, catchError, map } from 'rxjs';
+import { MessageService } from 'primeng/api';
+import { ButtonDirective } from 'primeng/button';
+import { IconField } from 'primeng/iconfield';
+import { InputIcon } from 'primeng/inputicon';
+import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
+import { Select } from 'primeng/select';
+import { SelectButton } from 'primeng/selectbutton';
+import { Skeleton } from 'primeng/skeleton';
+import { Toast } from 'primeng/toast';
+import { AccountService } from '../../../core/services/account.service';
+import { accountPaths } from '../../../core/config/site-paths';
 import { AppIconComponent } from '../../../shared/ui/app-icon/app-icon.component';
+import { CoordinatorDonationsService } from '../data-access/coordinator-donations.service';
+import type { CoordinatorOffer, PickupPoint, Stage } from '../data-access/coordinator-donations.model';
+import { STAGES, categoryLabel, expiresSoon, rankPoints, stageOf, summary, today } from '../data-access/coordinator-donations.logic';
+import { AssignmentPanelComponent } from './assignment-panel/assignment-panel.component';
+import { DonationsTableComponent } from './donations-table/donations-table.component';
+import { SummaryCardsComponent } from './summary-cards/summary-cards.component';
 
-const labels = {
-  IN_ATTESA: 'En attente',
-  ACCETTATA: 'Accepté',
-  RITIRATA_STOCCATA: 'Réceptionné',
-  DISTRIBUITA: 'Distribué',
-  SCADUTA: 'Expiré',
-} as const;
-interface Offer {
-  id_donazione: string;
-  descrizione_prodotto: string | null;
-  categoria: string;
-  quantita_kg: number;
-  stato: keyof typeof labels;
-  id_punto_destinazione: string | null;
-}
-type View = { status: 'loading' | 'ready' | 'error'; offers: Offer[] };
+type Filter = Stage | '' | 'urgent';
+
+/** Coordinator page: review offers, accept them and assign them to a pickup point. */
 @Component({
-  imports: [ReactiveFormsModule, AppIconComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    AppIconComponent,
+    ButtonDirective,
+    IconField,
+    InputIcon,
+    InputText,
+    Message,
+    Select,
+    SelectButton,
+    Skeleton,
+    Toast,
+    AssignmentPanelComponent,
+    DonationsTableComponent,
+    SummaryCardsComponent,
+  ],
+  providers: [MessageService],
   templateUrl: './coordinator-donations.component.html',
   styleUrl: './coordinator-donations.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CoordinatorDonationsComponent {
-  private readonly http = inject(HttpClient);
-  protected readonly labels = labels;
-  protected readonly options = Object.entries(labels);
-  protected readonly form = inject(FormBuilder).nonNullable.group({ stato: '', point: '' });
-  protected readonly refresh = new Subject<void>();
-  private readonly loading: View = { status: 'loading', offers: [] };
-  protected readonly view = toSignal(
-    this.refresh.pipe(
-      startWith(undefined),
-      switchMap(() => {
-        const { stato, point } = this.form.getRawValue();
-        const params: Record<string, string> = { vista: 'coordinatore' };
-        if (stato) params['stato'] = stato;
-        if (point.trim()) params['id_punto_destinazione'] = point.trim();
-        return this.http.get<Offer[]>('/api/v1/donazioni', { params }).pipe(
-          map((offers): View => ({ status: 'ready', offers })),
-          catchError(() => of<View>({ status: 'error', offers: [] })),
-          startWith(this.loading),
-        );
-      }),
-    ),
-    { initialValue: this.loading },
+  private readonly api = inject(CoordinatorDonationsService);
+  private readonly toast = inject(MessageService);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  protected readonly user = inject(AccountService).user;
+  protected readonly paths = accountPaths;
+  protected readonly day = today();
+
+  protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
+  protected readonly offers = signal<CoordinatorOffer[]>([]);
+  protected readonly points = signal<PickupPoint[]>([]);
+  protected readonly pointsFailed = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly selectedId = signal<number | null>(null);
+
+  protected readonly filter = signal<Filter>('');
+  protected readonly query = signal('');
+  protected readonly category = signal('');
+  protected readonly point = signal<number | null>(null);
+
+  private readonly can = (p: string) => !!this.user()?.permissions?.includes(p);
+  protected readonly canAccept = computed(() => this.can('donations.accept'));
+  protected readonly canAssign = computed(() => this.can('donations.assign'));
+  protected readonly canCreate = computed(() => this.can('donations.create'));
+
+  protected readonly totals = computed(() => summary(this.offers(), this.day));
+
+  protected readonly tabs = computed(() => {
+    const count = (s: Stage) => this.offers().filter((o) => stageOf(o) === s).length;
+    return [
+      { label: 'Tous', value: '' as Filter, count: this.offers().length },
+      ...(Object.keys(STAGES) as Stage[])
+        .map((s) => ({ label: STAGES[s].tab, value: s as Filter, count: count(s) }))
+        .filter((t) => t.count || t.value === this.filter()),
+      ...(this.filter() === 'urgent' ? [{ label: 'Expirent sous 48 h', value: 'urgent' as Filter, count: this.totals().expiring }] : []),
+    ];
+  });
+
+  protected readonly categories = computed(() =>
+    [...new Set(this.offers().map((o) => o.categoria))].sort().map((c) => ({ label: categoryLabel(c), value: c })),
   );
-  protected readonly pending = signal('');
-  protected readonly feedback = signal('');
-  protected accept(offer: Offer, count: string) {
-    if (this.pending()) return;
-    const hygiene = offer.categoria === 'Beni Prima Necessità (Igiene)';
-    const units = Number(count);
-    if (hygiene && (!Number.isSafeInteger(units) || units < 1)) {
-      this.feedback.set('Indiquez un nombre entier positif d’unités.');
-      return;
-    }
-    this.pending.set(offer.id_donazione);
-    this.feedback.set('');
-    this.http
-      .post(
-        '/api/v1/donazioni/' + encodeURIComponent(offer.id_donazione) + '/accetta',
-        hygiene ? { unita: units } : {},
-      )
-      .subscribe({
-        next: () => {
-          this.pending.set('');
-          this.feedback.set('Don accepté.');
-          this.refresh.next();
-        },
-        error: () => {
-          this.pending.set('');
-          this.feedback.set('Acceptation impossible. Réessayez.');
-        },
-      });
+  protected readonly pointOptions = computed(() => this.points().map((p) => ({ label: p.nome, value: p.id_punto })));
+
+  protected readonly visible = computed(() => {
+    const q = this.query().trim().toLocaleLowerCase();
+    const f = this.filter();
+    return this.offers().filter(
+      (o) =>
+        (!f || (f === 'urgent' ? expiresSoon(o, this.day) : stageOf(o) === f)) &&
+        (!this.category() || o.categoria === this.category()) &&
+        (this.point() === null || o.id_punto_destinazione === this.point()) &&
+        (!q || [o.id_donazione, o.descrizione_prodotto, o.nome_donatore, categoryLabel(o.categoria)].join(' ').toLocaleLowerCase().includes(q)),
+    );
+  });
+
+  protected readonly selected = computed(
+    () => this.offers().find((o) => o.id_donazione === this.selectedId()) ?? this.visible()[0] ?? null,
+  );
+  protected readonly ranked = computed(() => {
+    const o = this.selected();
+    return o ? rankPoints(o, this.points()) : [];
+  });
+  protected readonly hasFilters = computed(() => !!(this.filter() || this.query() || this.category() || this.point() !== null));
+
+  constructor() {
+    this.load();
   }
+
+  protected load(keepSelection = false) {
+    if (!keepSelection) this.state.set('loading');
+    forkJoin({
+      offers: this.api.offers(),
+      points: this.api.points().pipe(
+        map((points) => ({ points, failed: false })),
+        catchError(() => of({ points: [] as PickupPoint[], failed: true })),
+      ),
+    }).subscribe({
+      next: ({ offers, points }) => {
+        this.offers.set(offers);
+        this.points.set(points.points);
+        this.pointsFailed.set(points.failed);
+        this.state.set('ready');
+      },
+      error: () => this.state.set('error'),
+    });
+  }
+
+  protected select(id: number) {
+    this.selectedId.set(id);
+    if (matchMedia('(max-width: 1100px)').matches) {
+      this.panel()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  protected setFilter(f: Filter) {
+    this.filter.set(this.filter() === f && f !== '' ? '' : f);
+  }
+
   protected reset() {
-    this.form.reset();
-    this.refresh.next();
+    this.filter.set('');
+    this.query.set('');
+    this.category.set('');
+    this.point.set(null);
+  }
+
+  protected accept(units: number | undefined) {
+    const o = this.selected();
+    if (!o || this.busy()) return;
+    this.run(this.api.accept(o.id_donazione, units), 'Offre acceptée', 'Choisissez maintenant un point de retrait.', o.id_donazione);
+  }
+
+  protected assign(pointId: number) {
+    const o = this.selected();
+    if (!o || this.busy()) return;
+    const name = this.points().find((p) => p.id_punto === pointId)?.nome ?? 'le point choisi';
+    this.run(this.api.assign(o.id_donazione, pointId), 'Don affecté', `Collecte planifiée vers ${name}.`, o.id_donazione);
+  }
+
+  /** Runs an action, shows the outcome and reloads the list; the row stays selected. */
+  private run(request: Observable<unknown>, title: string, detail: string, id: number) {
+    this.busy.set(true);
+    request.subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.selectedId.set(id);
+        this.toast.add({ severity: 'success', summary: title, detail, life: 4000 });
+        this.load(true);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.busy.set(false);
+        const reason = typeof e.error?.detail === 'string' ? e.error.detail : 'Réessayez dans un instant.';
+        this.toast.add({ severity: 'error', summary: 'Action impossible', detail: reason, life: 6000 });
+        if (e.status === 409) this.load(true);
+      },
+    });
   }
 }

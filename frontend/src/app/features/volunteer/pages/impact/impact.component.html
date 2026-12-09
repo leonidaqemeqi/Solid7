@@ -1,0 +1,137 @@
+<main>
+  <header>
+    <div>
+      <h1>Mon impact</h1>
+      <p>Votre contribution à la solidarité à Torino.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+  <div class="period">
+    <select
+      aria-label="Période de mon impact"
+      [value]="months()"
+      (change)="months.set(+$any($event.target).value); expanded.set(false)"
+    >
+      <option value="3">3 derniers mois</option>
+      <option value="6">6 derniers mois</option>
+      <option value="12">12 derniers mois</option>
+    </select>
+  </div>
+  @if (state() === 'loading') {
+    <p role="status">Chargement de votre bilan…</p>
+  } @else if (state() === 'error') {
+    <p role="alert">Impossible de charger votre bilan.</p>
+    <button (click)="load()">Réessayer</button>
+  } @else {
+    @let d = data();
+    <section class="metrics" aria-label="Votre bilan">
+      @for (c of cards; track c.label; let i = $index) {
+        <article>
+          <app-icon [name]="c.icon" size="xl" />
+          <div>
+            <strong>{{ d.metrics[i].value }}{{ i === 1 ? ' h' : '' }}</strong
+            ><span>{{ c.label }}</span>
+            @if (d.metrics[i].change !== null) {
+              <small title="Par rapport à la période précédente"
+                >{{ d.metrics[i].change! > 0 ? '+' : '' }}{{ d.metrics[i].change }} %</small
+              >
+            }
+          </div>
+        </article>
+      }
+    </section>
+    <div class="charts">
+      <section class="panel">
+        <h2>Mon activité au fil du temps</h2>
+        <p>Heures vérifiées par mois</p>
+        <div class="scroll">
+          <div class="bars" [style.min-width.rem]="months() * 2.9">
+            @for (b of d.bars; track b.month) {
+              <div class="col" [attr.title]="b.month + ' · ' + b.hours + ' h'">
+                <div class="track">
+                  <div class="bar" [style.height.%]="(b.hours / d.max) * 78">
+                    <b>{{ b.hours }} h</b>
+                  </div>
+                </div>
+                <small>{{ b.label }}</small>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Répartition des missions</h2>
+        <div class="breakdown">
+          <div class="donut" [style.background]="d.fill">
+            <div>
+              <strong>{{ d.history.length }}</strong
+              >Missions
+            </div>
+          </div>
+          <ul>
+            @for (s of d.slices; track s.label) {
+              <li>
+                <i [style.background]="s.color"></i>{{ s.label }}<b>{{ s.percent }} %</b>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+    <div class="bottom">
+      <section class="panel">
+        <h2>Mes réussites</h2>
+        <p>Depuis votre première mission</p>
+        @for (m of d.milestones; track m.title) {
+          <div class="award" [class.earned]="m.earned">
+            <img
+              [src]="'images/dashboard/' + ['hands', 'clipboard', 'crate'][$index] + '.png'"
+              alt=""
+            />
+            <div>
+              <b>{{ m.title }}</b
+              ><small>{{ m.text }}</small>
+            </div>
+            <span>{{ m.earned ? 'Acquis' : 'À venir' }}</span>
+          </div>
+        }
+      </section>
+      <section class="panel">
+        <div class="heading">
+          <h2>Historique des missions</h2>
+          @if (d.history.length > 3) {
+            <button (click)="expanded.set(!expanded())">
+              {{ expanded() ? 'Réduire' : 'Voir tout →' }}
+            </button>
+          }
+        </div>
+        @if (d.history.length) {
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mission</th>
+                  <th>Lieu</th>
+                  <th>Date</th>
+                  <th>Heures vérifiées</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of d.history.slice(0, expanded() ? undefined : 3); track b.key) {
+                  <tr>
+                    <td>{{ b.title }}</td>
+                    <td>{{ b.point }}</td>
+                    <td>{{ date(b.day) }}</td>
+                    <td>{{ b.verified_hours }} h</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p>Aucune mission accomplie pendant cette période.</p>
+        }
+      </section>
+    </div>
+  }
+</main>

@@ -1,0 +1,77 @@
+@let p = point();
+<div class="cover">
+  <img [src]="photo()" alt="" />
+  <p-tag class="state" [value]="status().label" [severity]="status().severity" [rounded]="true" />
+</div>
+
+<h2>{{ p.nome }}</h2>
+<div class="capacity">
+  <span class="cap-line"><b>Capacité</b>{{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }}</span>
+  <span class="bar" role="img" [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', à recevoir ' + kg(p.in_arrivo_kg) + ', libre ' + kg(p.capacita_libera_kg)">
+    <i class="in-stock" [style.width.%]="bar().stock"></i><i class="incoming" [style.width.%]="bar().incoming"></i>
+  </span>
+  <dl class="figures">
+    <div><dt>En stock</dt><dd>{{ kg(p.stock_kg) }}</dd></div>
+    <div><dt>À recevoir</dt><dd>{{ kg(p.in_arrivo_kg) }}</dd></div>
+    <div><dt>Libre</dt><dd>{{ kg(p.capacita_libera_kg) }}</dd></div>
+    <div><dt>Créneaux 7 j</dt><dd>{{ p.turni_7g_coperti }} / {{ p.turni_7g_coperti + p.turni_7g_scoperti }}</dd></div>
+  </dl>
+</div>
+<ul class="facts">
+  <li><app-icon name="location" /><span>{{ p.quartiere }}, Torino<small>Quartier du point</small></span></li>
+  <li>
+    <app-icon name="families" />
+    <span>{{ p.famiglie_assistite }} familles suivies
+      <small>{{ kg(p.distribuito_30g_kg) }} distribués · {{ p.beneficiari_30g }} bénéficiaires · 30 derniers jours</small></span>
+  </li>
+  <li>
+    <app-icon name="partnerships" />
+    <span>
+      @if (p.referenti.length) { Référent : {{ p.referenti.join(', ') }} } @else { Aucun coordinateur référent }
+      <small>Coordination du point</small>
+    </span>
+  </li>
+</ul>
+
+<h3><span><app-icon name="food-baskets" /> Stock par catégorie</span><a [routerLink]="paths.coordinatorStocks">Voir les stocks →</a></h3>
+@for (l of stock(); track l.categoria) {
+  <div class="line">
+    <img [src]="image(l.categoria)" alt="" />
+    <span>{{ label(l.categoria) }}
+      <span class="meter"><i [class.short]="l.mancante_kg > 0" [style.width.%]="l.pct > 100 ? 100 : l.pct"></i></span>
+    </span>
+    <b>{{ kg(l.disponibile_kg) }}<small>seuil {{ kg(l.soglia_minima_kg) }}</small></b>
+  </div>
+} @empty {
+  <p class="empty">Aucun stock enregistré pour ce point.</p>
+}
+
+<h3><span><app-icon name="transportation" /> Dons à recevoir</span></h3>
+@for (o of incoming(); track o.id_donazione) {
+  <div class="line">
+    <img [src]="image(o.categoria)" alt="" />
+    <span>{{ o.descrizione_prodotto || label(o.categoria) }}<small>nº {{ o.id_donazione }} · {{ o.nome_donatore ?? 'Donateur' }}</small></span>
+    <b>{{ kg(o.quantita_kg) }}</b>
+  </div>
+} @empty {
+  <p class="empty">Aucun don affecté en attente de collecte.</p>
+}
+
+<h3><span><app-icon name="solidarity" /> Créneaux des 7 jours</span></h3>
+@if (shifts().length) {
+  <p-timeline [value]="shifts()" styleClass="shifts">
+    <ng-template #content let-s>
+      <div class="shift">
+        <span>{{ date(s.data_turno) }} · {{ s.fascia_oraria }}<small>{{ s.mansione }}{{ s.volontario ? ' · ' + s.volontario : '' }}</small></span>
+        <p-tag [value]="s.stato === 'COPERTO' ? 'Couvert' : 'À pourvoir'" [severity]="s.stato === 'COPERTO' ? 'success' : 'warn'" [rounded]="true" />
+      </div>
+    </ng-template>
+  </p-timeline>
+} @else {
+  <p class="empty">Aucun créneau prévu cette semaine.</p>
+}
+
+<a pButton class="cta" [fluid]="true" [routerLink]="paths.coordinatorDonations">
+  <app-icon name="donation-boxes" /> Voir les dons et collectes
+</a>
+<p class="note">Capacité occupée = stock + dons affectés pas encore collectés.</p>

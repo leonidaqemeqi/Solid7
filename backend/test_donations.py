@@ -9,7 +9,11 @@ import time
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPCookieProcessor
+from http.cookiejar import CookieJar
+from contextlib import closing
+from main import connect
+from auth import digest
 
 import uvicorn
 from main import app
@@ -40,6 +44,12 @@ class DonationApiTests(unittest.TestCase):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.dict(os.environ, {"SOLID7_DB": str(Path(directory) / "test.sqlite")}))
         self.url = self.enterContext(local_api())
+        self.jar = CookieJar()
+        self.client = build_opener(HTTPCookieProcessor(self.jar))
+        with closing(connect()) as db, db:
+            db.execute("INSERT INTO coordinator_invites(token,expires) VALUES (?,?)",(digest("test-invite"),int(time.time())+600))
+        self.credentials = dict(email="coordinator@example.test", password="Local test phrase 2026")
+        self.assertEqual(self.request("/api/v1/auth/register", self.credentials | dict(name="Test", role="coordinator", invitation="test-invite"))[0],201)
         self.offer = dict(categoria="Pasta e Cereali", deperibilita="Lunga Conservazione",
                           descrizione_prodotto="Pasta demo", quantita_kg=4, data_scadenza="2027-12-01")
 
@@ -47,7 +57,7 @@ class DonationApiTests(unittest.TestCase):
         data = json.dumps(payload).encode() if payload is not None else None
         req = Request(self.url + path, data=data, headers={"Content-Type": "application/json"})
         try:
-            response = urlopen(req, timeout=5)
+            response = self.client.open(req, timeout=5)
         except HTTPError as error:
             response = error
         with response:
@@ -84,19 +94,19 @@ class DonationApiTests(unittest.TestCase):
         _, pending = self.request(api, self.offer)
         _, assigned = self.request(api, self.offer)
         with closing(connect()) as db, db:
-            db.execute("INSERT INTO donatori VALUES ('OTHER','Test',NULL)")
-            db.execute("INSERT INTO punti_ritiro(id_punto,nome,quartiere) VALUES ('P1','Test','Nord')")
-            db.execute("""UPDATE donazioni SET stato='RITIRATA_STOCCATA', id_punto='P1',
-                          id_donatore='OTHER' WHERE id_donazione=?""", (assigned["id_donazione"],))
+            db.execute("INSERT INTO donatori VALUES (900,'Test',NULL)")
+            db.execute("INSERT INTO punti_ritiro(id_punto,nome,quartiere) VALUES (901,'Test','Nord')")
+            db.execute("""UPDATE donazioni SET stato='RITIRATA_STOCCATA', id_punto=901,
+                          id_donatore=900 WHERE id_donazione=?""", (assigned["id_donazione"],))
 
         cases = [
             ("", [pending]),
             ("?vista=coordinatore", [assigned, pending]),
             ("?vista=coordinatore&stato=IN_ATTESA", [pending]),
-            ("?vista=coordinatore&id_punto_destinazione=P1", [assigned]),
-            ("?vista=coordinatore&stato=RITIRATA_STOCCATA&id_punto_destinazione=P1", [assigned]),
-            ("?vista=coordinatore&stato=IN_ATTESA&id_punto_destinazione=P1", []),
-            ("?id_punto_destinazione=P1", []),
+            ("?vista=coordinatore&id_punto_destinazione=901", [assigned]),
+            ("?vista=coordinatore&stato=RITIRATA_STOCCATA&id_punto_destinazione=901", [assigned]),
+            ("?vista=coordinatore&stato=IN_ATTESA&id_punto_destinazione=901", []),
+            ("?id_punto_destinazione=901", []),
         ]
         for query, expected in cases:
             with self.subTest(query=query):
@@ -110,7 +120,7 @@ class DonationApiTests(unittest.TestCase):
     def test_acceptance_counts_once_and_uses_units_for_hygiene(self):
         api = "/api/v1/donazioni"
         _, offer = self.request(api, self.offer)
-        accept = api + "/" + offer["id_donazione"] + "/accetta"
+        accept = api + "/" + str(offer["id_donazione"]) + "/accetta"
         progress = "/api/v1/besoins/progres"
         self.assertEqual(self.request(progress), (200, {}))
         for _ in range(2):
@@ -120,7 +130,33 @@ class DonationApiTests(unittest.TestCase):
         self.assertEqual(self.request(api + "?stato=ACCETTATA")[1][0]["stato"], "ACCETTATA")
         category = "Beni Prima Necessità (Igiene)"
         _, soap = self.request(api, self.offer | {"categoria": category})
-        accept = api + "/" + soap["id_donazione"] + "/accetta"
+        accept = api + "/" + str(soap["id_donazione"]) + "/accetta"
         self.assertEqual(self.request(accept, {})[0], 422)
         self.assertEqual(self.request(accept, {"unita": 12})[0], 200)
         self.assertEqual(self.request(progress)[1][category], 12)
+
+    def test_role_registration_login_logout_and_isolation(self):
+        auth = "/api/v1/auth"
+        api = "/api/v1/donazioni"
+        self.request(api, self.offer)
+        self.request(auth + "/logout", {})
+        self.assertEqual(self.request(api)[0], 401)
+        self.assertEqual(self.request(auth + "/login", self.credentials | {"password":"incorrect"})[0], 401)
+        self.assertEqual(self.request(auth + "/login", self.credentials)[0], 200)
+        self.assertEqual(self.request(auth+"/me")[1]["role"], "coordinator")
+        self.request(auth + "/logout", {})
+        for role in ("donor","volunteer"):
+            payload = self.credentials | dict(name="Test",email=role+"@example.test", role=role)
+            self.assertEqual(self.request(auth + "/register",payload)[0],201)
+            self.assertEqual(self.request(api+"?vista=coordinatore")[0],403)
+            if role == "donor":
+                self.assertEqual(self.request(api),(200,[]))
+                self.assertEqual(self.request(api,self.offer)[0],201)
+            else:
+                self.assertEqual(self.request(api,self.offer)[0],403)
+            self.assertEqual(self.request(auth+"/register",payload)[0],409)
+            self.request(auth+"/logout",{})
+            self.assertEqual(self.request(auth+"/login",{key: payload[key] for key in ("email","password")})[0],200)
+            self.request(auth+"/logout",{})
+            self.assertEqual(self.request(auth+"/me")[0],401)
+        self.assertEqual(self.request(auth+"/register",self.credentials | dict(name="Other", role="coordinator",invitation="test-invite"))[0],403)

@@ -1,0 +1,123 @@
+<main>
+  <header class="hero">
+    <div>
+      <h1>Rapport et impact <i aria-hidden="true"></i></h1>
+      <p>Ce que le réseau a collecté, redistribué et rendu possible, calculé à partir des données enregistrées.</p>
+    </div>
+    <img src="images/dashboard/skyline.png" alt="" />
+  </header>
+
+  <div class="filters">
+    <p-selectbutton [options]="periods" optionValue="value" [allowEmpty]="false" ariaLabel="Période"
+      [ngModel]="days()" (ngModelChange)="setDays($event)" />
+    @if (report(); as r) {
+      <span class="period">Du {{ date(r.periodo.dal) }} au {{ date(r.periodo.al) }}</span>
+      <button pButton [outlined]="true" size="small" (click)="download(r)" [disabled]="state() !== 'ready'">Exporter (CSV)</button>
+    }
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="kpis" aria-busy="true" aria-label="Chargement">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <p-skeleton height="6rem" borderRadius="1rem" />
+        }
+      </div>
+      <p-skeleton height="18rem" borderRadius="1.1rem" />
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger le rapport.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter les rapports.</p-message>
+    }
+    @default {
+      @if (report(); as r) {
+        <section class="kpis" aria-label="Indicateurs de la période">
+          @for (t of tiles; track t.key) {
+            @let d = change(r, t.key);
+            <article [class]="t.tone">
+              <app-icon [name]="t.icon" />
+              <span>
+                <strong>{{ value(r.kpi_impatto[t.key], t.unit) }}</strong>
+                {{ t.label }}
+                @if (d) {
+                  <small class="delta" [class.down]="!d.up">{{ d.up ? '↗' : '↘' }} {{ d.up ? '+' : '−' }}{{ d.pct }} % vs période précédente</small>
+                } @else {
+                  <small class="delta none">Pas de comparaison</small>
+                }
+              </span>
+            </article>
+          }
+        </section>
+
+        <div class="grid">
+          <section class="card wide" aria-labelledby="trend-title">
+            <div class="head">
+              <h2 id="trend-title">Collecté et distribué par semaine</h2>
+              <span class="share"><b>{{ share() }} %</b> du collecté a été redistribué</span>
+            </div>
+            <app-trend-chart [weeks]="r.andamento" />
+          </section>
+
+          <section class="card" aria-labelledby="alerts-title">
+            <h2 id="alerts-title"><app-icon name="warehouses" /> Alertes de stock</h2>
+            <ul class="alerts">
+              @for (a of r.alert_scorte; track a.id_giacenza) {
+                <li>
+                  <span><b>{{ categoryLabel(a.categoria) }}</b><small>{{ a.nome_punto }}</small></span>
+                  <span class="right">
+                    @if (a.stato_scorte === 'CARENZA') {
+                      <p-tag severity="danger" value="⚠ Manque" />
+                      <small>{{ value(a.quantita_disponibile_kg, 'kg') }} / seuil {{ value(a.soglia_minima_kg, 'kg') }}</small>
+                    } @else {
+                      <p-tag severity="warn" value="⏱ Risque de gaspillage" />
+                      <small>{{ value(a.kg_in_scadenza_48h, 'kg') }} expirent sous 48 h</small>
+                    }
+                  </span>
+                </li>
+              } @empty {
+                <li class="empty">Aucune alerte : tous les stocks sont dans leurs seuils.</li>
+              }
+            </ul>
+          </section>
+
+        </div>
+
+        <div class="grid two">
+          <section class="card" aria-labelledby="cat-title">
+            <h2 id="cat-title">Par catégorie</h2>
+            <app-category-chart [rows]="r.per_categoria" />
+          </section>
+
+          <section class="card" aria-labelledby="points-title">
+            <h2 id="points-title">Par point de retrait</h2>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr><th scope="col">Point</th><th scope="col">Collecté</th><th scope="col">Distribué</th><th scope="col">Repas</th><th scope="col">Foyers</th><th scope="col">Heures</th></tr>
+                </thead>
+                <tbody>
+                  @for (p of r.per_punto; track p.id_punto) {
+                    <tr>
+                      <th scope="row">{{ p.nome }}</th>
+                      <td>{{ value(p.kg_recuperati, 'kg') }}</td><td>{{ value(p.kg_distribuiti, 'kg') }}</td>
+                      <td>{{ value(p.pasti, '') }}</td><td>{{ p.famiglie }}</td><td>{{ value(p.ore, 'h') }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="empty">Aucun point de retrait enregistré.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="note">Collecté = dons acceptés pendant la période (les dons sans point affecté ne figurent pas dans ce tableau).
+              Repas : {{ r.fattori.pasti_per_kg }} par kg distribué. CO2e : {{ value(r.fattori.co2_per_kg, '') }} kg par kg collecté (FAO, 2013).</p>
+          </section>
+        </div>
+      }
+    }
+  }
+</main>

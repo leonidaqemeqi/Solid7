@@ -21,7 +21,7 @@ export class ImpactSectionComponent {
     this.dialogs.open({
       title: 'Notre impact à Torino',
       text: 'Les chiffres présentés illustrent les résultats que Buby Solidale peut suivre : kilos de nourriture récupérée, repas distribués, volontaires actifs et points de retrait. Ce sont des données de démonstration.',
-      links: [{ label: 'Voir les besoins actuels', section: 'besoins' }],
+      links: [{ label: 'Voir les besoins actuels', section: 'needs' }],
     });
   }
 }

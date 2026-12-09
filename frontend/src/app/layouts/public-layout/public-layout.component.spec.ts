@@ -17,6 +17,6 @@ describe('Buby Solidale shell', () => {
     expect(element.querySelector('nav[aria-label="Navigation principale"]')?.textContent).toContain(
       'Actualités',
     );
-    expect(element.querySelector('.skip')?.getAttribute('href')).toBe('#contenu');
+    expect(element.querySelector('.skip')?.getAttribute('href')).toBe('#content');
   });
 });

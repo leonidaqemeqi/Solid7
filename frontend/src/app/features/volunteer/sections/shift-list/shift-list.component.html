@@ -1,0 +1,49 @@
+<section class="panel">
+  <header>
+    <app-icon [name]="available() ? 'community' : 'food-collection'" size="lg" />
+    <div>
+      <h2>{{ available() ? 'Missions disponibles' : 'Mes réservations' }}</h2>
+      <p>
+        {{
+          available()
+            ? 'Les occasions de participer à Torino.'
+            : 'Vos prochains créneaux confirmés.'
+        }}
+      </p>
+    </div>
+  </header>
+  @for (s of shifts().slice(0, all() ? 12 : 3); track s.id) {
+    <details>
+      <summary>
+        @if (available()) {
+          <img class="thumb" [src]="'images/' + photo(s.title)" alt="" />
+        } @else {
+          <time [attr.datetime]="s.day">{{ day(s.day) }}</time>
+        }
+        <div>
+          <strong>{{ s.title }}</strong
+          ><small
+            ><app-icon name="pin" size="xs" /> {{ s.point }} ·
+            {{ available() ? day(s.day) + ' · ' : '' }}{{ s.slot }}</small
+          >
+        </div>
+        <span class="arrow" aria-hidden="true">›</span>
+      </summary>
+      <p class="detail">
+        {{ s.district }} · {{ s.duration }} h ·
+        {{ available() ? 'Créneau disponible' : 'Réservation confirmée' }}
+      </p>
+    </details>
+  } @empty {
+    <p class="empty">
+      {{
+        available() ? 'Aucune mission disponible pour le moment.' : 'Aucune réservation à venir.'
+      }}
+    </p>
+  }
+  @if (shifts().length > 3) {
+    <button type="button" (click)="all.set(!all())">
+      {{ all() ? 'Réduire' : 'Voir les ' + shifts().length + ' créneaux' }}
+    </button>
+  }
+</section>

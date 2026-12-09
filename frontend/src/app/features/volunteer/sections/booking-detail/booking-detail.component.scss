@@ -1,0 +1,78 @@
+section {
+  background: var(--white);
+  border-radius: var(--radius-card);
+  padding: 0.75rem;
+  border: 1px solid #26442b20;
+  box-shadow: 0 3px 14px #4836150b;
+}
+.photo {
+  position: relative;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/1;
+  object-fit: cover;
+  border-radius: 0.8rem;
+}
+.photo b,
+.photo small {
+  position: absolute;
+  top: 0.7rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+}
+.photo b,
+.keep {
+  background: var(--yellow, #ffd223);
+}
+.photo b {
+  left: 0.65rem;
+}
+.photo small {
+  right: 0.65rem;
+  background: var(--pale);
+}
+.content {
+  padding: 0.8rem;
+}
+.content h2 {
+  line-height: 1.15;
+  font-size: 1.48rem;
+}
+.content p,
+.content small {
+  display: block;
+  margin: 0.5rem 0;
+}
+.content dl {
+  margin: 1rem 0;
+}
+.content dl div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--pale);
+  padding: 0.65rem 0;
+}
+.content dt {
+  font-weight: 700;
+  color: var(--green);
+}
+button {
+  width: 100%;
+  margin: 0.3rem 0;
+  padding: 0.6rem;
+  border: 1px solid var(--green);
+  border-radius: 2rem;
+  color: var(--green);
+  background: var(--white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

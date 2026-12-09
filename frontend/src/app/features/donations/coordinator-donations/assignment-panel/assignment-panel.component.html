@@ -1,0 +1,108 @@
+@let o = offer();
+<div class="head">
+  <img [src]="image(o.categoria)" alt="" />
+  <div>
+    <p-tag [value]="stage().label" [severity]="stage().severity" [rounded]="true" />
+    <h2>{{ o.descrizione_prodotto || label(o.categoria) }}</h2>
+    <span class="muted">Don nº {{ o.id_donazione }} · {{ o.nome_donatore || 'Donateur inconnu' }}</span>
+  </div>
+</div>
+
+<dl class="facts">
+  <div><dt>Quantité</dt><dd>{{ kg(o.quantita_kg) }}</dd></div>
+  <div><dt>Péremption</dt><dd>{{ date(o.data_scadenza) }}</dd></div>
+  <div><dt>Catégorie</dt><dd>{{ label(o.categoria) }}</dd></div>
+  <div><dt>Conservation</dt><dd>{{ storage(o.deperibilita) }}</dd></div>
+  <div><dt>Proposé le</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
+  <div><dt>Point de retrait</dt><dd>{{ current()?.nome ?? 'Non affecté' }}</dd></div>
+</dl>
+
+@switch (stageKey()) {
+  @case ('review') {
+    <h3>Accepter l’offre</h3>
+    <p class="muted">Vérifiez la description et la date de péremption avant d’accepter.</p>
+    @if (hygiene()) {
+      <label class="units" for="units">Nombre d’unités reçues
+        <p-inputnumber inputId="units" [(ngModel)]="units" [min]="1" [useGrouping]="false" placeholder="Ex. 24" [fluid]="true" />
+      </label>
+    }
+    <button
+      pButton
+      class="primary"
+      [fluid]="true"
+      [loading]="busy()"
+      [disabled]="!canAccept() || (hygiene() && !units())"
+      (click)="submitAccept()"
+    >
+      Accepter l’offre
+    </button>
+    @if (!canAccept()) {
+      <p-message severity="warn" size="small">Votre compte ne peut pas accepter de dons.</p-message>
+    }
+  }
+  @case ('assign') {
+    <ng-container *ngTemplateOutlet="choose" />
+  }
+  @case ('planned') {
+    <ng-container *ngTemplateOutlet="choose" />
+  }
+  @case ('stored') {
+    <p-message severity="success" size="small">Ce don a été collecté. Il ne peut plus changer de point.</p-message>
+  }
+  @case ('expired') {
+    <p-message severity="error" size="small">Ce don a expiré avant sa collecte.</p-message>
+  }
+}
+
+<ng-template #choose>
+  <h3 id="points-label">{{ stageKey() === 'planned' ? 'Changer de point de retrait' : 'Affecter à un point de retrait' }}</h3>
+  @if (pointsUnavailable()) {
+    <p-message severity="warn" size="small">Impossible de charger les points de retrait.</p-message>
+  } @else if (!points().length) {
+    <p class="muted">Aucun point de retrait n’est enregistré.</p>
+  } @else {
+    <div class="points" role="radiogroup" aria-labelledby="points-label">
+      @for (r of points(); track r.point.id_punto) {
+        <label class="point" [class.chosen]="chosen() === r.point.id_punto" [class.full]="!r.fits" [for]="'pt' + r.point.id_punto">
+          <p-radiobutton
+            name="point"
+            [inputId]="'pt' + r.point.id_punto"
+            [value]="r.point.id_punto"
+            [(ngModel)]="chosen"
+            [disabled]="!r.fits"
+          />
+          <span class="info">
+            <span class="title">
+              <b>{{ r.point.nome }}</b>
+              @if (r.current) {
+                <p-tag value="Actuel" severity="secondary" />
+              } @else if (r.recommended) {
+                <p-tag value="Conseillé" severity="warn" />
+              }
+            </span>
+            <small>
+              {{ r.point.quartiere }} · {{ kg(r.point.capacita_libera_kg) }} libres
+              @if (r.need > 0) { · manque {{ kg(r.need) }} en {{ label(o.categoria) | lowercase }} }
+              @if (!r.fits) { · capacité insuffisante }
+            </small>
+            <p-progressbar [value]="fill(r)" [showValue]="false" [attr.aria-label]="'Remplissage ' + fill(r) + ' %'" />
+          </span>
+        </label>
+      }
+    </div>
+    <button
+      pButton
+      class="primary"
+      [fluid]="true"
+      [loading]="busy()"
+      [disabled]="!canAssign() || chosen() === null || unchanged()"
+      (click)="assign.emit(chosen()!)"
+    >
+      {{ stageKey() === 'planned' ? 'Confirmer le changement' : 'Affecter le don' }}
+    </button>
+    @if (!canAssign()) {
+      <p-message severity="warn" size="small">Votre compte ne peut pas affecter de dons.</p-message>
+    }
+    <p class="muted note">« Conseillé » : le point qui a de la place et le plus grand manque dans cette catégorie.</p>
+  }
+</ng-template>

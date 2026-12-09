@@ -1,0 +1,69 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2><app-icon name="distribution" /> Enregistrer une distribution</h2>
+  <p class="lead">Le stock du point diminue et les repas équivalents sont calculés (2 repas par kg).</p>
+
+  <label for="dist-point">Point de retrait</label>
+  <p-select inputId="dist-point" formControlName="point" [options]="pointOptions()" optionValue="value"
+    optionDisabled="disabled" placeholder="Choisir un point" styleClass="full" />
+  @if (point(); as p) {
+    @if (!categories().length) {
+      <p class="hint">Aucun stock disponible à {{ p.nome }}. Réceptionnez d’abord un don.</p>
+    }
+  }
+
+  <fieldset>
+    <legend>Foyer bénéficiaire <small>anonyme, aucun nom enregistré</small></legend>
+    <p-selectbutton formControlName="mode" [options]="modes" optionValue="value" [allowEmpty]="false" ariaLabel="Type de foyer" />
+    @if (value().mode === 'existing') {
+      <label for="dist-household">Foyer</label>
+      <p-select inputId="dist-household" formControlName="household" [options]="householdOptions()" optionValue="value"
+        [filter]="householdOptions().length > 8" placeholder="Choisir un foyer" emptyMessage="Aucun foyer enregistré" styleClass="full" />
+    } @else {
+      <div class="row3">
+        <span><label for="dist-size">Personnes</label>
+          <p-inputnumber inputId="dist-size" formControlName="size" [min]="1" [max]="20" [showButtons]="true" styleClass="full" /></span>
+        <span><label for="dist-age">Âge du référent</label>
+          <p-select inputId="dist-age" formControlName="age" [options]="ages" optionValue="value" [showClear]="true"
+            placeholder="Non précisé" styleClass="full" /></span>
+        <span><label for="dist-district">Quartier</label>
+          <input pInputText id="dist-district" formControlName="district" maxlength="60" placeholder="Facultatif" /></span>
+      </div>
+    }
+    @if (sent() && householdProblem()) {
+      <small class="err" role="alert">{{ householdProblem() }}</small>
+    }
+  </fieldset>
+
+  <fieldset formArrayName="lines">
+    <legend>Produits remis</legend>
+    @for (l of lines.controls; track l; let i = $index) {
+      <div class="line" [formGroupName]="i">
+        @if (l.value.categoria; as c) {
+          <img [src]="categoryImage(c)" alt="" />
+        } @else {
+          <span class="dot" aria-hidden="true"></span>
+        }
+        <p-select formControlName="categoria" [options]="categories()" optionValue="value" placeholder="Catégorie"
+          [ariaLabel]="'Catégorie, ligne ' + (i + 1)" styleClass="full" />
+        <p-inputnumber formControlName="kg" [min]="0" [max]="maxFor(l.value.categoria)" [maxFractionDigits]="1" suffix=" kg"
+          placeholder="kg" [ariaLabel]="'Quantité en kg, ligne ' + (i + 1)" styleClass="full" />
+        <button pButton type="button" [text]="true" severity="secondary" [disabled]="lines.length === 1"
+          [attr.aria-label]="'Retirer la ligne ' + (i + 1)" (click)="remove(i)">✕</button>
+        @if (sent() && problems()[i]) {
+          <small class="err" role="alert">{{ problems()[i] }}</small>
+        }
+      </div>
+    }
+    @if (lines.length < categories().length) {
+      <button pButton type="button" [text]="true" size="small" (click)="add()">+ Ajouter une catégorie</button>
+    }
+  </fieldset>
+
+  @if (error()) {
+    <p-message severity="error" styleClass="msg">{{ error() }}</p-message>
+  }
+  <div class="total">
+    <span><app-icon name="meals" /><b>≈ {{ meals(total()) }} repas</b> · {{ kg(total()) }}</span>
+    <button pButton type="submit" [loading]="busy()" [disabled]="!categories().length">Enregistrer</button>
+  </div>
+</form>
