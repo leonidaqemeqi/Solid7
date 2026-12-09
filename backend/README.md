@@ -41,3 +41,19 @@ on the terminal. It runs once per database; back up `demo.sqlite` first.
 ```bash
 SEED_PASSWORD='...' .venv/Scripts/python.exe seed_demo.py
 ```
+
+To try the administrator back office on the demo database, add `admin@bubby.test` with the same password:
+`SEED_PASSWORD=… .venv/Scripts/python.exe seed_admin.py`, then open `/admin`. See `docs/admin-back-office.md`.
+
+To give every account an illustrated profile photo and a cover banner (drawn locally, stored in the database; accounts that already have their own keep them):
+`.venv/Scripts/python.exe seed_images.py` (add `--force` to redraw everything).
+
+### Espace démo
+
+`SOLID7_DEMO=1` turns on `/api/v1/demo` (set by `start-dev.bat`): the public `/demo` page then signs in to the
+most active seeded `@bubby.test` donor, volunteer or coordinator in one click. Leave it unset anywhere else.
+
+### Input files
+
+`../backend/.venv/Scripts/python.exe ../data-ai-engine/validate_inputs.py` checks the cleaned CSV files
+(columns, kg, dates, categories, pickup-point keys) before any import; it reports and imports nothing.

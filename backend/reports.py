@@ -1,4 +1,5 @@
 """Impact KPIs and stock alerts (contract §3, GET /api/v1/kpi), with the breakdowns of the coordinator report."""
+import offer_lifecycle
 from contextlib import closing
 from datetime import date, timedelta
 
@@ -23,7 +24,7 @@ def install(db):
 
 # Collected = accepted donations, dated by acceptance; the homepage counts the same donations.
 COLLECTED = """FROM donazioni d JOIN donazioni_accettate a ON a.id_donazione = d.id_donazione
-               WHERE date(a.accettata_il) BETWEEN ? AND ?"""
+               WHERE d.stato != 'SCADUTA' AND date(a.accettata_il) BETWEEN ? AND ?"""
 
 
 def _totals(db, start, end):
@@ -49,6 +50,7 @@ def routes(connect, current):
     @router.get("/kpi")
     def kpi(account=Depends(current), dal: date | None = None, al: date | None = None):
         require_permission(account, "reports.read")
+        offer_lifecycle.run_expiry(connect)
         end = al or turin_today()
         start = dal or end - timedelta(days=29)
         if start > end or (end - start).days > 731:

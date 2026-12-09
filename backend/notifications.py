@@ -115,6 +115,24 @@ def donation_collected(db, identifier, actor):
            f"{_what(d)} est en stock à {d['punto']}. Il va bientôt nourrir des familles.", _track(identifier), actor)
 
 
+def donation_refused(db, identifier, reason, note, actor):
+    d = _donation(db, identifier)
+    body = f"{_what(d)} : {reason.lower()}." + (f" « {note} »" if note else "") + " Merci pour votre générosité."
+    notify(db, [d["id_donatore"]], "donation.refused", "Votre offre n’a pas pu être retenue", body, _track(identifier), actor)
+
+
+def donation_expired(db, identifier):
+    """The expiry date passed before collection: tell the donor, and the point's coordinators if it was planned."""
+    d = _donation(db, identifier)
+    notify(db, [d["id_donatore"]], "donation.expired", "Offre expirée",
+           f"{_what(d)} n’a pas pu être collecté avant sa date de péremption.", _track(identifier))
+    if db.execute("SELECT 1 FROM donazioni_accettate WHERE id_donazione=?", (identifier,)).fetchone():
+        point = db.execute("SELECT id_punto FROM donazioni WHERE id_donazione=?", (identifier,)).fetchone()[0]
+        where = f" (attendu à {d['punto']})" if d["punto"] else ""
+        notify(db, coordinators(db, point), "donation.expired", "Don expiré avant la collecte",
+               f"{_what(d)}{where} n’a pas été collecté à temps.", LINKS["coordinator_donations"])
+
+
 def stock_changed(db, point, category, before, after, available, threshold, expiring):
     """Alert the point's coordinators when a category enters a shortage or a waste risk."""
     if after == before or after == "OTTIMALE":

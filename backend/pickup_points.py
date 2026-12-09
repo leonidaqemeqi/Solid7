@@ -1,5 +1,6 @@
 """Pickup points with stock by category, and assignment of accepted donations to a point."""
 import notifications
+from profile_photos import photo_sql
 from contextlib import closing
 from datetime import date, timedelta
 
@@ -43,7 +44,16 @@ def _activity(db, point):
     referents = [r[0] for r in db.execute(
         """SELECT p.display_name FROM coordinator_points c JOIN profiles p ON p.account_id = c.account_id
            WHERE c.point_id=? ORDER BY p.display_name""", (point,))]
-    return dict(turni_7g=shifts,
+    team = [dict(r) for r in db.execute(
+        """SELECT a.id, COALESCE(p.display_name, a.name) AS nome, """ + photo_sql('a.id', 'p.avatar') + """ AS foto,
+                  MIN(x.ruolo) AS ruolo
+           FROM (SELECT account_id AS id, 'coordinateur' AS ruolo FROM coordinator_points WHERE point_id=?
+                 UNION SELECT id_volontario, 'bénévole' FROM turni WHERE id_punto=? AND id_volontario IS NOT NULL
+                       AND stato IN ('COPERTO','COMPLETATO') AND data_turno >= ? AND data_turno < ?) x
+           JOIN accounts a ON a.id = x.id LEFT JOIN profiles p ON p.account_id = a.id
+           WHERE a.active=1 GROUP BY a.id ORDER BY MIN(x.ruolo) DESC, nome""",
+        (point, point, (today - timedelta(days=7)).isoformat(), (today + timedelta(days=7)).isoformat()))]
+    return dict(turni_7g=shifts, equipe=team,
                 turni_7g_coperti=sum(s["stato"] == "COPERTO" for s in shifts),
                 turni_7g_scoperti=sum(s["stato"] == "SCOPERTO" for s in shifts),
                 distribuito_30g_kg=round(kg, 3), beneficiari_30g=people, pasti_30g=meals,

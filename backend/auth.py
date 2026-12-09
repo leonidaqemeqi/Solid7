@@ -11,7 +11,7 @@ from numeric_ids import allocate_account
 
 import rbac
 import profile_schema
-from profiles import AVATARS
+from profile_photos import cover_sql, photo_sql
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
@@ -111,7 +111,7 @@ def configure(connect):
 
     def current(request: Request):
         with closing(connect()) as db:
-            row = db.execute("""SELECT a.id,a.email,f.display_name AS name,f.avatar,r.code AS role,p.code AS permission FROM accounts a JOIN profiles f ON f.account_id=a.id JOIN sessions s ON a.id=s.account
+            row = db.execute("""SELECT a.id,a.email,f.display_name AS name,"""+photo_sql('a.id','f.avatar')+""" AS avatar_url,"""+cover_sql('a.id')+""" AS cover_url,r.code AS role,p.code AS permission FROM accounts a JOIN profiles f ON f.account_id=a.id JOIN sessions s ON a.id=s.account
                               JOIN user_roles u ON u.user_id=a.id
                               JOIN roles r ON r.id=u.role_id LEFT JOIN role_permissions rp ON rp.role_id=r.id
                               LEFT JOIN permissions p ON p.id=rp.permission_id
@@ -119,7 +119,7 @@ def configure(connect):
         if not row:
             raise HTTPException(401, "Connexion requise.")
         return {**{k: row[0][k] for k in ("id","email","name","role")},
-                "avatarUrl": AVATARS.get(row[0]["avatar"]),
+                "avatarUrl": row[0]["avatar_url"], "coverUrl": row[0]["cover_url"],
                 "permissions": frozenset(r["permission"] for r in row if r["permission"])}
 
     @router.get("/me")

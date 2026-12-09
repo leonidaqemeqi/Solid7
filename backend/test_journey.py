@@ -50,7 +50,7 @@ class JourneyTests(unittest.TestCase):
         accepted = j["steps"][1]
         self.assertEqual((accepted["by"], accepted["approx"]), ("Test", False))
         self.assertEqual(j["punto"], {"nome": "Torino Sud", "quartiere": "Lingotto"})
-        self.assertEqual(j["impatto"], dict(kg_distribuiti=13, kg_in_stock=7, famiglie=2, persone=5, pasti=26))
+        self.assertEqual(j["impatto"], dict(kg_distribuiti=13, kg_in_stock=7, kg_perdus=0, famiglie=2, persone=5, pasti=26))
         self.assertEqual([(r["kg"], r["persone"], r["quartiere"]) for r in j["distribuzioni"]], [(8, 3, "Lingotto"), (5, 2, "Lingotto")])
         self.assertNotIn("famiglia", j["distribuzioni"][0])  # no household identifier leaves the server
 

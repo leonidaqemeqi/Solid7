@@ -21,6 +21,12 @@ import coordinator_settings
 import account_security
 import notifications
 import donation_journey
+import offer_lifecycle
+import stock_adjustments
+import admin
+import demo_access
+import public_site
+import profile_photos
 from rbac import require_permission
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -61,6 +67,12 @@ async def lifespan(app):
         reports.install(db)
         coordinator_settings.install(db)
         notifications.install(db)
+        offer_lifecycle.install(db)
+        stock_adjustments.install(db)
+        admin.install(db)
+        profile_photos.install(db)
+        profile_photos.install_covers(db)
+        offer_lifecycle.expire_overdue(db)
     yield
 
 app = FastAPI(title="Buby Solidale", lifespan=lifespan)
@@ -81,6 +93,12 @@ app.include_router(coordinator_settings.routes(connect,current_user))
 app.include_router(account_security.routes(connect,current_user))
 app.include_router(notifications.routes(connect,current_user))
 app.include_router(donation_journey.routes(connect,current_user))
+app.include_router(offer_lifecycle.routes(connect,current_user))
+app.include_router(stock_adjustments.routes(connect,current_user))
+app.include_router(profile_photos.routes(connect,current_user))
+app.include_router(admin.routes(connect,current_user))
+app.include_router(demo_access.routes(connect))
+app.include_router(public_site.routes(connect))
 
 @app.get("/health")
 def health():
@@ -97,7 +115,7 @@ def create_offer(offer: Offer, account=Depends(current_user)):
 
 @app.get("/api/v1/donazioni")
 def list_offers(
-    stato: Literal["IN_ATTESA", "ACCETTATA", "RITIRATA_STOCCATA", "DISTRIBUITA", "SCADUTA"] | None = None,
+    stato: Literal["IN_ATTESA", "ACCETTATA", "RIFIUTATA", "RITIRATA_STOCCATA", "DISTRIBUITA", "SCADUTA"] | None = None,
     id_punto_destinazione: int | None = None,
     account=Depends(current_user),
     vista: Literal["donatore", "coordinatore"] = "donatore",
@@ -122,14 +140,18 @@ def list_offers(
         SELECT d.id_donazione, d.id_donatore, d.id_punto, d.id_punto AS id_punto_destinazione,
                d.categoria, d.deperibilita, d.descrizione_prodotto, d.quantita_kg,
                d.data_ricezione, d.data_scadenza, d.rowid AS ordine, n.nome_donatore, p.nome AS nome_punto,
-               CASE WHEN a.id_donazione IS NOT NULL AND d.stato = 'IN_ATTESA'
-                    THEN 'ACCETTATA' ELSE d.stato END AS stato
+               CASE WHEN r.id_donazione IS NOT NULL THEN 'RIFIUTATA'
+                    WHEN a.id_donazione IS NOT NULL AND d.stato = 'IN_ATTESA' THEN 'ACCETTATA'
+                    ELSE d.stato END AS stato,
+               r.motivo AS motivo_rifiuto, r.nota AS nota_rifiuto
         FROM donazioni d LEFT JOIN donazioni_accettate a USING (id_donazione)
+        LEFT JOIN donazioni_rifiutate r USING (id_donazione)
         LEFT JOIN donatori n ON n.id_donatore = d.id_donatore
         LEFT JOIN punti_ritiro p ON p.id_punto = d.id_punto
     )"""
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
+    offer_lifecycle.run_expiry(connect)
     with closing(connect()) as db:
         return [{k: row[k] for k in row.keys() if k != "ordine"}
                 for row in db.execute(query + " ORDER BY ordine DESC", values)]
@@ -147,6 +169,8 @@ def accept_offer(identifier: int, acceptance: Acceptance, account=Depends(curren
         row = db.execute("SELECT categoria, stato FROM donazioni WHERE id_donazione=?", (identifier,)).fetchone()
         if row is None:
             raise HTTPException(404, "Offre introuvable")
+        if db.execute("SELECT 1 FROM donazioni_rifiutate WHERE id_donazione=?", (identifier,)).fetchone():
+            raise HTTPException(409, "Cette offre a été refusée.")
         if db.execute("SELECT 1 FROM donazioni_accettate WHERE id_donazione=?", (identifier,)).fetchone():
             return {"id_donazione": identifier, "accettata": True}
         if row["stato"] != "IN_ATTESA":
@@ -166,5 +190,5 @@ def accepted_totals():
     with closing(connect()) as db:
         rows = db.execute("""SELECT categoria, ROUND(SUM(CASE WHEN categoria = 'Beni Prima Necessità (Igiene)'
             THEN a.unita ELSE d.quantita_kg END), 3) AS quantita
-            FROM donazioni_accettate a JOIN donazioni d USING(id_donazione) GROUP BY categoria""")
+            FROM donazioni_accettate a JOIN donazioni d USING(id_donazione) WHERE d.stato != 'SCADUTA' GROUP BY categoria""")
         return {row["categoria"]: row["quantita"] for row in rows}

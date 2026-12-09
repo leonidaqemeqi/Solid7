@@ -8,6 +8,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from rbac import require_permission
+from profile_photos import photo_sql
 from volunteer_dashboard import turin_today
 
 PERMISSIONS = ("volunteers.read", "shifts.manage")
@@ -69,7 +70,8 @@ class Completion(BaseModel):
 
 SHIFT_SELECT = """SELECT t.id_turno, t.id_punto, p.nome AS nome_punto, t.data_turno, t.fascia_oraria, t.ore_durata,
                          t.mansione, t.stato, t.id_volontario,
-                         COALESCE(pr.display_name, a.name) AS volontario, v.hours AS ore_verificate
+                         COALESCE(pr.display_name, a.name) AS volontario, v.hours AS ore_verificate,
+                         """+photo_sql('t.id_volontario','pr.avatar')+""" AS volontario_foto
                   FROM turni t JOIN punti_ritiro p ON p.id_punto = t.id_punto
                   LEFT JOIN accounts a ON a.id = t.id_volontario
                   LEFT JOIN profiles pr ON pr.account_id = t.id_volontario
@@ -101,7 +103,7 @@ def routes(connect, current):
         with closing(connect()) as db:
             rows = db.execute(
                 """SELECT a.id AS id_volontario, COALESCE(pr.display_name, a.name) AS nome, pr.city AS citta,
-                          pr.avatar, COALESCE(pr.joined_at, vo.data_registrazione) AS iscritto_il,
+                          pr.avatar, """+photo_sql('a.id','pr.avatar')+""" AS foto, COALESCE(pr.joined_at, vo.data_registrazione) AS iscritto_il,
                           (SELECT COUNT(*) FROM turni t WHERE t.id_volontario=a.id AND t.stato='COMPLETATO') AS turni_completati,
                           (SELECT COALESCE(SUM(v.hours),0) FROM volunteer_attendance v JOIN turni t ON t.id_turno=v.shift_id
                              WHERE t.id_volontario=a.id) AS ore_verificate,

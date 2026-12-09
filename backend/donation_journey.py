@@ -8,6 +8,7 @@ from contextlib import closing
 
 from fastapi import APIRouter, Depends, HTTPException
 from rbac import require_permission
+import offer_lifecycle
 
 MEALS_PER_KG = 2
 DONE_STATES = ("RITIRATA_STOCCATA", "DISTRIBUITA")
@@ -25,12 +26,16 @@ def _collected_at(db, point, category):
 
 
 def allocate(db, point, category, donation):
-    """FIFO: the distributions (and kg) that drew on `donation` at its point."""
+    """FIFO: the distributions (and kg) that drew on `donation` at its point; key None is a write-off."""
     events = [(r["entrata"][:10], 0, r["entrata"], r["id_donazione"], r["quantita_kg"]) for r in _collected_at(db, point, category)]
     events += [(r["data_distribuzione"], 1, "", r["id_distribuzione"], r["kg_distribuiti"]) for r in db.execute(
         """SELECT id_distribuzione, data_distribuzione, kg_distribuiti FROM distribuzioni
            WHERE id_punto=? AND categoria=?""", (point, category))]
-    events.sort()
+    # Stock corrections: a write-off leaves like a distribution (as a loss), a counted surplus enters like a donation.
+    for r in db.execute("SELECT creata_il, delta_kg FROM rettifiche_giacenze WHERE id_punto=? AND categoria=?", (point, category)):
+        events.append((r["creata_il"][:10], 1, r["creata_il"], None, -r["delta_kg"]) if r["delta_kg"] < 0
+                      else (r["creata_il"][:10], 0, r["creata_il"], None, r["delta_kg"]))
+    events.sort(key=lambda e: e[:3])
     stock, mine = deque(), []
     for _, kind, _, key, kg in events:
         if kind == 0:
@@ -69,9 +74,12 @@ def journey(db, identifier):
 
     accepted = d["accettata_il"] is not None
     stored = d["stato"] in DONE_STATES
-    records = []
+    records, lost = [], 0.0
     if stored:
         for key, kg in allocate(db, d["id_punto"], d["categoria"], identifier):
+            if key is None:
+                lost += kg
+                continue
             row = db.execute("""SELECT x.data_distribuzione, b.componenti_nucleo, b.fascia_eta, b.quartiere_residenza
                                 FROM distribuzioni x JOIN beneficiari b USING (id_beneficiario_anonimo)
                                 WHERE x.id_distribuzione=?""", (key,)).fetchone()
@@ -83,7 +91,8 @@ def journey(db, identifier):
     people = sum(r["persone"] or 0 for r in {r["famiglia"]: r for r in records}.values())
     for r in records:
         del r["famiglia"]  # households stay anonymous: no identifier leaves the server
-    complete = stored and given >= d["quantita_kg"] - 0.05
+    lost = round(lost, 2)
+    complete = stored and given + lost >= d["quantita_kg"] - 0.05
 
     steps = [
         dict(key="offered", done=True, at=d["data_ricezione"], approx=False, by=d["nome_donatore"]),
@@ -94,7 +103,12 @@ def journey(db, identifier):
         dict(key="distributed", done=complete, partial=bool(records) and not complete,
              at=max((r["data"] for r in records), default=None), approx=False, by=None),
     ]
-    if d["stato"] == "SCADUTA":
+    refusal = db.execute("""SELECT r.motivo, r.nota, r.rifiutata_il, COALESCE(pr.display_name, ac.name) AS actor
+                            FROM donazioni_rifiutate r LEFT JOIN accounts ac ON ac.id = r.rifiutata_da
+                            LEFT JOIN profiles pr ON pr.account_id = r.rifiutata_da WHERE r.id_donazione=?""", (identifier,)).fetchone()
+    if refusal:
+        steps = [steps[0], dict(key="refused", done=True, at=refusal["rifiutata_il"], approx=False, by=refusal["actor"])]
+    elif d["stato"] == "SCADUTA":
         steps = [s for s in steps if s["done"]] + [dict(key="expired", done=True, at=d["data_scadenza"], approx=False, by=None)]
     else:
         current = next((s for s in steps if not s["done"]), None)
@@ -109,10 +123,12 @@ def journey(db, identifier):
 
     return dict(
         id_donazione=identifier, descrizione_prodotto=d["descrizione_prodotto"], categoria=d["categoria"],
-        quantita_kg=d["quantita_kg"], stato="ACCETTATA" if accepted and d["stato"] == "IN_ATTESA" else d["stato"],
+        quantita_kg=d["quantita_kg"],
+        stato="RIFIUTATA" if refusal else "ACCETTATA" if accepted and d["stato"] == "IN_ATTESA" else d["stato"],
+        rifiuto=dict(motivo=offer_lifecycle.REASONS.get(refusal["motivo"], refusal["motivo"]), nota=refusal["nota"]) if refusal else None,
         data_scadenza=d["data_scadenza"], punto=dict(nome=d["nome_punto"], quartiere=d["quartiere"]) if d["nome_punto"] else None,
         steps=steps,
-        impatto=dict(kg_distribuiti=given, kg_in_stock=round(max(0.0, d["quantita_kg"] - given), 2) if stored else 0,
+        impatto=dict(kg_distribuiti=given, kg_in_stock=round(max(0.0, d["quantita_kg"] - given - lost), 2) if stored else 0, kg_perdus=lost,
                      famiglie=len(households), persone=people, pasti=round(given * MEALS_PER_KG)),
         distribuzioni=sorted(records, key=lambda r: r["data"]),
     )
@@ -131,6 +147,8 @@ def routes(connect, current):
             owner = db.execute("SELECT id_donatore FROM donazioni WHERE id_donazione=?", (identifier,)).fetchone()
             if owner is None or (not coordinator and owner[0] != account["id"]):
                 raise HTTPException(404, "Don introuvable.")
+        offer_lifecycle.run_expiry(connect)
+        with closing(connect()) as db:
             return journey(db, identifier)
 
     return router

@@ -6,6 +6,8 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from rbac import require_permission
+from pydantic import BaseModel
+from profile_photos import photo_sql
 from auth import require_role
 from volunteer_dashboard import Shift, turin_today
 
@@ -21,8 +23,15 @@ def install(db):
     db.execute("INSERT INTO auth_migrations VALUES(5)")
 
 
+class Teammate(BaseModel):
+    id: int
+    nome: str
+    foto: str | None = None
+
+
 class Mission(Shift):
     favorite: bool
+    team: list[Teammate] = []
 
 
 def routes(connect,current):
@@ -37,12 +46,23 @@ def routes(connect,current):
         authorize(account,"missions.read")
         response.headers["Cache-Control"]="private, no-store"
         with closing(connect()) as db:
-            return [dict(r) for r in db.execute("""SELECT t.id_turno id,t.mansione title,p.nome point,
+            today=turin_today().isoformat()
+            missions=[dict(r) for r in db.execute("""SELECT t.id_turno id,t.id_punto,t.mansione title,p.nome point,
                 p.quartiere district,t.data_turno day,t.fascia_oraria slot,t.ore_durata duration,
                 f.user_id IS NOT NULL favorite FROM turni t JOIN punti_ritiro p USING(id_punto)
                 LEFT JOIN mission_favorites f ON f.shift_id=t.id_turno AND f.user_id=?
                 WHERE t.stato='SCOPERTO' AND t.id_volontario IS NULL AND t.data_turno>=?
-                ORDER BY t.data_turno,t.fascia_oraria,t.id_turno""",(account["id"],turin_today().isoformat()))]
+                ORDER BY t.data_turno,t.fascia_oraria,t.id_turno""",(account["id"],today))]
+            # Who is already coming to the same point that day: the mission's team.
+            team={}
+            for r in db.execute("""SELECT t.id_punto,t.data_turno,a.id,COALESCE(pr.display_name,a.name) nome,"""+photo_sql("a.id","pr.avatar")+""" foto
+                    FROM turni t JOIN accounts a ON a.id=t.id_volontario LEFT JOIN profiles pr ON pr.account_id=a.id
+                    WHERE t.stato='COPERTO' AND t.data_turno>=? AND a.active=1 GROUP BY t.id_punto,t.data_turno,a.id
+                    ORDER BY t.id_punto,t.data_turno,nome""",(today,)):
+                team.setdefault((r["id_punto"],r["data_turno"]),[]).append({"id":r["id"],"nome":r["nome"],"foto":r["foto"]})
+            for m in missions:
+                m["team"]=team.get((m.pop("id_punto"),m["day"]),[])
+            return missions
 
     @router.put("/{shift_id}/favorite",status_code=204)
     def favorite(shift_id:int,enabled:bool,account=Depends(current)):
