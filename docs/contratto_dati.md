@@ -186,10 +186,43 @@ Valide sulle tabelle `giacenze`, `donazioni` e `distribuzioni`:
 
 ## 4. Elenco Endpoint API (MVP)
 
-Prefisso comune: `/api/v1`. Payload dettagliati da definire per ciascun endpoint prima dello sviluppo; qui sono fissati metodo, percorso e scopo.
+Prefisso comune: `/api/v1`. **Versione concordata (9 dicembre 2026): questo elenco segue il codice servito da `backend/main.py`** (verificato con `/openapi.json`); i test HTTP in `backend/test_*.py` ne fissano payload ed errori. Ogni rotta richiede una sessione (cookie `solid7_session`) salvo indicazione contraria e controlla una permission ([RBAC.md](RBAC.md)). Errori comuni: 401 senza sessione, 403 senza permission, 404 risorsa assente, 409 stato incompatibile, 422 payload non valido (`detail` FastAPI con `loc` per campo).
 
-| Metodo | Percorso | Scopo | Attore | Caso d'uso |
-|---|---|---|---|---|
+| Metodo | Percorso | Scopo | Attore | Caso d'uso | Riferimento |
+|---|---|---|---|---|---|
+| GET | `/kpi?dal&al&punto` | KPI di impatto, alert scorte, confronto periodo precedente, trend settimanale | Coordinatore | UC1, UC2 | §3, `test_reports.py` |
+| GET | `/punti-ritiro` | Punti con giacenze per categoria, capacità, kg in arrivo, turni 7 g, équipe | Coordinatore | UC2 | [pickup-assignment.md](pickup-assignment.md) |
+| POST, PUT | `/punti-ritiro`, `/punti-ritiro/{id}`, `/punti-ritiro/{id}/soglie` | Creare e modificare punti e soglie minime | Coordinatore | UC2 | `test_settings.py` |
+| GET, POST | `/giacenze/rettifiche` | Storico e registrazione di rettifiche (scarto, inventario) | Coordinatore | UC2 | [offer-lifecycle.md](offer-lifecycle.md) |
+| POST | `/donazioni` e `/donazioni/batch` | Offerta di un prodotto o di più prodotti (idempotente via `request_id`) | Donatore | UC8 | [donation-batch.md](donation-batch.md) |
+| GET | `/donazioni` | Storico (donatore: le proprie; coordinatore: tutte, con filtri) | Donatore, Coordinatore | UC9, UC3 | `test_donations.py` |
+| POST | `/donazioni/{id}/accetta`, `/rifiuta` | Accettare o rifiutare con motivo (`/donazioni/motivi-rifiuto`) | Coordinatore | UC3 | [offer-lifecycle.md](offer-lifecycle.md) |
+| PATCH | `/donazioni/{id}/assegna` | Assegnare una donazione accettata a un punto | Coordinatore | UC3 | [pickup-assignment.md](pickup-assignment.md) |
+| POST | `/donazioni/{id}/ritira` | Ricezione al punto: la donazione entra in giacenza | Coordinatore | UC4 | `test_distributions.py` |
+| GET | `/donazioni/{id}/percorso` | Percorso del dono fino alle famiglie | Donatore | UC9 | [donation-journey.md](donation-journey.md) |
+| GET | `/beneficiari` | Nuclei anonimi registrati | Coordinatore | UC5 | `test_distributions.py` |
+| GET, POST | `/distribuzioni` | Storico e registrazione di una distribuzione (2 pasti/kg); un nuovo nucleo anonimo si censisce nello stesso POST | Coordinatore | UC4, UC5 | `test_distributions.py` |
+| GET, POST | `/turni` | Consultare e pianificare i turni | Coordinatore | UC6 | `test_volunteer_planning.py` |
+| PATCH | `/turni/{id}/assegna`, `/completa`, `/annulla` | Assegnare un volontario, validare le ore, annullare | Coordinatore | UC6 | `test_volunteer_planning.py` |
+| GET | `/volunteer/missions` | Turni aperti visti dal volontario | Volontario | UC10 | [volunteer-dashboard.md](volunteer-dashboard.md) |
+| POST | `/volunteer/missions/{id}/booking` | Prenotare un turno scoperto | Volontario | UC10 | `test_missions.py` |
+| GET | `/volunteer/bookings` | Le mie prenotazioni | Volontario | UC10 | `test_bookings.py` |
+| POST | `/volunteer/bookings/{id}/cancel` | Disdire una prenotazione entro la scadenza | Volontario | UC11 | `test_bookings.py` |
+| GET | `/volunteer/dashboard` | Riepilogo del volontario | Volontario | UC10 | [volunteer-dashboard.md](volunteer-dashboard.md) |
+
+Rotte di supporto (account, profilo, notifiche, foto, back-office, spazio demo) sono descritte in [RBAC.md](RBAC.md), [profile-contract.md](profile-contract.md), [notifications.md](notifications.md) e [admin-back-office.md](admin-back-office.md). `/demo` risponde solo se `SOLID7_DEMO=1`.
+
+**Differenze rispetto alla versione SAL 1 e motivo**
+- `/turni/{id}/prenota` e `/turni/{id}/disdici` → `/volunteer/missions/{id}/booking` e `/volunteer/bookings/{id}/cancel`: le azioni del volontario agiscono solo sulla sessione corrente, mentre `/turni` resta lo spazio del coordinatore.
+- `GET /giacenze` → giacenze incluse in `GET /punti-ritiro` (una sola lettura per la pagina Stocks e Points).
+- `POST /beneficiari` → censimento dentro `POST /distribuzioni`, così un nucleo non esiste senza una distribuzione.
+- Aggiunte rispetto ai 12 endpoint iniziali: accettazione, rifiuto, ricezione, rettifiche, annullamento e assegnazione turni (operazioni del task 19).
+
+**Stati del ciclo di vita.** Donazione: `IN_ATTESA → ACCETTATA → (assegnata) → RITIRATA_STOCCATA → DISTRIBUITA`, oppure `RIFIUTATA` / `SCADUTA`. Turno: `SCOPERTO → COPERTO → COMPLETATO`, oppure `ANNULLATO`.
+
+**Perimetro demo.** Tre ruoli operativi (donatore, volontario, coordinatore) con dati sintetici di `seed_demo.py`; l'amministratore resta fuori dallo spazio demo. Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, validazione AI / HITL) verranno definiti nella Fase 2. Responsabili per issue: vedere [SUIVI-ISSUES.md](SUIVI-ISSUES.md).
+
+---|---|---|---|---|
 | GET | `/kpi` | KPI di impatto e alert scorte (già definito al §3) | Coordinatore | UC1, UC2 |
 | GET | `/giacenze` | Giacenze per punto di ritiro e stato scorte | Coordinatore | UC2 |
 | POST | `/donazioni` | Inserire un'offerta di donazione | Donatore | UC8 |
@@ -216,7 +249,7 @@ Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, vali
 - **Anonimizzazione** di beneficiari e volontari tramite identificativi non riconducibili alla persona.
 
 ### 5.2 Semplificazioni accettate nell'MVP
-- **Autenticazione**: nessun login reale; i controlli di ruolo sono gestiti a livello di applicazione. Il campo `codice_accesso` dei volontari è predisposto per la Fase 2.
+- **Autenticazione**: account con password (scrypt) e sessioni server di 8 ore; ruoli e permission verificati su ogni rotta ([RBAC.md](RBAC.md)).
 - **Aggiornamento giacenze e stati**: `quantita_disponibile_kg`, `kg_in_scadenza_48h` e `stato_scorte` sono aggiornati dal backend quando una donazione diventa `RITIRATA_STOCCATA` o quando si registra una distribuzione. Non c'è FK diretta tra donazioni, giacenze e distribuzioni.
 - **Sovrapposizione turni**: il vincolo `UNIQUE` blocca solo fasce orarie identiche; le sovrapposizioni parziali sono controllate dal backend.
 - **Dati derivati** (`famiglie_assistite`, KPI aggregati): calcolati o aggiornati dal backend, non da trigger.
@@ -227,7 +260,7 @@ Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, vali
 - Aggiungere CHECK sui valori di `nlp_intent` anche in `email_donatori` e `note_operatori`.
 - Definire chi anonimizza i testi a runtime e come la pipeline AI scrive nel database (evitare doppi scrittori su SQLite).
 - Chiarire i canali esterni (Telegram, WhatsApp, SMS, email) nel diagramma C4.
-- Decidere il framework frontend definitivo (React).
+- Framework frontend: Angular 22 con PrimeNG (deciso e in uso).
 
 Per lo schema identità e profili, consultare il [dizionario profili e relazioni](profile-contract.md). I dati personali non fanno parte dei dataset analitici operativi.
 
