@@ -1,3 +1,4 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ type Section = 'points' | 'thresholds' | 'mine' | 'security';
 
 /** Coordinator settings: the pickup-point network, stock thresholds, my points and account security. */
 @Component({
-  imports: [FormsModule, RouterLink, ButtonDirective, Checkbox, Message, Skeleton, Toast, AppIconComponent,
+  imports: [PageHeaderComponent, FormsModule, RouterLink, ButtonDirective, Checkbox, Message, Skeleton, Toast, AppIconComponent,
     PointSettingsComponent, SecuritySettingsComponent, ThresholdSettingsComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',

@@ -21,6 +21,10 @@ export class CoordinatorDonationsService {
     return this.http.post<{ accettata: boolean }>(`${this.api}/${id}/accetta`, units ? { unita: units } : {});
   }
 
+  refuse(id: number, motivo: string, nota: string) {
+    return this.http.post<{ stato: string }>(`${this.api}/${id}/rifiuta`, { motivo, nota });
+  }
+
   assign(id: number, pointId: number) {
     return this.http.patch<{ id_punto_destinazione: number }>(`${this.api}/${id}/assegna`, {
       id_punto_destinazione: pointId,

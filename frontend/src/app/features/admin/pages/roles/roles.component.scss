@@ -1,0 +1,7 @@
+.scroll{overflow-x:auto}
+:host ::ng-deep .role{text-align:center}
+:host ::ng-deep th.role small{display:block;font-weight:500;color:var(--text-muted);font-size:.75rem}
+.perm{font-weight:600}
+.perm code{display:block;font-size:.72rem;color:var(--text-faint);font-weight:400}
+:host ::ng-deep tr.group>td{background:var(--primary-tint);color:var(--green);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.note{font-size:.8rem;margin:.8rem 0 0}

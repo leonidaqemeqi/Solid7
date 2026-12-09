@@ -1,3 +1,4 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { donorImpact, IMPACT_FACTORS } from '../../data-access/impact';
 type MetricKey = 'donated' | 'distributed' | 'rescued' | 'meals';
 
 @Component({
-  imports: [FormsModule, RouterLink, AppIconComponent, ButtonDirective, Message, ProgressBar, Select, Skeleton, Tag, Tooltip],
+  imports: [PageHeaderComponent, FormsModule, RouterLink, AppIconComponent, ButtonDirective, Message, ProgressBar, Select, Skeleton, Tag, Tooltip],
   templateUrl: './impact.component.html',
   styleUrl: './impact.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

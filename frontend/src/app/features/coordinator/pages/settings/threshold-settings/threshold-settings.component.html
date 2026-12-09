@@ -5,21 +5,21 @@
     Valeur par défaut : {{ kg(fallback()) }}.</small>
 </div>
 @if (point(); as p) {
-  <table>
-    <thead><tr><th scope="col">Catégorie</th><th scope="col">En stock</th><th scope="col">Seuil minimum</th><th scope="col">État</th></tr></thead>
-    <tbody>
-      @for (s of p.soglie; track s.categoria) {
-        @let st = state(s);
-        <tr [class.changed]="draft()[s.categoria] !== s.soglia_minima_kg">
-          <th scope="row"><img [src]="image(s.categoria)" alt="" />{{ label(s.categoria) }}@if (!s.configurata) {<small> · par défaut</small>}</th>
-          <td>{{ kg(s.disponibile_kg) }}</td>
-          <td><p-inputnumber [ngModel]="draft()[s.categoria]" (ngModelChange)="set(s.categoria, $event)" [min]="0" [max]="10000"
-            suffix=" kg" [ariaLabel]="'Seuil minimum ' + label(s.categoria)" inputStyleClass="num" /></td>
-          <td>@if (st) { <p-tag [value]="st.label" [severity]="st.severity" /> } @else { <small>Non suivi</small> }</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+  <p-table [value]="[...p.soglie]" class="b-table" dataKey="categoria" [tableStyle]="{ 'min-width': '34rem' }">
+    <ng-template #header>
+      <tr><th>Catégorie</th><th class="num">En stock</th><th>Seuil minimum</th><th>État</th></tr>
+    </ng-template>
+    <ng-template #body let-s>
+      @let st = state(s);
+      <tr [class.changed]="draft()[s.categoria] !== s.soglia_minima_kg">
+        <td><span class="cat"><img [src]="image(s.categoria)" alt="" />{{ label(s.categoria) }}@if (!s.configurata) {<small> · par défaut</small>}</span></td>
+        <td class="num">{{ kg(s.disponibile_kg) }}</td>
+        <td><p-inputnumber [ngModel]="draft()[s.categoria]" (ngModelChange)="set(s.categoria, $event)" [min]="0" [max]="10000"
+          suffix=" kg" [ariaLabel]="'Seuil minimum ' + label(s.categoria)" inputStyleClass="num" /></td>
+        <td>@if (st) { <p-tag [value]="st.label" [severity]="st.severity" [rounded]="true" /> } @else { <small>Non suivi</small> }</td>
+      </tr>
+    </ng-template>
+  </p-table>
   @if (error()) { <p-message severity="error" styleClass="msg">{{ error() }}</p-message> }
   <div class="buttons">
     <small>{{ changes().length ? changes().length + ' modification(s) à enregistrer' : 'Aucune modification' }}</small>

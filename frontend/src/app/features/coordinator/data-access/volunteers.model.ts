@@ -12,6 +12,7 @@ export interface PlannedShift {
   readonly stato: ShiftState;
   readonly id_volontario: number | null;
   readonly volontario: string | null;
+  readonly volontario_foto?: string | null;
   readonly ore_verificate: number | null;
 }
 
@@ -21,6 +22,7 @@ export interface RosterVolunteer {
   readonly nome: string;
   readonly citta: string | null;
   readonly avatar: string | null;
+  readonly foto?: string | null;
   readonly iscritto_il: string | null;
   readonly turni_completati: number;
   readonly ore_verificate: number;

@@ -1,0 +1,22 @@
+@if (keys().length) {
+  <p class="keys muted">
+    @for (k of keys(); track k.name) { <span><b>{{ label(k.name) }}</b> {{ row()![k.name] }}</span> }
+  </p>
+}
+<form class="grid" (ngSubmit)="submit()">
+  @for (c of fields(); track c.name) {
+    <label [for]="'f-' + c.name">
+      <span>{{ label(c.name) }}@if (c.required) { <i aria-hidden="true"> *</i> }</span>
+      <input pInputText [id]="'f-' + c.name" [name]="c.name" [attr.inputmode]="c.type === 'text' ? null : 'decimal'"
+        [ngModel]="form()[c.name]" (ngModelChange)="set(c.name, $event)" [required]="c.required" autocomplete="off" />
+      <small>{{ hint(c) }}</small>
+    </label>
+  }
+  @if (error()) {
+    <p-message severity="error" size="small" styleClass="wide">{{ error() }}</p-message>
+  }
+  <div class="buttons">
+    <button pButton type="button" [outlined]="true" severity="secondary" (click)="closed.emit()">Annuler</button>
+    <button pButton type="submit" [loading]="busy()" [disabled]="!(changes() | keyvalue).length">Enregistrer</button>
+  </div>
+</form>

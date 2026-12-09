@@ -58,3 +58,13 @@ legend { font-size:1.35rem; font-weight:700; margin-bottom:var(--space-4); }
 .check { display:flex; align-items:center; gap:.65rem; margin-block:var(--space-5); }
 .identity { min-width:0; overflow-wrap:anywhere; }
 textarea { resize:vertical; }
+.chip-button{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;border-radius:2rem;border:0;background:#ffffffe6;color:var(--dark);font-weight:700;font-size:.82rem;cursor:pointer;box-shadow:0 2px 8px #0000002a}
+.chip-button:hover{background:#fff;color:var(--green)}
+.round-button{display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 0 0 3px var(--white);font-size:1rem}
+.round-button:hover{background:var(--dark)}
+.chip-button:focus-within,.round-button:focus-within{outline:2px solid var(--yellow);outline-offset:2px}
+.disabled{opacity:.6;pointer-events:none}
+.card-actions{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.3rem}
+.link-button{all:unset;cursor:pointer;color:var(--danger);font-weight:700;font-size:.9rem}
+.link-button:focus-visible{outline:2px solid var(--green)}
+.hint{flex-basis:100%;margin:0;font-size:.82rem;color:var(--text-muted)}

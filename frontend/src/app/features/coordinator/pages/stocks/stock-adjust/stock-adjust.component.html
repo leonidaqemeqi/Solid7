@@ -1,0 +1,41 @@
+<p class="lead">
+  <b>{{ label() }}</b> · {{ point().nome }}<br />
+  <span class="muted">En stock : {{ fmt(before()) }}</span>
+</p>
+
+<p-selectbutton [options]="kinds" optionValue="value" [allowEmpty]="false" [ngModel]="kind()"
+  (ngModelChange)="setKind($event)" ariaLabelledBy="kind-label" styleClass="kinds" />
+<span id="kind-label" class="sr-only">Type de correction</span>
+
+<div class="grid">
+  <label for="adj-kg">{{ kind() === 'sortie' ? 'Quantité à retirer' : 'Quantité comptée sur place' }}
+    <p-inputnumber inputId="adj-kg" [ngModel]="kg()" (ngModelChange)="kg.set($event)" [min]="0" [maxFractionDigits]="1"
+      suffix=" kg" locale="fr-FR" [fluid]="true" placeholder="Ex. 5 kg" />
+  </label>
+  <label for="adj-reason">Raison
+    <p-select inputId="adj-reason" [options]="reasons()" optionLabel="label" optionValue="value" [ngModel]="reason()"
+      (ngModelChange)="reason.set($event)" placeholder="Choisir" [fluid]="true" appendTo="body" />
+  </label>
+  <label for="adj-note" class="wide">Note {{ reason() === 'autre' ? '(obligatoire)' : '(facultatif)' }}
+    <textarea pTextarea id="adj-note" rows="2" maxlength="300" [ngModel]="note()" (ngModelChange)="note.set($event)"
+      [fluid]="true" placeholder="Ex. cartons mouillés lors du transport"></textarea>
+  </label>
+</div>
+
+@if (after(); as a) {
+  <p class="preview" aria-live="polite">{{ fmt(before()) }} → <b>{{ fmt(a) }}</b>
+    <span [class.down]="a < before()">({{ delta(a - before()) }})</span></p>
+} @else if (after() === 0) {
+  <p class="preview" aria-live="polite">{{ fmt(before()) }} → <b>0 kg</b> <span class="down">({{ delta(-before()) }})</span></p>
+}
+@if (sent() && problem()) {
+  <p class="err" role="alert">{{ problem() }}</p>
+}
+@if (error()) {
+  <p-message severity="error" size="small">{{ error() }}</p-message>
+}
+
+<div class="buttons">
+  <button pButton type="button" [outlined]="true" severity="secondary" (click)="closed.emit()">Annuler</button>
+  <button pButton type="button" [loading]="busy()" (click)="submit()">Enregistrer la correction</button>
+</div>

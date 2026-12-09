@@ -1,0 +1,13 @@
+<header class="page-header">
+  @if (items().length > 1) {
+    <p-breadcrumb [model]="items()" class="crumbs" ariaLabel="Fil d’Ariane" />
+  }
+  <div class="row">
+    <div class="text">
+      <h1>{{ title() }}@if (mark()) { <i aria-hidden="true"></i> }</h1>
+      @if (description()) { <p>{{ description() }}</p> }
+    </div>
+    <div class="actions"><ng-content /></div>
+  </div>
+  @if (art()) { <img class="art" src="images/dashboard/skyline.png" alt="" /> }
+</header>

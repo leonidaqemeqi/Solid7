@@ -1,0 +1,22 @@
+:host{display:grid;gap:.8rem}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+h2{margin:0;font-size:1.2rem;color:var(--dark)}
+.muted{color:var(--text-muted);font-size:.85rem}
+code{font-size:.8rem}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap}
+.grow{flex:1 1 14rem;min-width:0}
+.loading{display:grid;gap:.8rem}
+td{max-width:18rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td a{color:var(--green);font-weight:700;text-decoration:underline}
+:host{min-width:0}
+:host>*,p-table{min-width:0}
+.actions{position:sticky;right:0;z-index:1;width:1%;white-space:nowrap;padding:.3rem .5rem!important}
+td.actions{background:var(--white);box-shadow:-10px 0 12px -10px #26442b40}
+th.actions{background:var(--primary-tint)}
+tr:hover td.actions{background:var(--surface-hover)}
+.row-actions{display:flex;gap:.15rem;justify-content:flex-end}
+.icon-btn{all:unset;box-sizing:border-box;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--text-soft);font-size:1.05rem;transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--pale);color:var(--green)}
+.icon-btn.danger:hover{background:var(--danger-soft);color:var(--danger)}
+.icon-btn:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+button app-icon{font-size:1rem;margin-right:.15rem}

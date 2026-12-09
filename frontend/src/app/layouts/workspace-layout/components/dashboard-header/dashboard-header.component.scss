@@ -9,7 +9,7 @@
   gap: var(--space-3);
   padding: var(--space-3) clamp(18px, 3vw, 46px);
   background: var(--white);
-  border-bottom: 1px solid #12351b18;
+  border-bottom: 1px solid var(--border-soft);
 }
 .brand {
   display: none;
@@ -124,7 +124,7 @@
 }
 .menu p {
   margin: var(--space-2) 0.8rem 0;
-  color: #8e2815;
+  color: var(--danger-strong);
   font-size: 13px;
 }
 @media (max-width: 760px) {

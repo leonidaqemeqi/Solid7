@@ -1,0 +1,106 @@
+<b-site-hero
+  crumb="Contact"
+  badge="Contactez-nous"
+  title="Restons"
+  highlight="en contact"
+  text="Une question, une suggestion, un partenariat ou l’envie de vous engager ? Notre équipe est à votre écoute !"
+  image="images/contact.jpg"
+  alt="Une volontaire souriante échange avec une habitante"
+/>
+
+<div class="frame page">
+  <ul class="info">
+    <li><span class="bubble"><app-icon name="phone" /></span><div><b>Téléphone</b><a [href]="org.phoneHref">{{ org.phone }}</a></div></li>
+    <li><span class="bubble"><app-icon name="mail" /></span><div><b>E-mail</b><a [href]="'mailto:' + org.email">{{ org.email }}</a></div></li>
+    <li><span class="bubble"><app-icon name="pin" /></span><div><b>Ville</b><a [href]="map" target="_blank" rel="noopener">{{ org.city }}</a></div></li>
+  </ul>
+
+  <div class="main">
+    <section class="panel form-panel">
+      <b-section-badge>Formulaire de contact</b-section-badge>
+      <h2>Envoyez-nous un message</h2>
+      @if (opened()) {
+        <div class="done" role="status">
+          <app-icon name="mail" />
+          <p><b>Votre messagerie s’est ouverte avec le message prêt à partir.</b> Envoyez-le depuis votre messagerie pour qu’il nous parvienne.
+            Rien n’est envoyé depuis cette page.</p>
+          <button type="button" class="link-button" (click)="again()">Écrire un autre message</button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+          <div class="row">
+            <label><span>Nom complet <i aria-hidden="true">*</i></span>
+              <span class="input"><app-icon name="community" /><input formControlName="name" placeholder="Votre nom" autocomplete="name" [attr.aria-invalid]="invalid('name')" /></span>
+              @if (invalid('name')) { <small role="alert">Indiquez votre nom.</small> }
+            </label>
+            <label><span>E-mail <i aria-hidden="true">*</i></span>
+              <span class="input"><app-icon name="mail" /><input type="email" formControlName="email" placeholder="votre@email.com" autocomplete="email" [attr.aria-invalid]="invalid('email')" /></span>
+              @if (invalid('email')) { <small role="alert">Indiquez une adresse e-mail valide.</small> }
+            </label>
+          </div>
+          <label><span>Sujet <i aria-hidden="true">*</i></span>
+            <span class="input"><app-icon name="menu" />
+              <select formControlName="subject" [attr.aria-invalid]="invalid('subject')">
+                <option value="" disabled>Choisissez un sujet</option>
+                @for (s of subjects; track s) { <option [value]="s">{{ s }}</option> }
+              </select></span>
+            @if (invalid('subject')) { <small role="alert">Choisissez un sujet.</small> }
+          </label>
+          <label><span>Votre message <i aria-hidden="true">*</i></span>
+            <textarea formControlName="message" rows="5" maxlength="500" placeholder="Écrivez votre message ici…" [attr.aria-invalid]="invalid('message')"></textarea>
+            <span class="counter">{{ form.controls.message.value.length }} / 500</span>
+            @if (invalid('message')) { <small role="alert">Votre message doit contenir au moins 10 caractères.</small> }
+          </label>
+          <button class="button" type="submit">Préparer le message <app-icon class="arrow" name="arrow" /></button>
+          <p class="hint">Le bouton ouvre votre messagerie avec le message prêt à envoyer.</p>
+        </form>
+      }
+    </section>
+
+    <aside class="side">
+      <a class="panel map" [href]="map" target="_blank" rel="noopener">
+        <img src="images/van.jpg" alt="" loading="lazy" />
+        <span class="pin"><app-icon name="pin" /> {{ org.city }}</span>
+        <span class="open">Voir sur OpenStreetMap <app-icon class="arrow" name="arrow" /></span>
+      </a>
+      <section class="panel seat">
+        <div>
+          <b-section-badge>Notre siège</b-section-badge>
+          <h3>{{ org.name }} – Torino</h3>
+          <p><app-icon name="pin" /> {{ org.city }}</p>
+          <p><app-icon name="phone" /> <a [href]="org.phoneHref">{{ org.phone }}</a></p>
+          <p><app-icon name="mail" /> <a [href]="'mailto:' + org.email">{{ org.email }}</a></p>
+        </div>
+        <img src="images/office.jpg" alt="Façade du siège de Buby Solidale" loading="lazy" />
+      </section>
+    </aside>
+  </div>
+
+  <section class="faq">
+    <div>
+      <b-section-badge>Questions fréquentes</b-section-badge>
+      <h2>Vous avez une question ?</h2>
+      <p-accordion value="0">
+        @for (f of faq; track f.q; let i = $index) {
+          <p-accordion-panel [value]="'' + i">
+            <p-accordion-header>{{ f.q }}</p-accordion-header>
+            <p-accordion-content><p>{{ f.a }}</p></p-accordion-content>
+          </p-accordion-panel>
+        }
+      </p-accordion>
+    </div>
+    <img class="faq-photo" src="images/produce.webp" alt="Une caisse de légumes frais Buby Solidale" loading="lazy" />
+  </section>
+
+  <section class="help">
+    <app-icon name="contact" class="help-icon" />
+    <div>
+      <h2>Besoin d’une aide rapide ?</h2>
+      <p>Notre équipe répond à vos questions par téléphone pendant les heures d’ouverture.</p>
+    </div>
+    <div class="help-actions">
+      <a class="button button--light" [href]="org.phoneHref"><app-icon name="phone" /> Appeler {{ org.phone }}</a>
+      <a class="button" [routerLink]="register.path" [queryParams]="register.query">Devenir volontaire <app-icon class="arrow" name="arrow" /></a>
+    </div>
+  </section>
+</div>

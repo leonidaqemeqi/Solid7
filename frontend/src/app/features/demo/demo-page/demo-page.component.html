@@ -1,0 +1,57 @@
+<main>
+  <header class="intro">
+    <p class="eyebrow">Espace démo</p>
+    <h1>Découvrez Buby Solidale de l’intérieur</h1>
+    <p>Choisissez un rôle : vous entrez dans son espace avec un compte de démonstration et des données fictives.</p>
+  </header>
+
+  @if (accounts.user(); as me) {
+    <p-message severity="info" styleClass="note">
+      Vous êtes connecté en tant que {{ me.name }} ({{ roleLabels[me.role] }}). Choisir un rôle remplace cette session.
+    </p-message>
+  }
+  @if (error()) { <p-message severity="error" styleClass="note">{{ error() }}</p-message> }
+
+  @if (list.isLoading() && !list.hasValue()) {
+    <div class="cards" aria-busy="true" aria-label="Chargement">
+      @for (i of [1, 2, 3]; track i) { <p-skeleton height="22rem" borderRadius="1.1rem" /> }
+    </div>
+  } @else if (list.error()) {
+    <div class="state">
+      <p>Impossible de charger l’espace démo.</p>
+      <button pButton type="button" severity="secondary" (click)="list.reload()">Réessayer</button>
+    </div>
+  } @else if (!list.value()?.enabled) {
+    <div class="state">
+      <h2>L’espace démo est désactivé sur ce serveur</h2>
+      <p>Connectez-vous avec votre propre compte.</p>
+      <a pButton [routerLink]="login">Se connecter</a>
+    </div>
+  } @else {
+    <div class="cards">
+      @for (c of cards(); track c.role) {
+        <article class="card">
+          <img [src]="c.image" alt="" loading="lazy" />
+          <div class="body">
+            <h2>{{ c.title }}</h2>
+            <p>{{ c.text }}</p>
+            <ul>
+              @for (p of c.points; track p) { <li><app-icon name="check" size="sm" /> {{ p }}</li> }
+            </ul>
+            @if (c.account; as a) {
+              <p class="who">
+                @if (a.photo) { <img [src]="a.photo" alt="" class="face" /> }
+                <span>Compte de démonstration<b>{{ a.name }}</b></span>
+              </p>
+              <button pButton type="button" [loading]="busy() === c.role" [disabled]="!!busy()" (click)="enter(c.role)">
+                Entrer comme {{ c.title.toLowerCase() }}
+              </button>
+            } @else {
+              <p class="who">Aucun compte de démonstration pour ce rôle.</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

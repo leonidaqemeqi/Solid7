@@ -37,7 +37,7 @@ ul {
 li {
   padding: clamp(15px, 1.6vw, 28px);
   border-radius: clamp(14px, 2vw, 27px);
-  border: 1px solid #00573e14;
+  border: 1px solid var(--primary-tint-alpha);
   box-shadow: 0 2px 6px #26341b0b;
   transition:
     background var(--motion-fast),

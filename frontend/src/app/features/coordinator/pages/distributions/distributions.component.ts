@@ -1,3 +1,4 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { MessageService } from 'primeng/api';
@@ -18,7 +19,7 @@ import { DistributionFormComponent } from './distribution-form/distribution-form
 
 /** Coordinator page: receive donations into stock, give stock to anonymous households, review the last 30 days. */
 @Component({
-  imports: [ButtonDirective, Message, Skeleton, Tag, Toast, AppIconComponent, ArrivalsPanelComponent, DistributionFormComponent],
+  imports: [PageHeaderComponent, ButtonDirective, Message, Skeleton, Tag, Toast, AppIconComponent, ArrivalsPanelComponent, DistributionFormComponent],
   templateUrl: './distributions.component.html',
   styleUrl: './distributions.component.scss',
   providers: [MessageService],

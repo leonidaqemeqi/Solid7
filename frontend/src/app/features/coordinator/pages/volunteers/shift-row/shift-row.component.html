@@ -3,7 +3,9 @@
   <span class="time"><b>{{ s.fascia_oraria }}</b><small>{{ hours(s.ore_durata) }}</small></span>
   <span class="what">
     <b>{{ s.mansione }}</b>
-    <small>{{ s.nome_punto }} · {{ s.volontario ?? 'Aucun bénévole' }}@if (s.ore_verificate) { · {{ hours(s.ore_verificate) }} validées}</small>
+    <small class="who">{{ s.nome_punto }} ·
+      @if (s.volontario) { <app-user-avatar size="xs" [name]="s.volontario" [imageUrl]="s.volontario_foto" /> }
+      {{ s.volontario ?? 'Aucun bénévole' }}@if (s.ore_verificate) { · {{ hours(s.ore_verificate) }} validées}</small>
   </span>
   <p-tag [value]="state().label" [severity]="state().severity" />
 

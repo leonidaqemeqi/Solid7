@@ -6,9 +6,9 @@
 .times>span{display:flex;flex-direction:column}
 .times .err{grid-column:1/-1}
 label{font-size:.8rem;font-weight:700;color:var(--dark);margin-bottom:.3rem}
-label small{font-weight:500;color:#5d6b63}
+label small{font-weight:500;color:var(--text-muted)}
 input{width:100%}
-.err{color:#b3261e;font-size:.76rem;margin-top:.25rem}
+.err{color:var(--danger);font-size:.76rem;margin-top:.25rem}
 .buttons{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.1rem}
 :host ::ng-deep .full{width:100%}
 :host ::ng-deep .msg{margin-top:.8rem}

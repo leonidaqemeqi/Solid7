@@ -1,0 +1,23 @@
+<h3>Corrections récentes</h3>
+@if (records.isLoading() && !records.hasValue()) {
+  <p-skeleton height="3rem" borderRadius=".7rem" />
+} @else if (records.error()) {
+  <p-message severity="warn" size="small">Impossible de charger l’historique des corrections.</p-message>
+} @else {
+  @let rows = records.value() ?? [];
+  @if (!rows.length) {
+    <p class="muted">Aucune correction sur les 90 derniers jours.</p>
+  } @else {
+    <ul>
+      @for (r of rows.slice(0, 8); track r.id_rettifica) {
+        <li>
+          <span class="delta" [class.down]="r.delta_kg < 0">{{ delta(r.delta_kg) }}</span>
+          <span class="what">
+            <span><b>{{ label(r.categoria) }}</b> · {{ r.motivo_label }}@if (r.nota) { — « {{ r.nota }} »}</span>
+            <small>{{ fmt(r.prima_kg) }} → {{ fmt(r.dopo_kg) }} · {{ at(r.creata_il) }}@if (r.autore) { · {{ r.autore }}}</small>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+}

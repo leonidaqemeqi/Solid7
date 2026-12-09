@@ -1,3 +1,6 @@
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -24,7 +27,7 @@ type Load<T> = { state: 'loading' | 'error' | 'denied' } | { state: 'ready'; dat
 
 /** Coordinator home: live impact figures, stock alerts and donations still to place. */
 @Component({
-  imports: [RouterLink, AppIconComponent],
+  imports: [TableModule, Tag, TableEmptyComponent, RouterLink, AppIconComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

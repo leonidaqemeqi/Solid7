@@ -111,41 +111,31 @@
       <h2><app-icon name="donation-boxes" /> Dons à placer</h2>
       <p>Dons en attente de validation ou d’affectation à un point de retrait.</p>
       @if (donations().state === 'ready') {
-        <table>
-          <thead>
+        <p-table [value]="donations().rows.slice(0, 5)" class="b-table b-table--compact" [tableStyle]="{ 'min-width': '26rem' }">
+          <ng-template #header>
+            <tr><th>Produit</th><th class="num">Quantité</th><th>État</th><th class="row-go"><span class="sr-only">Action</span></th></tr>
+          </ng-template>
+          <ng-template #body let-d>
             <tr>
-              <th>Produit</th>
-              <th>Quantité</th>
-              <th>État</th>
-              <th>Action</th>
+              <td>
+                <div class="product">
+                  <img [src]="image(d.categoria)" alt="" />
+                  <b>{{ d.descrizione_prodotto || label(d.categoria) }}</b>
+                </div>
+              </td>
+              <td class="num">{{ num(d.quantita_kg) }} kg</td>
+              <td><p-tag [value]="d.stato === 'ACCETTATA' ? 'À affecter' : 'À valider'" [severity]="d.stato === 'ACCETTATA' ? 'info' : 'warn'" [rounded]="true" /></td>
+              <td class="row-go">
+                <a class="icon-link" [routerLink]="paths.coordinatorDonations" [attr.aria-label]="'Traiter le don ' + (d.descrizione_prodotto || label(d.categoria))" title="Traiter">
+                  <app-icon name="arrow" />
+                </a>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            @for (d of donations().rows.slice(0, 5); track d.id_donazione) {
-              <tr>
-                <td>
-                  <div class="product">
-                    <img [src]="image(d.categoria)" alt="" />
-                    <b>{{ d.descrizione_prodotto || label(d.categoria) }}</b>
-                  </div>
-                </td>
-                <td>{{ num(d.quantita_kg) }} kg</td>
-                <td>
-                  <span class="pill">{{ d.stato === 'ACCETTATA' ? 'À affecter' : 'À valider' }}</span>
-                </td>
-                <td>
-                  <a class="assign" [routerLink]="paths.coordinatorDonations">Traiter →</a>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="4">
-                  <img class="state-art" src="images/dashboard/empty.png" alt="" />Aucun don en attente.
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr appTableEmpty [columns]="4" title="Aucun don en attente" text="Les nouvelles offres apparaîtront ici."></tr>
+          </ng-template>
+        </p-table>
       } @else if (donations().state === 'error') {
         <img class="state-art" src="images/dashboard/offline.png" alt="" />
         <p role="status">Liste des dons indisponible.</p>

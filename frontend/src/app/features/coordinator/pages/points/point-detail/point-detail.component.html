@@ -29,6 +29,10 @@
     <span>
       @if (p.referenti.length) { Référent : {{ p.referenti.join(', ') }} } @else { Aucun coordinateur référent }
       <small>Coordination du point</small>
+      @if (p.equipe?.length) {
+        <span class="team"><app-avatar-stack [people]="p.equipe!" [max]="6" label="Équipe du point" />
+          <small>Équipe de la semaine : coordination et bénévoles</small></span>
+      }
     </span>
   </li>
 </ul>

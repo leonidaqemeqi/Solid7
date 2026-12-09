@@ -1,15 +1,10 @@
 <p-toast position="top-right" />
 <main>
-  <header class="hero">
-    <div>
-      <h1>Dons et collectes <i aria-hidden="true"></i></h1>
-      <p>Examinez les offres, acceptez-les et affectez-les au bon point de retrait.</p>
-      @if (canCreate()) {
-        <a pButton class="cta" [routerLink]="paths.donor"><app-icon name="donation-boxes" size="md" /> Enregistrer un don</a>
-      }
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Dons et collectes" description="Examinez les offres, acceptez-les et affectez-les au bon point de retrait.">
+    @if (canCreate()) {
+    <a pButton class="cta" [routerLink]="paths.donor"><app-icon name="donation-boxes" size="md" /> Enregistrer un don</a>
+    }
+  </app-page-header>
 
   @switch (state()) {
     @case ('loading') {
@@ -103,8 +98,10 @@
               [busy]="busy()"
               [canAccept]="canAccept()"
               [canAssign]="canAssign()"
+              [canRefuse]="canRefuse()"
               (accept)="accept($event)"
               (assign)="assign($event)"
+              (refuse)="refuse($event)"
             />
           } @else {
             <div class="empty">

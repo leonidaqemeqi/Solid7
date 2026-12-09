@@ -1,0 +1,10 @@
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap);align-items:start}
+.list{list-style:none;margin:0 0 .8rem;padding:0;display:grid}
+.list li{display:flex;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-bottom:1px solid var(--divider)}
+.list li:last-child{border-bottom:0}
+.list a{color:var(--green);font-weight:700}
+.recent span{display:grid;gap:.1rem}
+.list small{color:var(--text-muted)}
+.small{font-size:.82rem;margin:0}
+.shortcuts{display:flex;flex-wrap:wrap;gap:.5rem}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}

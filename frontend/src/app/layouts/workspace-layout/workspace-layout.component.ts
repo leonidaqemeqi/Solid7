@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { linksFor } from '../../core/config/workspace-navigation';
 import { AccountService } from '../../core/services/account.service';
 import { AppIconComponent } from '../../shared/ui/app-icon/app-icon.component';
@@ -19,4 +19,7 @@ export class WorkspaceLayoutComponent {
     const account = this.accounts.user();
     return account ? linksFor(account.role,account.permissions ?? []) : [];
   });
+  protected readonly grouped = computed(() => this.links().some((l) => l.section));
+  /** Exact path, any query (an area page keeps its tab in ?vue=). */
+  protected readonly activeOptions: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' };
 }

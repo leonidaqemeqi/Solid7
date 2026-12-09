@@ -1,3 +1,4 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -17,7 +18,7 @@ import { PointDetailComponent } from './point-detail/point-detail.component';
 
 /** Coordinator page: every pickup point with capacity, donations on the way, volunteer shifts and activity. */
 @Component({
-  imports: [FormsModule, ButtonDirective, IconField, InputIcon, InputText, Message, Select, Skeleton, AppIconComponent, PointCardComponent, PointDetailComponent],
+  imports: [PageHeaderComponent, FormsModule, ButtonDirective, IconField, InputIcon, InputText, Message, Select, Skeleton, AppIconComponent, PointCardComponent, PointDetailComponent],
   templateUrl: './points.component.html',
   styleUrl: './points.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,72 @@
+@if (user.error()) {
+  <p-message severity="error" size="small">Impossible de charger ce compte.</p-message>
+} @else if (!user.hasValue()) {
+  <p-skeleton height="12rem" borderRadius="1rem" />
+} @else if (user.value(); as u) {
+  <app-profile-card [compact]="true" [name]="u.display_name" [role]="u.role" [photo]="u.photo" [cover]="u.cover"
+    [description]="u.description" [tags]="cardTags(u.active, self())"
+    [facts]="[{ icon: 'mail', text: u.email + ' · nº ' + u.id }]" />
+
+  <dl class="facts">
+    <div><dt>Inscription</dt><dd>{{ u.joined_at ? stamp(u.joined_at) : '—' }}</dd></div>
+    <div><dt>Sessions ouvertes</dt><dd>{{ u.sessions }}</dd></div>
+    <div><dt>Dons proposés</dt><dd>{{ u.activity.donations }}</dd></div>
+    <div><dt>Créneaux</dt><dd>{{ u.activity.shifts }}</dd></div>
+    @if (u.company_name) { <div class="wide"><dt>Entreprise</dt><dd>{{ u.company_name }}</dd></div> }
+    @if (u.city || u.phone) { <div class="wide"><dt>Contact</dt><dd>{{ u.city }}@if (u.city && u.phone) { · }{{ u.phone }}</dd></div> }
+  </dl>
+
+  <section>
+    <h3><label for="u-name">Nom affiché</label></h3>
+    <div class="row">
+      <input pInputText id="u-name" maxlength="80" [ngModel]="name()" (ngModelChange)="name.set($event)" class="grow" />
+      <button pButton size="small" [outlined]="true" [disabled]="busy() || !name().trim() || name().trim() === u.display_name" (click)="saveName()">Enregistrer</button>
+    </div>
+  </section>
+
+  <section>
+    <h3><label for="u-role">Rôle</label></h3>
+    <div class="row">
+      <p-select inputId="u-role" [options]="roles" optionLabel="label" optionValue="value" [ngModel]="role()" (ngModelChange)="role.set($event)"
+        [disabled]="self()" class="grow" appendTo="body" />
+      <button pButton size="small" [disabled]="busy() || self() || role() === u.role" (click)="saveRole()">Changer</button>
+    </div>
+    @if (self()) { <p class="muted small">Vous ne pouvez pas modifier votre propre rôle.</p> }
+  </section>
+
+  @if (u.role === 'coordinator') {
+    <section>
+      <h3><label for="u-points">Points de retrait suivis</label></h3>
+      <div class="row">
+        <p-multiselect inputId="u-points" [options]="allPoints.value() ?? []" optionLabel="label" optionValue="value" [ngModel]="points()"
+          (ngModelChange)="points.set($event)" placeholder="Aucun point" display="chip" class="grow" appendTo="body" />
+        <button pButton size="small" [outlined]="true" [disabled]="busy()" (click)="savePoints()">Enregistrer</button>
+      </div>
+      <p class="muted small">Ses alertes et notifications concernent ces points. Sans point, il reçoit celles de tout le réseau.</p>
+    </section>
+  }
+
+  <section class="actions">
+    <h3>Accès</h3>
+    <button pButton size="small" [outlined]="true" severity="secondary" [disabled]="busy() || self() || !u.sessions" (click)="revoke()">
+      Fermer ses sessions ({{ u.sessions }})
+    </button>
+    <button pButton size="small" [severity]="u.active ? 'danger' : 'success'" [disabled]="busy() || self()" (click)="toggleActive()">
+      {{ u.active ? 'Suspendre le compte' : 'Réactiver le compte' }}
+    </button>
+  </section>
+
+  <section>
+    <h3>Dernières actions</h3>
+    @if (!u.recent.length) {
+      <p class="muted small">Aucune action enregistrée.</p>
+    } @else {
+      <ul class="recent">
+        @for (e of u.recent; track e.id) {
+          <li>{{ action(e.action) }} <small>nº {{ e.target_id }} · {{ stamp(e.occurred_at) }}</small></li>
+        }
+      </ul>
+      <a class="more" [routerLink]="auditPath" [queryParams]="{ acteur: u.id }">Tout son historique ({{ u.activity.actions }}) →</a>
+    }
+  </section>
+}

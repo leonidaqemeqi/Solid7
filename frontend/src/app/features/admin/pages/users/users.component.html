@@ -1,0 +1,75 @@
+<main>
+  <app-page-header title="Utilisateurs" description="Recherchez un compte, changez son rôle, suspendez-le ou invitez un nouveau coordinateur."></app-page-header>
+
+  <div class="layout">
+    <section class="card">
+      <div class="toolbar">
+        <span class="grow">
+          <label for="user-search" class="sr-only">Rechercher</label>
+          <input pInputText id="user-search" type="search" placeholder="Nom, e-mail ou numéro" [ngModel]="q()"
+            (ngModelChange)="filter(() => q.set($event))" class="full" />
+        </span>
+        <p-select [options]="roleOptions" optionLabel="label" optionValue="value" [ngModel]="role()"
+          (ngModelChange)="filter(() => role.set($event))" ariaLabel="Filtrer par rôle" />
+        <p-select [options]="statusOptions" optionLabel="label" optionValue="value" [ngModel]="status()"
+          (ngModelChange)="filter(() => status.set($event))" ariaLabel="Filtrer par statut" />
+      </div>
+
+      @if (users.error()) {
+        <p-message severity="error" styleClass="notice">
+          <span>Impossible de charger les comptes.</span>
+          <button pButton size="small" severity="danger" [outlined]="true" (click)="users.reload()">Réessayer</button>
+        </p-message>
+      } @else {
+        <p class="muted count" aria-live="polite">{{ shown()?.total ?? 0 }} compte{{ (shown()?.total ?? 0) > 1 ? 's' : '' }}</p>
+        <p-table [value]="rows()" [lazy]="true" (onLazyLoad)="load($event)" [loading]="users.isLoading() && !!shown()"
+          [paginator]="!!shown()" [first]="first()" [rows]="size()" [totalRecords]="shown()?.total ?? 0" [rowsPerPageOptions]="[20, 50, 100]"
+          [showCurrentPageReport]="true" [currentPageReportTemplate]="report" class="b-table" [tableStyle]="{ 'min-width': '34rem' }">
+          <ng-template #header>
+            <tr><th>Compte</th><th>Rôle</th><th>Statut</th><th class="since">Inscrit le</th></tr>
+          </ng-template>
+          <ng-template #body let-u>
+            @if (!shown()) {
+              <tr><td><span class="who-cell"><p-skeleton shape="circle" size="2.2rem" /><p-skeleton width="12rem" /></span></td>
+                <td><p-skeleton width="6rem" /></td><td><p-skeleton width="4rem" /></td><td class="since"><p-skeleton width="5rem" /></td></tr>
+            } @else {
+              <tr class="clickable" tabindex="0" (click)="openId.set(u.id)" (keydown.enter)="openId.set(u.id)"
+                [attr.aria-label]="'Gérer le compte de ' + u.display_name">
+                <td>
+                  <span class="who-cell">
+                    <app-user-avatar size="sm" [name]="u.display_name" [imageUrl]="u.photo" />
+                    <span class="who"><b>{{ u.display_name }}</b><small>{{ u.email }} · nº {{ u.id }}</small></span>
+                  </span>
+                </td>
+                <td><p-tag [value]="roleName(u.role)" [severity]="severity(u.role)" [rounded]="true" /></td>
+                <td>
+                  @if (u.active) { <p-tag value="Actif" severity="success" [rounded]="true" /> }
+                  @else { <p-tag value="Suspendu" severity="danger" [rounded]="true" /> }
+                </td>
+                <td class="since">{{ u.joined_at ? stamp(u.joined_at.slice(0, 10)) : '—' }}</td>
+              </tr>
+            }
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr appTableEmpty [columns]="4" title="Aucun compte ne correspond" text="Modifiez la recherche ou les filtres."></tr>
+          </ng-template>
+        </p-table>
+      }
+    </section>
+
+    @if (canInvite()) {
+      <aside class="card" aria-labelledby="invite-title">
+        <app-invitations-panel />
+      </aside>
+    }
+  </div>
+
+  <p-drawer [visible]="openId() !== null" (visibleChange)="!$event && openId.set(null)" position="right" styleClass="user-drawer"
+    header="Gérer le compte">
+    @if (openId(); as id) {
+      <app-user-detail [userId]="id" (changed)="users.reload()" />
+    }
+  </p-drawer>
+  <p-confirmdialog />
+  <p-toast position="top-right" />
+</main>

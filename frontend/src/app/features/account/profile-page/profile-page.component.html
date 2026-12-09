@@ -4,16 +4,37 @@
     (click)="load()">Réessayer</button>}}
   @if(!profile() && busy()){<p role="status">Chargement du profil…</p>}
   @if(profile(); as p){ @if(user(); as a){
-  <section class="card identity-card">
-    <div class="identity">
-      <app-user-avatar size="lg" [name]="a.name" [imageUrl]="a.avatarUrl" />
-      <div>
-        <h2>{{p.display_name}}</h2>
-        <p>{{roleLabels[a.role]}} · {{a.email}}</p>
+  <section class="identity-card">
+    <app-profile-card [name]="p.display_name" [role]="a.role" [photo]="a.avatarUrl" [cover]="a.coverUrl"
+      [description]="p.description" [facts]="facts()" [tags]="p.status === 'active' ? ['Compte actif'] : ['Compte suspendu']">
+      @if(canEdit()){
+      <div cover-actions>
+        <label class="chip-button" [class.disabled]="photoBusy()" title="Changer la couverture">
+          <app-icon name="photo" /> {{hasCover() ? 'Changer la couverture' : 'Ajouter une couverture'}}
+          <input #coverInput type="file" accept="image/jpeg,image/png,image/webp" [disabled]="photoBusy()"
+            (change)="chooseImage(coverInput, 'cover')" class="sr-only">
+        </label>
+        @if(hasCover()){<button type="button" class="chip-button" (click)="removeImage('cover')" [disabled]="photoBusy()"
+          aria-label="Retirer la couverture" title="Retirer la couverture"><app-icon name="trash" /></button>}
       </div>
-    </div>
-    <p>Compte {{p.status==='active'?'actif':'suspendu'}} · {{p.joined_at ? 'Membre depuis le '+p.joined_at.slice(0,10) :
-      'Date d’adhésion non renseignée'}}</p>
+      }
+      @if(canEdit()){
+      <div photo-actions>
+        <label class="round-button" [class.disabled]="photoBusy()" [title]="hasPhoto() ? 'Changer la photo' : 'Ajouter une photo'">
+          <app-icon name="camera" /><span class="sr-only">{{hasPhoto() ? 'Changer la photo' : 'Ajouter une photo'}}</span>
+          <input #photoInput type="file" accept="image/jpeg,image/png,image/webp" [disabled]="photoBusy()"
+            (change)="chooseImage(photoInput, 'photo')" class="sr-only">
+        </label>
+      </div>
+      }
+      @if(canEdit()){
+      <div actions class="card-actions">
+        <a class="button button--outline" href="#settings">Modifier mes informations</a>
+        @if(hasPhoto()){<button type="button" class="link-button" (click)="removeImage('photo')" [disabled]="photoBusy()">Retirer la photo</button>}
+        <p class="hint" role="status">{{photoBusy() ? 'Envoi en cours…' : photoMessage() || 'Photo recadrée en carré, couverture en bandeau 3:1. JPEG, PNG ou WebP, visibles par les membres connectés.'}}</p>
+      </div>
+      }
+    </app-profile-card>
   </section>
   <form id="settings" [formGroup]="form" (ngSubmit)="save()" ngNativeValidate class="card" (input)="saved.set(false)">
     <fieldset [disabled]="busy() || !a.permissions?.includes('profile.edit')">
@@ -25,7 +46,7 @@
         <label class="wide">Présentation courte<input formControlName="description" maxlength="240"></label>
         <label class="wide">Biographie<textarea rows="3" maxlength="1200"
             formControlName="biography"></textarea></label>
-        <label>Photo de profil<select formControlName="avatar">
+        <label>Illustration (sans photo)<select formControlName="avatar">
             <option [ngValue]="null">Mes initiales</option>
             <option value="forest">Forêt</option>
             <option value="seedling">Jeune pousse</option>

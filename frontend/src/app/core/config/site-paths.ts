@@ -1,9 +1,13 @@
-export const siteRoutePaths = { home: '', about: 'about', actions: 'actions' } as const;
+export const siteRoutePaths = { home: '', about: 'about', actions: 'actions', demo: 'demo', volunteering: 'benevoles', news: 'actualites', contact: 'contact' } as const;
 
 export const sitePaths = {
   home: '/',
   actions: `/${siteRoutePaths.actions}`,
   about: `/${siteRoutePaths.about}`,
+  demo: `/${siteRoutePaths.demo}`,
+  volunteering: `/${siteRoutePaths.volunteering}`,
+  news: `/${siteRoutePaths.news}`,
+  contact: `/${siteRoutePaths.contact}`,
 } as const;
 
 export type SitePath = (typeof sitePaths)[keyof typeof sitePaths];
@@ -28,6 +32,13 @@ export const accountRoutePaths = {
   missions: 'volunteer/missions',
   bookings: 'volunteer/bookings',
   impact: 'volunteer/impact',
+  admin: 'admin',
+  adminUsers: 'admin/users',
+  adminRoles: 'admin/roles',
+  adminAudit: 'admin/audit',
+  adminData: 'admin/data',
+  adminTable: 'admin/data/:table',
+  adminArea: 'admin/gestion/:area',
   profile: 'profile',
 } as const;
 
@@ -50,5 +61,12 @@ export const accountPaths = {
   missions: `/${accountRoutePaths.missions}`,
   bookings: `/${accountRoutePaths.bookings}`,
   impact: `/${accountRoutePaths.impact}`,
+  admin: `/${accountRoutePaths.admin}`,
+  adminUsers: `/${accountRoutePaths.adminUsers}`,
+  adminRoles: `/${accountRoutePaths.adminRoles}`,
+  adminAudit: `/${accountRoutePaths.adminAudit}`,
+  adminData: `/${accountRoutePaths.adminData}`,
+  /** Followed by an area key: /admin/gestion/dons. */
+  adminArea: '/admin/gestion',
   profile: `/${accountRoutePaths.profile}`,
 } as const;

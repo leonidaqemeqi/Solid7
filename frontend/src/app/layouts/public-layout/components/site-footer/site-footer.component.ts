@@ -1,3 +1,4 @@
+import { sitePaths } from '../../../../core/config/site-paths';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { ORGANIZATION } from '../../../../core/tokens/organization.token';
@@ -17,9 +18,10 @@ import { SiteLinkComponent } from '../site-link/site-link.component';
 export class SiteFooterComponent {
   protected readonly organization = inject(ORGANIZATION);
   protected readonly dialogs = inject(DialogService);
-  protected readonly useful = navigation.filter(
-    (item) => item.section !== 'get-involved' && item.dialog !== 'contact',
-  );
+  protected readonly useful = [
+    ...navigation.filter((item) => item.path !== sitePaths.volunteering && item.path !== sitePaths.contact),
+    { label: 'Espace démo', path: sitePaths.demo },
+  ];
   protected readonly opportunities: readonly {
     label: string;
     dialog: SiteDialog;

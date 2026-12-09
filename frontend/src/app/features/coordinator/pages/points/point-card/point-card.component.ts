@@ -1,3 +1,4 @@
+import { AvatarStackComponent } from '../../../../../shared/ui/avatar-stack/avatar-stack.component';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Tag } from 'primeng/tag';
 import { AppIconComponent } from '../../../../../shared/ui/app-icon/app-icon.component';
@@ -7,7 +8,7 @@ import { POINT_STATUS, capacityBar, pointPhoto, pointStatus, shortages } from '.
 /** One pickup point in the list: photo, status, capacity and key figures. */
 @Component({
   selector: 'app-point-card',
-  imports: [Tag, AppIconComponent],
+  imports: [AvatarStackComponent, Tag, AppIconComponent],
   templateUrl: './point-card.component.html',
   styleUrl: './point-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

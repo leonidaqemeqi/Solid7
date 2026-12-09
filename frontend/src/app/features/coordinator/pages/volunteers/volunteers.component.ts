@@ -1,3 +1,5 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { UserAvatarComponent } from '../../../../shared/ui/user-avatar/user-avatar.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable, forkJoin } from 'rxjs';
@@ -24,7 +26,7 @@ const shiftDay = (base: string, days: number) => new Date(Date.parse(base + 'T12
 
 /** Coordinator page: plan shifts at each point, assign volunteers, validate attendance, see the team. */
 @Component({
-  imports: [FormsModule, ButtonDirective, Dialog, Message, Select, SelectButton, Skeleton, Toast, AppIconComponent,
+  imports: [PageHeaderComponent, UserAvatarComponent, FormsModule, ButtonDirective, Dialog, Message, Select, SelectButton, Skeleton, Toast, AppIconComponent,
     ShiftFormComponent, ShiftRowComponent],
   templateUrl: './volunteers.component.html',
   styleUrl: './volunteers.component.scss',

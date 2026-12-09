@@ -1,0 +1,94 @@
+<b-site-hero
+  crumb="Actualités"
+  badge="Actualités & Témoignages"
+  title="Nos"
+  highlight="actualités"
+  text="Suivez nos dernières actions, nos événements, nos réussites et les témoignages de notre communauté."
+  image="images/news-hero.webp"
+  alt="Une volontaire en casquette verte porte une caisse de légumes"
+/>
+
+<div class="frame page">
+  <nav class="filters" aria-label="Catégories">
+    @for (c of categories; track c.id) {
+      <button type="button" [class.on]="category() === c.id" [attr.aria-pressed]="category() === c.id" (click)="go(c.id)">
+        <app-icon [name]="$any(c.icon)" /> {{ c.label }}
+      </button>
+    }
+  </nav>
+  <p class="demo-note">Contenus de démonstration : les dates affichées sont celles des articles et des événements de la page d’accueil.</p>
+
+  @if (view().featured; as f) {
+    @if (view().page === 1) {
+      <article class="featured">
+        <img [src]="f.image" alt="" width="720" height="460" />
+        <div class="featured-copy">
+          <p class="tags">
+            <span class="eyebrow">{{ label(f.category) }}</span>
+            <span class="date"><app-icon name="calendar" /> {{ date(f.date) }}</span>
+            @if (timing(f, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ t }}</span> }
+          </p>
+          <h2>{{ f.title }}</h2>
+          <p>{{ f.summary }}</p>
+          <a class="button" [routerLink]="f.slug">Lire l’article <app-icon class="arrow" name="arrow" /></a>
+        </div>
+      </article>
+    }
+
+    @if (view().items.length) {
+      <section>
+        <b-section-badge>Derniers articles</b-section-badge>
+        <h2 class="title">Les dernières actualités</h2>
+        <div class="cards">
+          @for (n of view().items; track n.slug) {
+            <article class="card">
+              <img [src]="n.image" alt="" loading="lazy" width="400" height="220" />
+              <div class="card-body">
+                <p class="tags">
+                  <span class="eyebrow">{{ label(n.category) }}</span>
+                  <span class="date"><app-icon name="calendar" /> {{ date(n.date) }}</span>
+                  @if (timing(n, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ t }}</span> }
+                </p>
+                <h3>{{ n.title }}</h3>
+                <p>{{ n.summary }}</p>
+                <a class="link-button" [routerLink]="n.slug">Lire plus <app-icon class="arrow" name="arrow" /></a>
+              </div>
+            </article>
+          }
+        </div>
+        @if (view().pages > 1) {
+          <nav class="pager" aria-label="Pages">
+            <button type="button" class="round" [disabled]="view().page === 1" (click)="go(category(), view().page - 1)" aria-label="Page précédente"><app-icon name="chevron-left" /></button>
+            @for (p of pageNumbers(); track p) {
+              <button type="button" class="round" [class.on]="p === view().page" [attr.aria-current]="p === view().page ? 'page' : null" (click)="go(category(), p)">{{ p }}</button>
+            }
+            <button type="button" class="round" [disabled]="view().page === view().pages" (click)="go(category(), view().page + 1)" aria-label="Page suivante"><app-icon name="chevron-right" /></button>
+          </nav>
+        }
+      </section>
+    }
+  } @else {
+    <p class="empty">Aucun article dans cette catégorie pour le moment. <button type="button" class="link-button" (click)="go('tous')">Voir tous les articles</button></p>
+  }
+
+  <section class="newsletter">
+    <app-icon name="mail" class="envelope" />
+    <div>
+      <h2>Restez informé !</h2>
+      <p>Recevez nos actualités, événements et opportunités de bénévolat par e-mail.</p>
+    </div>
+    <form (ngSubmit)="subscribe()" novalidate>
+      @if (subscribed()) {
+        <p role="status">Votre messagerie s’ouvre avec la demande d’inscription : envoyez-la pour confirmer.</p>
+      } @else {
+        <label class="field">
+          <span class="sr-only">Votre adresse e-mail</span>
+          <app-icon name="mail" />
+          <input type="email" [formControl]="email" placeholder="Votre adresse e-mail" autocomplete="email" [attr.aria-invalid]="email.touched && email.invalid" />
+          <button class="button" type="submit">S’abonner <app-icon class="arrow" name="arrow" /></button>
+        </label>
+        @if (email.touched && email.invalid) { <small role="alert">Indiquez une adresse e-mail valide.</small> }
+      }
+    </form>
+  </section>
+</div>

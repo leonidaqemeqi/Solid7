@@ -11,7 +11,7 @@ import { initialsOf } from './initials';
 export class UserAvatarComponent {
   readonly name = input.required<string>();
   readonly imageUrl = input<string | null>();
-  readonly size = input<'md' | 'lg'>('md');
+  readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('md');
 
   private readonly failedUrl = signal<string | null>(null);
   protected readonly initials = computed(() => initialsOf(this.name()));

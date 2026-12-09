@@ -1,24 +1,30 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ButtonDirective } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { ProgressBar } from 'primeng/progressbar';
 import { SelectButton } from 'primeng/selectbutton';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
-import type { PickupPoint } from '../../../../donations/data-access/coordinator-donations.model';
+import type { PickupPoint, StockLine } from '../../../../donations/data-access/coordinator-donations.model';
 import { categoryImage, categoryLabel } from '../../../../donations/data-access/coordinator-donations.logic';
 import { STATUS, alerts, coverage, lineStatus } from '../../../data-access/stocks.logic';
+import { AdjustHistoryComponent } from '../adjust-history/adjust-history.component';
 
 /** One pickup point at a time: capacity, then stock by category against its threshold. */
 @Component({
   selector: 'app-point-stock',
-  imports: [FormsModule, Message, ProgressBar, SelectButton, TableModule, Tag],
+  imports: [FormsModule, AdjustHistoryComponent, ButtonDirective, Message, ProgressBar, SelectButton, TableModule, Tag],
   templateUrl: './point-stock.component.html',
   styleUrl: './point-stock.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PointStockComponent {
   readonly points = input.required<readonly PickupPoint[]>();
+  readonly canAdjust = input(false);
+  /** Bumped by the page after a correction, to reload the history. */
+  readonly refresh = input(0);
+  readonly correct = output<{ point: PickupPoint; line: StockLine }>();
 
   /** Starts on the point with the most alerts; keeps the choice while the list refreshes. */
   protected readonly selectedId = linkedSignal<readonly PickupPoint[], number | null>({

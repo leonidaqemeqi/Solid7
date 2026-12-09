@@ -1,3 +1,4 @@
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +28,7 @@ type Filter = Stage | '' | 'urgent';
 
 /** Coordinator page: review offers, accept them and assign them to a pickup point. */
 @Component({
-  imports: [
+  imports: [PageHeaderComponent, 
     FormsModule,
     RouterLink,
     AppIconComponent,
@@ -72,6 +73,7 @@ export class CoordinatorDonationsComponent {
   private readonly can = (p: string) => !!this.user()?.permissions?.includes(p);
   protected readonly canAccept = computed(() => this.can('donations.accept'));
   protected readonly canAssign = computed(() => this.can('donations.assign'));
+  protected readonly canRefuse = computed(() => this.can('donations.refuse'));
   protected readonly canCreate = computed(() => this.can('donations.create'));
 
   protected readonly totals = computed(() => summary(this.offers(), this.day));
@@ -165,6 +167,12 @@ export class CoordinatorDonationsComponent {
     if (!o || this.busy()) return;
     const name = this.points().find((p) => p.id_punto === pointId)?.nome ?? 'le point choisi';
     this.run(this.api.assign(o.id_donazione, pointId), 'Don affecté', `Collecte planifiée vers ${name}.`, o.id_donazione);
+  }
+
+  protected refuse(r: { motivo: string; nota: string }) {
+    const o = this.selected();
+    if (!o || this.busy()) return;
+    this.run(this.api.refuse(o.id_donazione, r.motivo, r.nota), 'Offre refusée', 'Le donateur a été prévenu.', o.id_donazione);
   }
 
   /** Runs an action, shows the outcome and reloads the list; the row stays selected. */

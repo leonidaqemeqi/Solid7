@@ -1,0 +1,95 @@
+<b-site-hero
+  crumb="S’impliquer"
+  title="S’impliquer"
+  highlight="à nos côtés"
+  text="Donnez de votre temps, de votre énergie et de vos compétences pour une communauté plus solidaire et sans gaspillage alimentaire."
+  image="images/pair.jpg"
+  alt="Deux volontaires en gilet vert se passent une caisse de légumes"
+>
+  <a class="button" [routerLink]="join.path" [queryParams]="join.query"
+    ><app-icon name="volunteers" /> Devenir volontaire <app-icon class="arrow" name="arrow"
+  /></a>
+  <a class="button button--outline" href="#missions">Voir les missions</a>
+</b-site-hero>
+
+<div class="frame page">
+  <section class="figures" aria-label="Le bénévolat en chiffres">
+    @if (stats.isLoading() && !stats.hasValue()) {
+      @for (i of [1, 2, 3, 4]; track i) { <div class="figure skeleton" aria-hidden="true"></div> }
+    } @else if (stats.error()) {
+      <p class="figures-error">Chiffres indisponibles pour le moment. <button type="button" (click)="stats.reload()">Réessayer</button></p>
+    } @else {
+      @for (f of figures(); track f.label) {
+        <div class="figure"><app-icon [name]="f.icon" /><strong>{{ f.value }}</strong><span>{{ f.label }}</span></div>
+      }
+    }
+  </section>
+
+  <section class="why">
+    <b-organic-image src="images/team.webp" alt="Trois volontaires souriants en gilet vert" [width]="640" [height]="440" />
+    <div class="why-copy">
+      <b-section-badge>Pourquoi devenir volontaire ?</b-section-badge>
+      <h2>Un engagement qui fait la différence</h2>
+      <p>En tant que volontaire, vous contribuez directement à récupérer, organiser et distribuer des aliments aux personnes dans le besoin.</p>
+      <ul>
+        @for (r of reasons; track r) { <li><span class="tick"><app-icon name="check" /></span>{{ r }}</li> }
+      </ul>
+    </div>
+  </section>
+
+  <section id="missions" class="missions">
+    <div class="section-heading">
+      <div>
+        <b-section-badge>Nos missions de bénévolat</b-section-badge>
+        <h2>Choisissez la mission qui vous correspond</h2>
+      </div>
+      <a class="link-button" [routerLink]="missionsPath">Voir toutes les missions <app-icon class="arrow" name="arrow" /></a>
+    </div>
+    @if (stats.isLoading() && !stats.hasValue()) {
+      <div class="cards"> @for (i of [1, 2, 3]; track i) { <div class="card skeleton tall" aria-hidden="true"></div> } </div>
+    } @else if (stats.error()) {
+      <p class="empty">Les missions ne peuvent pas être chargées pour le moment. <a class="link-button" [routerLink]="missionsPath">Voir les missions dans l’espace bénévole</a></p>
+    } @else if (!missions().length) {
+      <p class="empty">Les missions seront publiées ici dès qu’un coordinateur aura planifié des créneaux.</p>
+    } @else {
+      <div class="cards">
+        @for (m of missions(); track m.title) {
+          <article class="card">
+            <img [src]="m.image" alt="" loading="lazy" width="400" height="220" />
+            <div class="card-body">
+              <h3>{{ m.title }}</h3>
+              <p>{{ m.text }}</p>
+              <p class="meta"><span><app-icon name="calendar" /> {{ m.hours }}</span><span><app-icon name="pin" /> Torino</span></p>
+              <p class="open">{{ m.open }}</p>
+              <a class="button" [routerLink]="missionsPath">Postuler <app-icon class="arrow" name="arrow" /></a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="bottom">
+    <div class="how">
+      <b-section-badge>Comment cela fonctionne ?</b-section-badge>
+      <ol class="steps">
+        @for (s of steps; track s.title; let i = $index) {
+          <li [style.--step]="i">
+            <b class="num">{{ i + 1 }}</b>
+            <span class="bubble"><app-icon [name]="s.icon" /></span>
+            <strong>{{ s.title }}</strong>{{ s.text }}
+            @if (i < steps.length - 1) { <app-icon class="step-arrow" name="arrow" /> }
+          </li>
+        }
+      </ol>
+    </div>
+    <div class="join">
+      <p class="eyebrow"><app-icon name="heart" /> Rejoignez-nous !</p>
+      <h2>Devenez volontaire dès aujourd’hui !</h2>
+      <p>Quelques heures de votre temps peuvent changer le quotidien de nombreuses personnes.</p>
+      <a class="button" [routerLink]="join.path" [queryParams]="join.query"
+        ><app-icon name="volunteers" /> S’inscrire comme volontaire <app-icon class="arrow" name="arrow"
+      /></a>
+    </div>
+  </section>
+</div>

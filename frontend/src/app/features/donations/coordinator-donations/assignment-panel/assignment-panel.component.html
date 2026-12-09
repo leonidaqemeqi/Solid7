@@ -49,9 +49,38 @@
   @case ('stored') {
     <p-message severity="success" size="small">Ce don a été collecté. Il ne peut plus changer de point.</p-message>
   }
+  @case ('refused') {
+    <p-message severity="secondary" size="small">Offre refusée : {{ refusal(o) }}</p-message>
+  }
   @case ('expired') {
     <p-message severity="error" size="small">Ce don a expiré avant sa collecte.</p-message>
   }
+}
+
+@if (refusable() && canRefuse()) {
+  <section class="refuse" aria-labelledby="refuse-label">
+    @if (!refusing()) {
+      <button pButton type="button" [text]="true" severity="danger" size="small" (click)="refusing.set(true)">
+        Refuser cette offre…
+      </button>
+    } @else {
+      <h3 id="refuse-label">Refuser l’offre</h3>
+      <p class="muted">Le donateur sera prévenu avec la raison choisie.</p>
+      <label for="reason">Raison
+        <p-select inputId="reason" [options]="reasons" optionLabel="label" optionValue="value" [(ngModel)]="reason"
+          placeholder="Choisir une raison" [fluid]="true" appendTo="body" />
+      </label>
+      <label for="note">Message au donateur {{ reason() === 'autre' ? '(obligatoire)' : '(facultatif)' }}
+        <textarea pTextarea id="note" rows="2" maxlength="300" [(ngModel)]="note" [fluid]="true"></textarea>
+      </label>
+      <div class="refuse-actions">
+        <button pButton type="button" [outlined]="true" severity="secondary" size="small" (click)="refusing.set(false)">Annuler</button>
+        <button pButton type="button" severity="danger" size="small" [loading]="busy()" [disabled]="!refusalReady()" (click)="submitRefuse()">
+          Refuser l’offre
+        </button>
+      </div>
+    }
+  </section>
 }
 
 <ng-template #choose>

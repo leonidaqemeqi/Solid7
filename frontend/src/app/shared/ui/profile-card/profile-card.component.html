@@ -1,0 +1,25 @@
+<article class="card">
+  <div class="cover">
+    <img [src]="banner()" alt="" loading="lazy" decoding="async" />
+    <ng-content select="[cover-actions]" />
+  </div>
+  <div class="body">
+    <div class="face">
+      <p-avatar [image]="image()" [label]="image() ? undefined : initials()" shape="circle" [size]="compact() ? 'large' : 'xlarge'"
+        [ariaLabel]="'Photo de ' + name()" (onImageError)="photoFailed()" />
+      <ng-content select="[photo-actions]" />
+    </div>
+    <h2>{{ name() }}</h2>
+    <div class="tags">
+      <p-tag [value]="roleLabel()" [rounded]="true" />
+      @for (t of tags(); track t) { <p-tag [value]="t" severity="secondary" [rounded]="true" /> }
+    </div>
+    @if (description()) { <p class="about">{{ description() }}</p> }
+    @if (facts().length) {
+      <ul class="facts">
+        @for (f of facts(); track f.text) { <li><app-icon [name]="f.icon" /> {{ f.text }}</li> }
+      </ul>
+    }
+    <ng-content select="[actions]" />
+  </div>
+</article>

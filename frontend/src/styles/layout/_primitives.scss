@@ -55,7 +55,7 @@
   width: fit-content;
 }
 .button:hover {
-  background: #ffda3d;
+  background: var(--yellow-light);
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }

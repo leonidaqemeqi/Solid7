@@ -1,0 +1,45 @@
+<div class="frame page">
+  <nav class="crumb" aria-label="Fil d’Ariane">
+    <a [routerLink]="paths.home">Accueil</a><span aria-hidden="true">›</span>
+    <a [routerLink]="paths.news">Actualités</a>
+    @if (item(); as i) { <span aria-hidden="true">›</span><span aria-current="page">{{ i.title }}</span> }
+  </nav>
+
+  @if (item(); as i) {
+    <article>
+      <p class="tags">
+        <span class="eyebrow">{{ label(i.category) }}</span>
+        <span class="date"><app-icon name="calendar" /> {{ date(i.date) }}</span>
+        @if (timing(i, today); as t) { <span class="timing" [class.past]="t === 'passé'">Événement {{ t }}</span> }
+      </p>
+      <h1>{{ i.title }}</h1>
+      <p class="lead">{{ i.summary }}</p>
+      <img [src]="i.image" alt="" width="960" height="520" />
+      @if (i.venue) {
+        <p class="where"><app-icon name="pin" /> {{ i.venue }} · {{ i.hours }}</p>
+      }
+      @for (para of i.body; track $index) { <p>{{ para }}</p> }
+      <a class="link-button back" [routerLink]="paths.news"><app-icon name="chevron-left" /> Toutes les actualités</a>
+    </article>
+
+    @if (more().length) {
+      <section>
+        <h2>À lire aussi</h2>
+        <div class="cards">
+          @for (n of more(); track n.slug) {
+            <a class="card" [routerLink]="['..', n.slug]">
+              <img [src]="n.image" alt="" loading="lazy" width="400" height="220" />
+              <div class="card-body"><span class="eyebrow">{{ label(n.category) }}</span><h3>{{ n.title }}</h3></div>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <section class="missing">
+      <h1>Article introuvable</h1>
+      <p>Cet article n’existe pas ou a été retiré.</p>
+      <a class="button" [routerLink]="paths.news">Voir les actualités <app-icon class="arrow" name="arrow" /></a>
+    </section>
+  }
+</div>

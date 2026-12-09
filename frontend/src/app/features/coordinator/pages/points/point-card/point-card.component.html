@@ -20,6 +20,10 @@
       <span><app-icon name="families" /><b>{{ p.famiglie_assistite }}</b> familles</span>
       <span><app-icon name="volunteers" /><b>{{ shifts().covered }} / {{ shifts().total }}</b> créneaux</span>
     </span>
+    <span class="team">
+      <app-avatar-stack [people]="p.equipe ?? []" size="xs" label="Équipe du point" empty="Pas encore d’équipe cette semaine" />
+      @if (p.equipe?.length) { <small>{{ p.equipe!.length }} membre{{ p.equipe!.length > 1 ? 's' : '' }} cette semaine</small> }
+    </span>
   </span>
   <span class="go" aria-hidden="true"><app-icon name="chevron-right" /></span>
 </button>

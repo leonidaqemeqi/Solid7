@@ -1,5 +1,5 @@
 @if (src(); as url) {
-  <img [src]="url" alt="" (error)="imageFailed()" />
+  <img [src]="url" alt="" loading="lazy" decoding="async" (error)="imageFailed()" />
 } @else {
   <span aria-hidden="true">{{ initials() }}</span>
 }

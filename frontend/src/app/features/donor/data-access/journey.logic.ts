@@ -61,6 +61,11 @@ export function stepViews(j: DonationJourney): StepView[] {
             : todo
               ? 'Les familles accompagnées par le point recevront votre don.'
               : `Tout votre don a été remis à ${i.famiglie} famille${i.famiglie > 1 ? 's' : ''} (${i.persone} personnes).` };
+      case 'refused': {
+        const why = j.rifiuto ? j.rifiuto.motivo.toLowerCase() + (j.rifiuto.nota ? ` (« ${j.rifiuto.nota} »)` : '') : '';
+        return { ...base, title: 'Offre non retenue', icon: 'close', tone: 'red',
+          body: `Un coordinateur n’a pas pu accepter votre offre${why ? ' : ' + why : ''}. Merci pour votre générosité.` };
+      }
       default:
         return { ...base, title: 'Don expiré', icon: 'close', tone: 'red',
           body: 'La date de péremption est passée avant la collecte. Merci pour votre générosité.' };

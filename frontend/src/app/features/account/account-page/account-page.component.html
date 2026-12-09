@@ -58,6 +58,7 @@
         [queryParams]="{ returnUrl: returnUrl }"
         >{{ register ? 'Déjà inscrit ? Se connecter' : 'Créer un compte' }}</a
       >
+      <a routerLink="/demo" class="demo-link">Découvrir la plateforme avec l’espace démo</a>
     }
     @if (error()) {
       <p role="alert">{{ error() }}</p>

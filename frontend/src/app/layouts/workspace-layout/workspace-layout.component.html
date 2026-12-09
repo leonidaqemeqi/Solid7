@@ -2,14 +2,17 @@
   <div class="shell">
     <aside id="workspace-nav" [class.open]="navOpen()">
       <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
-      <nav aria-label="Navigation de l’espace">
+      <nav aria-label="Navigation de l’espace" [class.grouped]="grouped()">
         <a routerLink="/" (click)="navOpen.set(false)">Retour à l’accueil</a>
-        @for (link of links(); track link.path) {
+        @for (link of links(); track link.path + link.label; let i = $index) {
+          @if (link.section && link.section !== links()[i - 1]?.section) {
+            <span class="section" role="presentation">{{ link.section }}</span>
+          }
           <a
             [routerLink]="link.path"
             routerLinkActive="selected"
             ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [routerLinkActiveOptions]="activeOptions"
             (click)="navOpen.set(false)"
           >
             <app-icon [name]="link.icon" /> {{ link.label }}

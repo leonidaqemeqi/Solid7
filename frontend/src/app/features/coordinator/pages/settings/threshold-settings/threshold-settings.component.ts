@@ -1,3 +1,4 @@
+import { TableModule } from 'primeng/table';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
@@ -13,7 +14,7 @@ import { SettingsService } from '../../../data-access/settings.service';
 /** Minimum stock per category at a point: below it the category shows as a shortage everywhere. */
 @Component({
   selector: 'app-threshold-settings',
-  imports: [FormsModule, ButtonDirective, InputNumber, Message, Select, Tag],
+  imports: [TableModule, FormsModule, ButtonDirective, InputNumber, Message, Select, Tag],
   templateUrl: './threshold-settings.component.html',
   styleUrl: './threshold-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

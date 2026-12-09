@@ -1,16 +1,8 @@
 main{max-width:1450px;margin:auto;padding:0 clamp(1rem,1.7vw,1.8rem) 2rem}
-.hero{position:relative;display:flex;align-items:center;min-height:clamp(130px,10vw,165px);padding:.5rem 0 1rem;isolation:isolate}
-.hero p{margin:.2rem 0 .8rem}
-.hero img{position:absolute;right:0;bottom:.4rem;width:46%;height:100%;object-fit:contain;object-position:bottom right;z-index:-1;opacity:.85}
-h1{font-size:clamp(2rem,2.9vw,2.8rem);color:var(--green);letter-spacing:-.05em;line-height:1.15}
-h1 i{display:inline-block;width:2rem;height:.36rem;border-radius:1rem;background:var(--yellow);transform:rotate(-30deg) translateY(-.5rem);position:relative}
-h1 i:after,h1 i:before{content:'';position:absolute;left:.3rem;width:1.55rem;height:100%;background:inherit;border-radius:inherit}
-h1 i:after{top:.75rem;transform:rotate(25deg)}
-h1 i:before{bottom:.75rem;transform:rotate(-28deg)}
 .cta{gap:.5rem;border-radius:var(--radius-pill);background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:750;box-shadow:var(--shadow)}
-.muted{color:#4c6560;font-size:.84rem}
+.muted{color:var(--text-soft);font-size:.84rem}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap);margin-bottom:1.25rem}
-.stats article,.toolbar,.list li,.empty{background:var(--white);border:1px solid #26442b14;box-shadow:0 3px 14px #48361509;border-radius:1.1rem}
+.stats article,.toolbar,.list li,.empty{background:var(--white);border:1px solid var(--border-soft);box-shadow:0 3px 14px var(--shadow-tint);border-radius:1.1rem}
 .stats article{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem}
 .stats .ico{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:1rem;background:#f2f7ed;flex:none}
 .stats div{display:grid;gap:.15rem;flex:1;min-width:0}
@@ -18,7 +10,7 @@ h1 i:before{bottom:.75rem;transform:rotate(-28deg)}
 .stats span{font-size:.85rem}
 .stats p-progressbar{--p-progressbar-height:.4rem;margin-top:.35rem}
 .toolbar{padding:1rem;margin-bottom:1rem;display:grid;gap:.85rem}
-.count{margin-left:.45rem;padding:0 .45rem;border-radius:1rem;background:#00573e14;font-size:.78rem;font-weight:750}
+.count{margin-left:.45rem;padding:0 .45rem;border-radius:1rem;background:var(--primary-tint-alpha);font-size:.78rem;font-weight:750}
 .filters{display:grid;grid-template-columns:minmax(220px,2fr) repeat(4,minmax(0,1fr));gap:.6rem}
 .filters p-select{width:100%;min-width:0}
 .search{width:100%}
@@ -26,11 +18,11 @@ h1 i:before{bottom:.75rem;transform:rotate(-28deg)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
 .list li{display:grid;grid-template-columns:88px minmax(0,1.3fr) minmax(0,2fr) 7.5rem auto;align-items:center;gap:clamp(.6rem,1.4vw,1.4rem);padding:.8rem 1rem;transition:border-color var(--motion-fast),box-shadow var(--motion-fast)}
 .list li:hover{border-color:var(--line);box-shadow:0 6px 22px #4836150f}
-.list img,.drawer-head img{width:100%;aspect-ratio:1.32;object-fit:contain;background:#faf7f0;border:1px solid var(--line);border-radius:.7rem}
+.list img,.drawer-head img{width:100%;aspect-ratio:1.32;object-fit:contain;background:var(--surface-sunken);border:1px solid var(--line);border-radius:.7rem}
 .product{display:grid;gap:.15rem;min-width:0;overflow-wrap:anywhere}
 .product strong{font-size:1.02rem}
 dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem 1rem}
-dt{font-size:.78rem;color:#4c6560}
+dt{font-size:.78rem;color:var(--text-soft)}
 dd{margin:0;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .list dl>div{border-left:1px solid var(--line);padding-left:clamp(.5rem,1.2vw,1.1rem)}
 .status{justify-self:start}
@@ -69,7 +61,7 @@ dd{margin:0;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:.
   .list img{grid-area:img}.product{grid-area:prod}.list dl{grid-area:data}.status{grid-area:status;justify-self:end}.list li>button{grid-area:btn}
 }
 @media(max-width:640px){
-  .hero img{width:60%;opacity:.35}
+  
   :host ::ng-deep .p-selectbutton{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
   :host ::ng-deep .p-togglebutton{flex:none;white-space:nowrap}
   :host ::ng-deep .p-paginator-current{display:none}

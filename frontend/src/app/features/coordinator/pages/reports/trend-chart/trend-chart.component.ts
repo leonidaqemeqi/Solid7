@@ -1,3 +1,4 @@
+import { TableModule } from 'primeng/table';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { niceMax } from '../../../data-access/reports.logic';
 import type { WeekFlow } from '../../../data-access/reports.model';
@@ -7,6 +8,7 @@ const W = 640, H = 230, LEFT = 44, RIGHT = 8, TOP = 12, BOTTOM = 28;
 /** Weekly kg collected vs distributed: grouped bars on one axis, hover tooltip and a data table. */
 @Component({
   selector: 'app-trend-chart',
+  imports: [TableModule],
   templateUrl: './trend-chart.component.html',
   styleUrl: './trend-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

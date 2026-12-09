@@ -73,6 +73,49 @@ export const routes: Routes = [
           import('./features/coordinator/pages/reports/reports.component').then((m) => m.ReportsComponent),
       },
       {
+        path: accountRoutePaths.admin,
+        pathMatch: 'full',
+        canActivate: [roleGuard('administrator')],
+        title: 'Back-office | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: accountRoutePaths.adminUsers,
+        canActivate: [roleGuard('administrator')],
+        title: 'Utilisateurs | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/users/users.component').then((m) => m.UsersComponent),
+      },
+      {
+        path: accountRoutePaths.adminRoles,
+        canActivate: [roleGuard('administrator')],
+        title: 'Rôles et permissions | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/roles/roles.component').then((m) => m.RolesComponent),
+      },
+      {
+        path: accountRoutePaths.adminAudit,
+        canActivate: [roleGuard('administrator')],
+        title: 'Journal d’audit | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/audit/audit.component').then((m) => m.AuditComponent),
+      },
+      {
+        path: accountRoutePaths.adminData,
+        canActivate: [roleGuard('administrator')],
+        title: 'Base de données | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/data/data.component').then((m) => m.DataComponent),
+      },
+      {
+        path: accountRoutePaths.adminArea,
+        canActivate: [roleGuard('administrator')],
+        title: 'Back-office | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/area/area.component').then((m) => m.AreaComponent),
+      },
+      {
+        path: accountRoutePaths.adminTable,
+        canActivate: [roleGuard('administrator')],
+        title: 'Base de données | Buby Solidale',
+        loadComponent: () => import('./features/admin/pages/data/data.component').then((m) => m.DataComponent),
+      },
+      {
         path: accountRoutePaths.coordinatorSettings,
         canActivate: [roleGuard('coordinator')],
         title: 'Paramètres | Buby Solidale',
@@ -174,6 +217,23 @@ export const routes: Routes = [
         path: siteRoutePaths.actions,
         loadChildren: () =>
           import('./features/actions/actions.routes').then((m) => m.actionsRoutes),
+      },
+      {
+        path: siteRoutePaths.volunteering,
+        loadChildren: () => import('./features/volunteering/volunteering.routes').then((m) => m.volunteeringRoutes),
+      },
+      {
+        path: siteRoutePaths.news,
+        loadChildren: () => import('./features/news/news.routes').then((m) => m.newsRoutes),
+      },
+      {
+        path: siteRoutePaths.contact,
+        loadChildren: () => import('./features/contact/contact.routes').then((m) => m.contactRoutes),
+      },
+      {
+        path: siteRoutePaths.demo,
+        title: 'Espace démo | Buby Solidale',
+        loadComponent: () => import('./features/demo/demo-page/demo-page.component').then((m) => m.DemoPageComponent),
       },
       { path: '**', redirectTo: '' },
     ],

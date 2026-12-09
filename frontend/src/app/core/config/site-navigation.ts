@@ -14,14 +14,14 @@ export const navigation: readonly NavItem[] = [
   },
   {
     label: 'S’impliquer',
-    section: 'get-involved',
+    path: sitePaths.volunteering,
     children: [
-      { label: 'Devenir volontaire', dialog: 'volunteer' },
+      { label: 'Devenir volontaire', path: sitePaths.volunteering },
       { label: 'Devenir partenaire', dialog: 'partner' },
     ],
   },
-  { label: 'Actualités', dialog: 'news' },
-  { label: 'Contact', dialog: 'contact' },
+  { label: 'Actualités', path: sitePaths.news },
+  { label: 'Contact', path: sitePaths.contact },
 ];
 
 export const searchableDestinations: readonly (Destination & { keywords?: string })[] = [
@@ -32,7 +32,8 @@ export const searchableDestinations: readonly (Destination & { keywords?: string
     section: 'needs',
     keywords: 'collecte légumes produits aliments',
   },
-  { label: 'Devenir volontaire', dialog: 'volunteer', keywords: 'bénévolat mission candidature' },
+  { label: 'Devenir volontaire', path: sitePaths.volunteering, keywords: 'bénévolat mission candidature' },
+  { label: 'Espace démo', path: sitePaths.demo, keywords: 'démonstration essayer rôle' },
   { label: 'Devenir partenaire', dialog: 'partner', keywords: 'entreprise partenariat' },
   { label: 'Faire un don', dialog: 'donate' },
 ];

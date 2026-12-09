@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyActivity } from '../../coordinator/data-access/points.logic';
 import type { CoordinatorOffer, PickupPoint } from './coordinator-donations.model';
-import { categoryLabel, daysLeft, rankPoints, stageOf, storageLabel, summary } from './coordinator-donations.logic';
+import { categoryLabel, daysLeft, rankPoints, refusalText, stageOf, storageLabel, summary } from './coordinator-donations.logic';
 
 const offer = (over: Partial<CoordinatorOffer>): CoordinatorOffer => ({
   id_donazione: 1,
@@ -40,6 +40,12 @@ describe('coordinator donations logic', () => {
     expect(stageOf(offer({ stato: 'ACCETTATA', id_punto_destinazione: 2 }))).toBe('planned');
     expect(stageOf(offer({ stato: 'DISTRIBUITA', id_punto_destinazione: 2 }))).toBe('stored');
     expect(stageOf(offer({ stato: 'SCADUTA' }))).toBe('expired');
+    expect(stageOf(offer({ stato: 'RIFIUTATA' }))).toBe('refused');
+  });
+
+  it('explains a refusal with its optional note', () => {
+    expect(refusalText({ motivo_rifiuto: 'capacite', nota_rifiuto: '' })).toBe('Pas de place dans nos points');
+    expect(refusalText({ motivo_rifiuto: 'autre', nota_rifiuto: 'Doublon' })).toBe('Autre raison — Doublon');
   });
 
   it('summarises work to do and urgent expiries', () => {

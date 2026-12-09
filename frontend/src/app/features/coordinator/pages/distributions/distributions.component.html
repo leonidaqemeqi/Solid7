@@ -1,12 +1,6 @@
 <p-toast />
 <main>
-  <header class="hero">
-    <div>
-      <h1>Distributions <i aria-hidden="true"></i></h1>
-      <p>Réceptionnez les dons, remettez le stock aux familles et suivez les repas équivalents.</p>
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Distributions" description="Réceptionnez les dons, remettez le stock aux familles et suivez les repas équivalents."></app-page-header>
 
   @switch (state()) {
     @case ('loading') {

@@ -22,6 +22,7 @@ export const emptyActivity = {
   beneficiari_30g: 0,
   pasti_30g: 0,
   referenti: [],
+  equipe: [],
 } as const;
 
 /** Share of the capacity taken by stock and by donations already assigned to the point. */

@@ -1,0 +1,27 @@
+<section class="hero" [attr.aria-label]="title() + ' ' + highlight()">
+  <div class="frame inner">
+    <div class="copy">
+      <nav class="crumb" aria-label="Fil d’Ariane">
+        <a [routerLink]="home">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">{{ crumb() }}</span>
+      </nav>
+      @if (badge()) { <p class="eyebrow"><ng-content select="[badge-icon]" />{{ badge() }}</p> }
+      <h1>
+        {{ title() }}
+        @if (highlight()) {
+          <span class="mark"
+            >{{ highlight() }}
+            <svg viewBox="0 0 306 23" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M4 19C55 12 164 5 296 5M34 19C117 16 215 13 292 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+            </svg>
+            <i class="rays" aria-hidden="true"></i
+          ></span>
+        }
+      </h1>
+      @if (text()) { <p class="text">{{ text() }}</p> }
+      <div class="actions-row"><ng-content /></div>
+    </div>
+    <div class="visual">
+      <b-organic-image [src]="image()" [alt]="alt()" [width]="720" [height]="480" shape="wide" />
+    </div>
+  </div>
+</section>

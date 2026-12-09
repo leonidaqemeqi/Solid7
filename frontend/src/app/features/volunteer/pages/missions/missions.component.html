@@ -1,11 +1,5 @@
 <main>
-  <header class="hero">
-    <div>
-      <h1>Missions disponibles</h1>
-      <p>Trouvez votre prochaine mission solidaire à Torino.</p>
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Missions disponibles" description="Trouvez votre prochaine mission solidaire à Torino."></app-page-header>
   <section class="filters" aria-label="Filtrer les missions">
     <label class="search"
       ><app-icon name="search" /><input
@@ -82,6 +76,10 @@
                 <p><app-icon name="pin" size="xs" /> {{ m.point }}</p>
                 <p>{{ date(m.day) }}</p>
                 <div class="slot">{{ m.slot }} <small>1 place</small></div>
+                <div class="team">
+                  <app-avatar-stack [people]="m.team ?? []" size="xs" label="Déjà inscrits ce jour-là" empty="Soyez le premier ce jour-là" />
+                  @if (m.team?.length) { <small>{{ m.team!.length }} bénévole{{ m.team!.length > 1 ? 's' : '' }} déjà sur place</small> }
+                </div>
                 <div class="actions">
                   <button
                     [attr.aria-expanded]="detail() === m.id"

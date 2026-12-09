@@ -33,3 +33,28 @@ it('never offers coordinator pages to donors or volunteers', () => {
     expect(paths(role)).not.toContain(accountPaths.coordinatorSettings);
   }
 });
+
+it('groups the administrator menu into sections, with the profile last', () => {
+  const links = linksFor('administrator', ['users.read', 'roles.read', 'audit.read', 'admin.data.read', 'profile.read']);
+  const sections = [...new Set(links.map((l) => l.section))];
+  expect(sections).toEqual(['Pilotage', 'Personnes', 'Activité', 'Système', 'Mon compte']);
+  expect(links.filter((l) => l.path === accountPaths.profile)).toHaveLength(1);
+  expect(linksFor('donor', ['profile.read']).every((l) => !l.section)).toBe(true);
+});
+
+it('builds the breadcrumb from the menu', async () => {
+  const { crumbsFor } = await import('./workspace-navigation');
+  const admin = linksFor('administrator', ['users.read', 'roles.read', 'audit.read', 'admin.data.read', 'profile.read']);
+  expect(crumbsFor('/admin/gestion/dons?vue=donazioni', 'administrator', admin)).toEqual([
+    { label: 'Back-office', url: accountPaths.admin }, { label: 'Activité' }, { label: 'Dons', url: undefined },
+  ]);
+  expect(crumbsFor('/admin/data/turni', 'administrator', admin)).toEqual([
+    { label: 'Back-office', url: accountPaths.admin }, { label: 'Système' }, { label: 'Base de données', url: accountPaths.adminData },
+  ]);
+  expect(crumbsFor(accountPaths.admin, 'administrator', admin)).toEqual([{ label: 'Back-office', url: undefined }]);
+  const coordinator = linksFor('coordinator', ['donations.read_all', 'points.read', 'profile.read']);
+  expect(crumbsFor(accountPaths.coordinatorPoints, 'coordinator', coordinator, [{ label: 'Lingotto' }])).toEqual([
+    { label: 'Espace coordinateur', url: accountPaths.coordinator }, { label: 'Points de retrait', url: accountPaths.coordinatorPoints },
+    { label: 'Lingotto' },
+  ]);
+});

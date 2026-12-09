@@ -46,7 +46,7 @@ export function donorImpact(rows: readonly Offer[], months: number, now = new Da
   const first = new Date(today.slice(0, 7) + '-01T12:00:00Z');
   const monthKey = (offset: number) =>
     new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + offset, 1)).toISOString().slice(0, 7);
-  const valid = rows.filter((o) => o.stato !== 'SCADUTA');
+  const valid = rows.filter((o) => o.stato !== 'SCADUTA' && o.stato !== 'RIFIUTATA');
   const between = (from: string, to: string) =>
     valid.filter((o) => o.data_ricezione.slice(0, 7) >= from && o.data_ricezione.slice(0, 7) < to);
 

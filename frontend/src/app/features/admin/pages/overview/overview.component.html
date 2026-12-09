@@ -1,0 +1,79 @@
+<main>
+  <app-page-header title="Back-office" description="Toute la plateforme en un coup d’œil : comptes, dons, stocks et activité."></app-page-header>
+
+  @if (data.isLoading() && !data.hasValue()) {
+    <div class="kpis" aria-busy="true" aria-label="Chargement">
+      @for (i of [1, 2, 3, 4]; track i) { <p-skeleton height="5.5rem" borderRadius="1rem" /> }
+    </div>
+    <p-skeleton height="18rem" borderRadius="1.1rem" />
+  } @else if (data.error()) {
+    @if (denied()) {
+      <p-message severity="warn" styleClass="notice">Votre compte n’a pas accès au back-office.</p-message>
+    } @else {
+      <p-message severity="error" styleClass="notice">
+        <span>Impossible de charger la vue d’ensemble.</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="data.reload()">Réessayer</button>
+      </p-message>
+    }
+  } @else if (data.value(); as d) {
+    <section class="kpis" aria-label="Chiffres clés">
+      <article><strong>{{ d.users.total }}</strong>comptes · {{ d.users.suspended }} suspendu{{ d.users.suspended > 1 ? 's' : '' }}</article>
+      <article><strong>{{ d.donations.total }}</strong>dons · {{ kg(d.donations.kg) }}</article>
+      <article><strong>{{ kg(d.stock.kg) }}</strong>en stock · {{ d.stock.alerts }} alerte{{ d.stock.alerts > 1 ? 's' : '' }}</article>
+      <article><strong>{{ kg(d.distributions.kg_30d) }}</strong>distribués sur 30 jours</article>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Comptes par rôle</h2>
+        <ul class="list">
+          @for (r of roles; track r) {
+            @let x = d.users.by_role[r];
+            <li>
+              <a [routerLink]="paths.adminUsers" [queryParams]="{ role: r }">{{ x.label }}</a>
+              <span><b>{{ x.total }}</b>@if (x.suspended) { <small> · {{ x.suspended }} suspendu{{ x.suspended > 1 ? 's' : '' }}</small> }</span>
+            </li>
+          }
+        </ul>
+        <p class="muted small">{{ d.users.new_30d }} nouveau{{ d.users.new_30d > 1 ? 'x' : '' }} compte{{ d.users.new_30d > 1 ? 's' : '' }} sur 30 jours ·
+          {{ d.users.sessions }} session{{ d.users.sessions > 1 ? 's' : '' }} ouverte{{ d.users.sessions > 1 ? 's' : '' }} ·
+          {{ d.invitations }} invitation{{ d.invitations > 1 ? 's' : '' }} en cours</p>
+      </section>
+
+      <section class="card">
+        <h2>Dons par état</h2>
+        <ul class="list">
+          @for (s of states; track s[0]) {
+            <li><span>{{ s[1] }}</span><b>{{ d.donations.by_state[s[0]] ?? 0 }}</b></li>
+          }
+        </ul>
+        <p class="muted small">{{ d.stock.points }} points de retrait · {{ d.distributions.households }} foyers ·
+          {{ d.shifts.upcoming }} créneaux à venir dont {{ d.shifts.open }} libres</p>
+      </section>
+
+      <section class="card">
+        <h2>Activité récente</h2>
+        @if (!d.recent.length) {
+          <p class="muted">Aucune action enregistrée.</p>
+        } @else {
+          <ul class="list recent">
+            @for (e of d.recent; track e.id) {
+              <li><span>{{ action(e.action) }}<small>{{ e.actor || 'Système' }} · {{ stamp(e.occurred_at) }}</small></span></li>
+            }
+          </ul>
+        }
+        <a pButton size="small" [outlined]="true" [routerLink]="paths.adminAudit">Voir le journal complet</a>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Gérer</h2>
+      <div class="shortcuts">
+        @for (a of areas; track a.key) {
+          <a pButton size="small" [outlined]="true" severity="secondary" [routerLink]="[paths.adminArea, a.key]">{{ a.title }}</a>
+        }
+        <a pButton size="small" [text]="true" [routerLink]="paths.adminData">Base de données →</a>
+      </div>
+    </section>
+  }
+</main>

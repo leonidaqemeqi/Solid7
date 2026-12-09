@@ -1,0 +1,28 @@
+<h2 id="invite-title">Inviter un coordinateur</h2>
+<p class="muted">Le lien ouvre l’inscription avec le rôle coordinateur. Il fonctionne une seule fois, pendant 7 jours.</p>
+<button pButton size="small" [loading]="busy()" (click)="create()">Créer un lien d’invitation</button>
+
+@if (link()) {
+  <div class="link" role="status">
+    <p-message severity="warn" size="small">Copiez ce lien maintenant : il ne sera plus affiché.</p-message>
+    <label for="invite-link" class="sr-only">Lien d’invitation</label>
+    <input id="invite-link" readonly [value]="link()" (focus)="$any($event.target).select()" />
+    <button pButton size="small" [outlined]="true" (click)="copy()">{{ copied() ? 'Copié ✓' : 'Copier le lien' }}</button>
+  </div>
+}
+
+<h3>Invitations en cours</h3>
+@if (list.error()) {
+  <p class="muted">Impossible de charger les invitations.</p>
+} @else if (!(list.value() ?? []).length) {
+  <p class="muted">Aucune invitation en attente.</p>
+} @else {
+  <ul>
+    @for (i of list.value(); track i.id) {
+      <li>
+        <span>Invitation nº {{ i.id }}<small>{{ i.expired ? 'Expirée' : 'Expire le ' + expiry(i.expires) }}</small></span>
+        <button pButton size="small" [text]="true" severity="danger" (click)="revoke(i.id)" [attr.aria-label]="'Annuler l’invitation nº ' + i.id">Annuler</button>
+      </li>
+    }
+  </ul>
+}

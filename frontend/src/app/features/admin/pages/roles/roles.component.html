@@ -1,0 +1,47 @@
+<main>
+  <app-page-header title="Rôles et permissions" description="Cochez ce que chaque rôle peut faire. Le changement s’applique tout de suite à tous les comptes du rôle."></app-page-header>
+
+  @if (matrix.error()) {
+    <p-message severity="error" styleClass="notice">
+      <span>Impossible de charger les rôles.</span>
+      <button pButton size="small" severity="danger" [outlined]="true" (click)="matrix.reload()">Réessayer</button>
+    </p-message>
+  } @else if (!matrix.hasValue()) {
+    <p-skeleton height="30rem" borderRadius="1.1rem" />
+  } @else if (matrix.value(); as m) {
+    <section class="card">
+      @if (!canEdit()) { <p-message severity="info" size="small">Lecture seule : votre compte ne peut pas modifier les permissions.</p-message> }
+      <div class="scroll">
+        <p-table [value]="rows()" class="b-table" rowGroupMode="subheader" groupRowsBy="group" dataKey="code" [scrollable]="true"
+          scrollHeight="70vh" [tableStyle]="{ 'min-width': '40rem' }">
+          <ng-template #caption><span class="sr-only">Permissions par rôle</span></ng-template>
+          <ng-template #header>
+            <tr>
+              <th>Permission</th>
+              @for (r of m.roles; track r.code) {
+                <th class="role">{{ r.label }}<small>{{ r.accounts }} compte{{ r.accounts > 1 ? 's' : '' }}</small></th>
+              }
+            </tr>
+          </ng-template>
+          <ng-template #groupheader let-p>
+            <tr class="group"><td [attr.colspan]="m.roles.length + 1">{{ p.group }}</td></tr>
+          </ng-template>
+          <ng-template #body let-p>
+            <tr>
+              <td><span class="perm">{{ p.label }}<code>{{ p.code }}</code></span></td>
+              @for (r of m.roles; track r.code) {
+                <td class="role">
+                  <p-checkbox [binary]="true" [ngModel]="has(r, p.code)" (ngModelChange)="toggle(r, p.code, $event)"
+                    [disabled]="!canEdit() || pending() === r.code + p.code || (has(r, p.code) && r.locked.includes(p.code))"
+                    [ariaLabel]="r.label + ' : ' + p.label" />
+                </td>
+              }
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <p class="muted note">Les cases grisées et cochées sont indispensables au back-office et ne peuvent pas être retirées.</p>
+    </section>
+  }
+  <p-toast position="top-right" />
+</main>

@@ -1,0 +1,11 @@
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:var(--grid-gap);align-items:start}
+.full{width:100%}
+.count{margin:.9rem 0 .4rem;font-size:.85rem}
+.who-cell{display:flex;align-items:center;gap:.7rem;min-width:0}
+.avatar{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--green);font-weight:800;flex:none}
+.who{display:grid;min-width:0}
+.who small,.since{color:var(--text-muted);font-size:.8rem;overflow-wrap:anywhere}
+.since{white-space:nowrap}
+:host ::ng-deep .user-drawer{width:min(30rem,100vw)}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+@media(max-width:560px){.since{display:none}}

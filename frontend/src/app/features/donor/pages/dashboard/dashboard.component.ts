@@ -1,3 +1,6 @@
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountService } from '../../../../core/services/account.service';
@@ -5,7 +8,7 @@ import { accountPaths } from '../../../../core/config/site-paths';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import { DonorDashboardService, Offer, Need } from '../../data-access/dashboard.service';
 @Component({
-  imports: [RouterLink, AppIconComponent],
+  imports: [TableModule, Tag, TableEmptyComponent, RouterLink, AppIconComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,8 +28,13 @@ export class DonorDashboardComponent {
     ACCETTATA: 'Accepté',
     RITIRATA_STOCCATA: 'Collecté',
     DISTRIBUITA: 'Distribué',
+    RIFIUTATA: 'Refusé',
     SCADUTA: 'Expiré',
   };
+  protected severity(stato: string) {
+    return stato === 'RIFIUTATA' || stato === 'SCADUTA' ? 'danger' : stato === 'IN_ATTESA' ? 'warn'
+      : stato === 'DISTRIBUITA' ? 'success' : 'info';
+  }
   protected cards = computed(() => {
     const a = this.offers();
     return [

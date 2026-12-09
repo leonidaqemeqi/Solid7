@@ -1,8 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { Shift } from './volunteer-dashboard.service';
+import type { Person } from '../../../shared/ui/avatar-stack/avatar-stack.logic';
 export interface Mission extends Shift {
   favorite: boolean;
+  /** Volunteers already coming to the same point that day. */
+  team?: readonly Person[];
 }
 export const categories = ['Toutes', 'Collecte', 'Tri', 'Distribution', 'Autres'] as const;
 export function category(s: string) {

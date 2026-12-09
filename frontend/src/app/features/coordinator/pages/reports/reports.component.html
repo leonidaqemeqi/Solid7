@@ -1,11 +1,5 @@
 <main>
-  <header class="hero">
-    <div>
-      <h1>Rapport et impact <i aria-hidden="true"></i></h1>
-      <p>Ce que le réseau a collecté, redistribué et rendu possible, calculé à partir des données enregistrées.</p>
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Rapport et impact" description="Ce que le réseau a collecté, redistribué et rendu possible, calculé à partir des données enregistrées."></app-page-header>
 
   <div class="filters">
     <p-selectbutton [options]="periods" optionValue="value" [allowEmpty]="false" ariaLabel="Période"
@@ -95,24 +89,28 @@
 
           <section class="card" aria-labelledby="points-title">
             <h2 id="points-title">Par point de retrait</h2>
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr><th scope="col">Point</th><th scope="col">Collecté</th><th scope="col">Distribué</th><th scope="col">Repas</th><th scope="col">Foyers</th><th scope="col">Heures</th></tr>
-                </thead>
-                <tbody>
-                  @for (p of r.per_punto; track p.id_punto) {
-                    <tr>
-                      <th scope="row">{{ p.nome }}</th>
-                      <td>{{ value(p.kg_recuperati, 'kg') }}</td><td>{{ value(p.kg_distribuiti, 'kg') }}</td>
-                      <td>{{ value(p.pasti, '') }}</td><td>{{ p.famiglie }}</td><td>{{ value(p.ore, 'h') }}</td>
-                    </tr>
-                  } @empty {
-                    <tr><td colspan="6" class="empty">Aucun point de retrait enregistré.</td></tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            <p-table [value]="[...r.per_punto]" class="b-table" sortField="kg_distribuiti" [sortOrder]="-1" [tableStyle]="{ 'min-width': '36rem' }">
+              <ng-template #header>
+                <tr>
+                  <th pSortableColumn="nome">Point <p-sort-icon field="nome" /></th>
+                  <th pSortableColumn="kg_recuperati" class="num">Collecté <p-sort-icon field="kg_recuperati" /></th>
+                  <th pSortableColumn="kg_distribuiti" class="num">Distribué <p-sort-icon field="kg_distribuiti" /></th>
+                  <th pSortableColumn="pasti" class="num">Repas <p-sort-icon field="pasti" /></th>
+                  <th pSortableColumn="famiglie" class="num">Foyers <p-sort-icon field="famiglie" /></th>
+                  <th pSortableColumn="ore" class="num">Heures <p-sort-icon field="ore" /></th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-p>
+                <tr>
+                  <td><b>{{ p.nome }}</b></td>
+                  <td class="num">{{ value(p.kg_recuperati, 'kg') }}</td><td class="num">{{ value(p.kg_distribuiti, 'kg') }}</td>
+                  <td class="num">{{ value(p.pasti, '') }}</td><td class="num">{{ p.famiglie }}</td><td class="num">{{ value(p.ore, 'h') }}</td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr appTableEmpty [columns]="6" title="Aucun point de retrait enregistré"></tr>
+              </ng-template>
+            </p-table>
             <p class="note">Collecté = dons acceptés pendant la période (les dons sans point affecté ne figurent pas dans ce tableau).
               Repas : {{ r.fattori.pasti_per_kg }} par kg distribué. CO2e : {{ value(r.fattori.co2_per_kg, '') }} kg par kg collecté (FAO, 2013).</p>
           </section>

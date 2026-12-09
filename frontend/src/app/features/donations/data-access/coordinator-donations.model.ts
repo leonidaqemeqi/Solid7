@@ -1,4 +1,5 @@
-export type OfferState = 'IN_ATTESA' | 'ACCETTATA' | 'RITIRATA_STOCCATA' | 'DISTRIBUITA' | 'SCADUTA';
+import type { Person } from '../../../shared/ui/avatar-stack/avatar-stack.logic';
+export type OfferState = 'IN_ATTESA' | 'ACCETTATA' | 'RIFIUTATA' | 'RITIRATA_STOCCATA' | 'DISTRIBUITA' | 'SCADUTA';
 
 /** A donation as returned by GET /api/v1/donazioni?vista=coordinatore. */
 export interface CoordinatorOffer {
@@ -14,6 +15,8 @@ export interface CoordinatorOffer {
   readonly data_ricezione: string;
   readonly data_scadenza: string | null;
   readonly stato: OfferState;
+  readonly motivo_rifiuto?: string | null;
+  readonly nota_rifiuto?: string | null;
 }
 
 export interface StockLine {
@@ -54,10 +57,12 @@ export interface PickupPoint {
   readonly pasti_30g: number;
   /** Display names of the coordinators linked to the point. */
   readonly referenti: readonly string[];
+  /** Coordinators of the point and volunteers on its shifts around this week. */
+  readonly equipe?: readonly Person[];
 }
 
 /** Where a donation is in the coordinator's workflow. */
-export type Stage = 'review' | 'assign' | 'planned' | 'stored' | 'expired';
+export type Stage = 'review' | 'assign' | 'planned' | 'stored' | 'refused' | 'expired';
 
 export interface RankedPoint {
   readonly point: PickupPoint;

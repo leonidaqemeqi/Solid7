@@ -1,17 +1,12 @@
 <main>
-  <header class="hero">
-    <div>
-      <h1>Mes dons <i aria-hidden="true"></i></h1>
-      <p>Suivez et gérez toutes vos propositions de don.</p>
-      @if (user()?.permissions?.includes('donations.create')) {
-        <a pButton class="cta" [routerLink]="paths.donor">
-          <app-icon name="donation-boxes" size="md" />
-          Proposer un don
-        </a>
-      }
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Mes dons" description="Suivez et gérez toutes vos propositions de don.">
+    @if (user()?.permissions?.includes('donations.create')) {
+    <a pButton class="cta" [routerLink]="paths.donor">
+    <app-icon name="donation-boxes" size="md" />
+    Proposer un don
+    </a>
+    }
+  </app-page-header>
 
   @switch (state()) {
     @case ('loading') {
@@ -228,6 +223,8 @@
     </div>
     @if (o.stato === 'IN_ATTESA') {
       <p-message severity="info" size="small">Un coordinateur va examiner votre offre et organiser la collecte.</p-message>
+    } @else if (o.stato === 'RIFIUTATA') {
+      <p-message severity="secondary" size="small">Offre non retenue : {{ refusal(o) }}<br />Merci pour votre générosité.</p-message>
     } @else if (o.stato === 'SCADUTA') {
       <p-message severity="error" size="small">La date de péremption est passée avant la collecte.</p-message>
     }

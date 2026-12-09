@@ -3,7 +3,7 @@
   min-width: 0;
 }
 .card {
-  --need-surface: #fffdfa;
+  --need-surface: var(--surface-hover);
   border-radius: clamp(1rem, 1.8vw, 1.65rem);
   height: 100%;
   display: grid;

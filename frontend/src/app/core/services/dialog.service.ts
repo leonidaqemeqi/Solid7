@@ -1,3 +1,4 @@
+import { sitePaths } from '../config/site-paths';
 import { Router } from '@angular/router';
 import { inject, Injectable, signal } from '@angular/core';
 import { ORGANIZATION } from '../tokens/organization.token';
@@ -28,6 +29,13 @@ export class DialogService {
 
   show(id: SiteDialog): void {
     if (id === 'donate') return this.donate();
+    // These three now have their own public pages (tasks 16–18).
+    const pages: Partial<Record<SiteDialog, string>> = { volunteer: sitePaths.volunteering, news: sitePaths.news, contact: sitePaths.contact };
+    if (pages[id]) {
+      this.close();
+      void this.router.navigateByUrl(pages[id]!);
+      return;
+    }
     const email = this.email('Écrire à Buby Solidale', 'Contact — Buby Solidale');
     const entries: Record<SiteDialog, DialogContent> = {
       donate: {

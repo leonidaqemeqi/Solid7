@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountService, roleLabels } from '../../../core/services/account.service';
-import { UserAvatarComponent } from '../../../shared/ui/user-avatar/user-avatar.component';
+import { ProfileCardComponent } from '../../../shared/ui/profile-card/profile-card.component';
+import { AppIconComponent } from '../../../shared/ui/app-icon/app-icon.component';
+import { type CardFact, monthYear } from '../../../shared/data-access/members.logic';
 import { ProfileService, ProfileFields, Profile } from '../data-access/profile.service';
+import { coverImage, photoProblem, squarePhoto } from '../data-access/profile-photo.logic';
 
 @Component({
-  imports:[ReactiveFormsModule,UserAvatarComponent], templateUrl:'./profile-page.component.html',
+  imports:[ReactiveFormsModule,ProfileCardComponent,AppIconComponent], templateUrl:'./profile-page.component.html',
   styleUrl:'./profile-page.component.scss', changeDetection:ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePageComponent {
@@ -18,6 +21,20 @@ export class ProfilePageComponent {
   protected readonly busy=signal(false);
   protected readonly error=signal('');
   protected readonly saved=signal(false);
+  protected readonly photoBusy=signal(false);
+  protected readonly photoMessage=signal('');
+  protected readonly hasPhoto=computed(()=>!!this.user()?.avatarUrl?.startsWith('/api/v1/photos/'));
+  protected readonly hasCover=computed(()=>!!this.user()?.coverUrl);
+  protected readonly canEdit=computed(()=>!!this.user()?.permissions?.includes('profile.edit'));
+  protected readonly facts=computed<CardFact[]>(()=>{
+    const p=this.profile(); if(!p) return [];
+    const out:CardFact[]=[];
+    if(p.company_name) out.push({icon:'store',text:p.company_name});
+    if(p.pickup_points.length) out.push({icon:'pin',text:p.pickup_points.join(' · ')});
+    else if(p.city) out.push({icon:'pin',text:[p.city,p.country].filter(Boolean).join(', ')});
+    if(p.joined_at) out.push({icon:'calendar',text:'Membre depuis '+monthYear(p.joined_at)});
+    return out;
+  });
   protected readonly days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
   protected readonly fields=[
     ['first_name','Prénom','given-name'],['last_name','Nom de famille','family-name'],
@@ -43,6 +60,35 @@ export class ProfilePageComponent {
       this.apply(p); this.saved.set(true);
       this.accounts.current().subscribe({error:()=>this.error.set('Profil enregistré. Actualisez la page pour mettre à jour l’en-tête.')});
     },error:()=>this.fail('Échec de l’enregistrement. Vérifiez les champs et réessayez.')});
+  }
+  /** Crops and resizes the chosen picture in the browser (square photo or 3:1 cover), then sends it. */
+  protected async chooseImage(input:HTMLInputElement, kind:'photo'|'cover'){
+    const file=input.files?.[0]; input.value='';
+    if(!file || this.photoBusy()) return;
+    const problem=photoProblem(file);
+    if(problem){ this.photoMessage.set(problem); return; }
+    this.photoBusy.set(true); this.photoMessage.set('');
+    let image:Blob;
+    try{ image=await (kind==='photo'?squarePhoto(file):coverImage(file)); }
+    catch{ this.photoBusy.set(false); this.photoMessage.set('Cette image ne peut pas être lue. Essayez une autre image.'); return; }
+    (kind==='photo'?this.api.uploadPhoto(image):this.api.uploadCover(image)).subscribe({
+      next:({url})=>{ this.patchAccount(kind,url); this.photoMessage.set(kind==='photo'?'Photo enregistrée.':'Couverture enregistrée.'); },
+      error:(e)=>{ this.photoBusy.set(false); this.photoMessage.set(typeof e?.error?.detail==='string'?e.error.detail:'Envoi impossible. Réessayez.'); },
+    });
+  }
+  protected removeImage(kind:'photo'|'cover'){
+    if(this.photoBusy()) return;
+    this.photoBusy.set(true);
+    (kind==='photo'?this.api.removePhoto():this.api.removeCover()).subscribe({
+      next:()=>this.accounts.current().subscribe({
+        next:()=>{ this.photoBusy.set(false); this.photoMessage.set(kind==='photo'?'Photo retirée.':'Couverture retirée.'); },
+        error:()=>{ this.patchAccount(kind,null); this.photoMessage.set('Image retirée.'); }}),
+      error:()=>{ this.photoBusy.set(false); this.photoMessage.set('Suppression impossible. Réessayez.'); },
+    });
+  }
+  private patchAccount(kind:'photo'|'cover', url:string|null){
+    const a=this.user(); if(a) this.accounts.user.set(kind==='photo'?{...a,avatarUrl:url}:{...a,coverUrl:url});
+    this.photoBusy.set(false);
   }
   private apply(p:Profile){ this.profile.set(p); this.form.patchValue(p); this.form.markAsPristine(); this.busy.set(false); }
   private fail(message:string){ this.error.set(message); this.busy.set(false); }

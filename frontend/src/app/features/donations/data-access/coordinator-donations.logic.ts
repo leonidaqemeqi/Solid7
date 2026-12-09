@@ -8,8 +8,23 @@ export const STAGES: Record<Stage, { label: string; tab: string; severity: Sever
   assign: { label: 'Accepté · à affecter', tab: 'À affecter', severity: 'info' },
   planned: { label: 'Collecte planifiée', tab: 'Collectes planifiées', severity: 'success' },
   stored: { label: 'Stocké ou distribué', tab: 'Stockés et distribués', severity: 'secondary' },
+  refused: { label: 'Refusé', tab: 'Refusés', severity: 'contrast' },
   expired: { label: 'Expiré', tab: 'Expirés', severity: 'danger' },
 };
+
+/** Reasons a coordinator can give for refusing an offer (same codes as the API). */
+export const REFUSAL_REASONS: Record<string, string> = {
+  non_conforme: 'Produit non conforme',
+  peremption: 'Date de péremption trop proche',
+  quantite: 'Quantité trop faible',
+  capacite: 'Pas de place dans nos points',
+  injoignable: 'Donateur injoignable',
+  autre: 'Autre raison',
+};
+
+/** « Raison » or « Raison — note » for a refused offer. */
+export const refusalText = (o: { motivo_rifiuto?: string | null; nota_rifiuto?: string | null }) =>
+  [REFUSAL_REASONS[o.motivo_rifiuto ?? ''] ?? o.motivo_rifiuto, o.nota_rifiuto].filter(Boolean).join(' — ');
 
 export const HYGIENE = 'Beni Prima Necessità (Igiene)';
 const ACTIVE: readonly Stage[] = ['review', 'assign', 'planned'];
@@ -21,6 +36,8 @@ export function stageOf(o: CoordinatorOffer): Stage {
       return 'review';
     case 'ACCETTATA':
       return o.id_punto_destinazione === null ? 'assign' : 'planned';
+    case 'RIFIUTATA':
+      return 'refused';
     case 'SCADUTA':
       return 'expired';
     default:

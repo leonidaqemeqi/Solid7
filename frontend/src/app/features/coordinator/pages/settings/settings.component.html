@@ -1,12 +1,6 @@
 <p-toast />
 <main>
-  <header class="hero">
-    <div>
-      <h1>Paramètres <i aria-hidden="true"></i></h1>
-      <p>Réglez le réseau de points, les seuils de stock et la sécurité de votre compte.</p>
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Paramètres" description="Réglez le réseau de points, les seuils de stock et la sécurité de votre compte."></app-page-header>
 
   @switch (state()) {
     @case ('loading') {

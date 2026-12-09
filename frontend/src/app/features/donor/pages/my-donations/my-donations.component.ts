@@ -1,3 +1,4 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { Tooltip } from 'primeng/tooltip';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import type { IconName } from '../../../../shared/ui/app-icon/icon-registry';
 import { DonorDashboardService, Offer } from '../../data-access/dashboard.service';
-import { categoryLabel, storageLabel } from '../../../donations/data-access/coordinator-donations.logic';
+import { categoryLabel, refusalText, storageLabel } from '../../../donations/data-access/coordinator-donations.logic';
 import { accountPaths } from '../../../../core/config/site-paths';
 import { AccountService } from '../../../../core/services/account.service';
 
@@ -42,7 +43,7 @@ const STEPS = [
 const DAY = 86_400_000;
 
 @Component({
-  imports: [
+  imports: [PageHeaderComponent, 
     FormsModule,
     RouterLink,
     AppIconComponent,
@@ -89,6 +90,7 @@ export class MyDonationsComponent {
     ACCETTATA: { label: 'Accepté', plural: 'Acceptés', severity: 'info', icon: 'partnerships', step: 1 },
     RITIRATA_STOCCATA: { label: 'Collecté', plural: 'Collectés', severity: 'secondary', icon: 'transportation', step: 2 },
     DISTRIBUITA: { label: 'Distribué', plural: 'Distribués', severity: 'success', icon: 'distribution', step: 3 },
+    RIFIUTATA: { label: 'Refusé', plural: 'Refusés', severity: 'contrast', icon: 'close', step: -1 },
     SCADUTA: { label: 'Expiré', plural: 'Expirés', severity: 'danger', icon: 'close', step: -1 },
   };
 
@@ -170,7 +172,7 @@ export class MyDonationsComponent {
     const reached = this.meta[o.stato]?.step ?? 0;
     return STEPS.map((s, i) => ({
       ...s,
-      state: o.stato === 'SCADUTA' ? (i === 0 ? 'done' : 'todo') : i < reached ? 'done' : i === reached ? 'current' : 'todo',
+      state: ['SCADUTA', 'RIFIUTATA'].includes(o.stato) ? (i === 0 ? 'done' : 'todo') : i < reached ? 'done' : i === reached ? 'current' : 'todo',
     }));
   });
 
@@ -226,6 +228,7 @@ export class MyDonationsComponent {
 
   protected readonly label = categoryLabel;
   protected readonly storage = storageLabel;
+  protected readonly refusal = refusalText;
 
   protected photo(c: string) {
     return /Forno/.test(c)

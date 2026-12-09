@@ -1,0 +1,44 @@
+<main>
+  <app-page-header title="Base de données" description="Accès avancé à toutes les tables. Pour le travail courant, utilisez les rubriques du menu. Les mots de passe et jetons ne sont jamais affichés ; chaque modification est enregistrée."></app-page-header>
+
+  <div class="layout">
+    <nav class="card tables" aria-label="Tables">
+      <label for="table-find" class="sr-only">Chercher une table</label>
+      <input pInputText id="table-find" type="search" placeholder="Chercher une table" [ngModel]="find()" (ngModelChange)="find.set($event)" />
+      @if (tables.error()) {
+        <p-message severity="error" size="small">Impossible de charger les tables.</p-message>
+      } @else if (!tables.hasValue()) {
+        <p-skeleton height="24rem" borderRadius=".8rem" />
+      } @else {
+        @for (g of groups(); track g.group) {
+          <h2>{{ g.group }}</h2>
+          <ul>
+            @for (t of g.tables; track t.name) {
+              <li>
+                <a [routerLink]="[base, t.name]" routerLinkActive="active" [attr.aria-current]="t.name === table() ? 'page' : null">
+                  <span>{{ t.label }}</span><small>{{ t.rows }}</small>
+                </a>
+              </li>
+            }
+          </ul>
+        } @empty {
+          <p class="muted">Aucune table ne correspond.</p>
+        }
+      }
+    </nav>
+
+    <section class="card view" aria-live="polite">
+      @if (table(); as name) {
+        <app-table-view [table]="name" (changed)="tables.reload()" />
+      } @else {
+        <div class="empty">
+          <h2>Choisissez une table</h2>
+          <p class="muted">Sélectionnez une table à gauche pour consulter, rechercher et modifier ses lignes.
+            Les valeurs soulignées mènent à la ligne liée dans une autre table.</p>
+        </div>
+      }
+    </section>
+  </div>
+  <p-confirmdialog />
+  <p-toast position="top-right" />
+</main>

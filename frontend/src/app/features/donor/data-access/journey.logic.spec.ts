@@ -47,6 +47,17 @@ describe('stepViews', () => {
   });
 });
 
+describe('refusal', () => {
+  it('gives the coordinator’s reason to the donor', () => {
+    const v = stepViews(journey({ stato: 'RIFIUTATA', rifiuto: { motivo: 'Quantité trop faible', nota: 'Merci quand même' }, steps: [
+      { key: 'offered', state: 'done', at: '2026-12-01', approx: false, by: null },
+      { key: 'refused', state: 'done', at: '2026-12-02 08:00:00', approx: false, by: 'Chiara Bianchi' },
+    ] }));
+    expect(v[1].title).toBe('Offre non retenue');
+    expect(v[1].body).toBe('Un coordinateur n’a pas pu accepter votre offre : quantité trop faible (« Merci quand même »). Merci pour votre générosité.');
+  });
+});
+
 describe('helpers', () => {
   it('builds initials and anonymous delivery lines', () => {
     expect([initials('Chiara Bianchi'), initials('panetteria'), initials(null)]).toEqual(['CB', 'P', '']);

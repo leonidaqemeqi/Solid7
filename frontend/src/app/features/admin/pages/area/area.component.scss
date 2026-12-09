@@ -1,0 +1,4 @@
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tabs a{padding:.5rem 1rem;border-radius:2rem;background:var(--white);border:1px solid var(--border);color:var(--dark);font-weight:700;font-size:.9rem;text-decoration:none}
+.tabs a:hover{background:var(--pale)}
+.tabs a.active{background:var(--green);border-color:var(--green);color:#fff}

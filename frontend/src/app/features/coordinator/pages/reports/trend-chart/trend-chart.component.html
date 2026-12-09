@@ -9,15 +9,15 @@
 </div>
 
 @if (showTable()) {
-  <table>
-    <caption class="sr">Kg collectés et distribués par semaine</caption>
-    <thead><tr><th scope="col">Semaine du</th><th scope="col">Collecté</th><th scope="col">Distribué</th></tr></thead>
-    <tbody>
-      @for (w of weeks(); track w.settimana) {
-        <tr><th scope="row">{{ day(w.settimana) }}</th><td>{{ kg(w.kg_recuperati) }}</td><td>{{ kg(w.kg_distribuiti) }}</td></tr>
-      }
-    </tbody>
-  </table>
+  <p-table [value]="[...weeks()]" class="b-table b-table--compact" [paginator]="weeks().length > 8" [rows]="8" [tableStyle]="{ 'min-width': '22rem' }">
+    <ng-template #caption><span class="sr">Kg collectés et distribués par semaine</span></ng-template>
+    <ng-template #header>
+      <tr><th>Semaine du</th><th class="num">Collecté</th><th class="num">Distribué</th></tr>
+    </ng-template>
+    <ng-template #body let-w>
+      <tr><td>{{ day(w.settimana) }}</td><td class="num">{{ kg(w.kg_recuperati) }}</td><td class="num">{{ kg(w.kg_distribuiti) }}</td></tr>
+    </ng-template>
+  </p-table>
 } @else {
   <div class="plot" (mouseleave)="hovered.set(null)">
     <svg [attr.viewBox]="'0 0 ' + box.W + ' ' + box.H" role="img" aria-label="Kg collectés et distribués par semaine">

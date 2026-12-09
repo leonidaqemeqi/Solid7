@@ -53,6 +53,9 @@
           <th pSortableColumn="coverage" class="cov">Couverture <p-sorticon field="coverage" /></th>
           <th pSortableColumn="in_scadenza_48h_kg">Sous 48 h <p-sorticon field="in_scadenza_48h_kg" /></th>
           <th>État</th>
+          @if (canAdjust()) {
+            <th><span class="sr-only">Actions</span></th>
+          }
         </tr>
       </ng-template>
       <ng-template #body let-r>
@@ -79,15 +82,24 @@
             }
           </td>
           <td><p-tag [value]="r.status.label" [severity]="r.status.severity" [rounded]="true" /></td>
+          @if (canAdjust()) {
+            <td>
+              <button pButton type="button" size="small" [text]="true" (click)="correct.emit({ point: p, line: r })"
+                [attr.aria-label]="'Corriger le stock ' + r.label">Corriger</button>
+            </td>
+          }
         </tr>
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="6" class="empty">Aucun stock enregistré pour ce point.</td>
+          <td [attr.colspan]="canAdjust() ? 7 : 6" class="empty">Aucun stock enregistré pour ce point.</td>
         </tr>
       </ng-template>
     </p-table>
   </div>
+  @if (canAdjust()) {
+    <app-adjust-history [pointId]="p.id_punto" [refresh]="refresh()" />
+  }
 } @else {
   <p-message severity="info" size="small">Aucun point de retrait n’est enregistré.</p-message>
 }

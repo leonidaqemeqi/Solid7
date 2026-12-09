@@ -1,3 +1,4 @@
+import { UserAvatarComponent } from '../../../../../shared/ui/user-avatar/user-avatar.component';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
@@ -9,7 +10,7 @@ import type { PlannedShift, RosterVolunteer } from '../../../data-access/volunte
 /** One shift with the actions its state allows: assign a volunteer, validate attendance, cancel. */
 @Component({
   selector: 'app-shift-row',
-  imports: [FormsModule, ButtonDirective, Select, Tag],
+  imports: [UserAvatarComponent, FormsModule, ButtonDirective, Select, Tag],
   templateUrl: './shift-row.component.html',
   styleUrl: './shift-row.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

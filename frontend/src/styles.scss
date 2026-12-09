@@ -6,6 +6,7 @@
 @use './styles/ui/imagery';
 @use './styles/ui/collections';
 @use './styles/ui/dialogs';
+@use './styles/ui/tables';
 @use './styles/animations/entrances';
 @use './styles/layout/responsive';
 .offer-page :is(.p-select,.p-inputnumber,.p-inputnumber-input,.p-datepicker,.p-datepicker-input){width:100%;min-width:0}.offer-page .offer-submit{width:100%;border-radius:var(--radius-pill);background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:750}

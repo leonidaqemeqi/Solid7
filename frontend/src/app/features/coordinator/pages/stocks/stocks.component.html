@@ -1,11 +1,5 @@
 <main>
-  <header class="hero">
-    <div>
-      <h1>Stocks et péremptions <i aria-hidden="true"></i></h1>
-      <p>Suivez les quantités de chaque point de retrait et agissez avant la péremption.</p>
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Stocks et péremptions" description="Suivez les quantités de chaque point de retrait et agissez avant la péremption."></app-page-header>
 
   @switch (state()) {
     @case ('loading') {
@@ -51,7 +45,7 @@
 
       <div class="layout">
         <section class="card">
-          <app-point-stock [points]="points()" />
+          <app-point-stock [points]="points()" [canAdjust]="canAdjust()" [refresh]="refresh()" (correct)="editing.set($event)" />
         </section>
         <aside aria-label="À traiter en priorité">
           <app-priority-panel [points]="points()" />
@@ -59,4 +53,11 @@
       </div>
     }
   }
+  <p-dialog header="Corriger le stock" [modal]="true" [visible]="!!editing()" (visibleChange)="!$event && editing.set(null)"
+    [style]="{ width: 'min(32rem, 94vw)' }" [draggable]="false">
+    @if (editing(); as e) {
+      <app-stock-adjust [point]="e.point" [line]="e.line" (saved)="saved($event)" (closed)="editing.set(null)" />
+    }
+  </p-dialog>
+  <p-toast position="top-right" />
 </main>

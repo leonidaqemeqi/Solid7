@@ -14,4 +14,13 @@ export class ProfileService {
   private readonly http = inject(HttpClient);
   get() { return this.http.get<Profile>('/api/v1/profile'); }
   save(fields: ProfileFields) { return this.http.put<Profile>('/api/v1/profile', fields); }
+  /** Sends an already resized picture; answers with the new picture URL. */
+  uploadPhoto(photo: Blob) {
+    return this.http.put<{ url: string }>('/api/v1/profile/photo', photo, { headers: { 'Content-Type': photo.type } });
+  }
+  removePhoto() { return this.http.delete<void>('/api/v1/profile/photo'); }
+  uploadCover(image: Blob) {
+    return this.http.put<{ url: string }>('/api/v1/profile/cover', image, { headers: { 'Content-Type': image.type } });
+  }
+  removeCover() { return this.http.delete<void>('/api/v1/profile/cover'); }
 }

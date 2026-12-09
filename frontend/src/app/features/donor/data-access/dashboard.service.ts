@@ -11,6 +11,8 @@ export interface Offer {
   descrizione_prodotto: string;
   quantita_kg: number;
   stato: string;
+  motivo_rifiuto?: string | null;
+  nota_rifiuto?: string | null;
   data_ricezione: string;
   data_scadenza: string;
   deperibilita: string;

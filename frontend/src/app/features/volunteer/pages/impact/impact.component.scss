@@ -60,7 +60,7 @@ select {
   padding: clamp(0.85rem, 1.6vw, 1.65rem);
 }
 .metrics article:nth-child(even) {
-  background: #fff3d4;
+  background: var(--warning-soft);
 }
 .metrics strong,
 .donut strong {
@@ -93,7 +93,7 @@ select {
   border: 1px solid #294d301b;
   border-radius: var(--radius-card);
   padding: clamp(1rem, 1.5vw, 1.6rem);
-  box-shadow: 0 3px 14px #48361509;
+  box-shadow: 0 3px 14px var(--shadow-tint);
 }
 .panel h2 {
   font-size: clamp(1.12rem, 1.45vw, 1.5rem);
@@ -215,20 +215,6 @@ select {
 .heading {
   justify-content: space-between;
   margin-bottom: 1rem;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.86rem;
-  text-align: left;
-}
-th,
-td {
-  padding: 0.65rem 0.5rem;
-  border-bottom: 1px solid var(--pale);
-}
-th {
-  background: var(--pale);
 }
 @media (max-width: 1000px) {
   .metrics {

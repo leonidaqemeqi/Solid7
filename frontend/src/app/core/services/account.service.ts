@@ -11,9 +11,10 @@ export interface Account {
   role: Role;
   permissions?: readonly string[];
   avatarUrl?: string | null;
+  coverUrl?: string | null;
 }
 export const homes: Record<Role, string> = {
-  administrator: accountPaths.profile,
+  administrator: accountPaths.admin,
   donor: accountPaths.donorDashboard,
   volunteer: accountPaths.volunteer,
   coordinator: accountPaths.coordinator,

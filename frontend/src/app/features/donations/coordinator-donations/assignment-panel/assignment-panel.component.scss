@@ -1,21 +1,25 @@
 :host{display:flex;flex-direction:column;gap:.9rem}
 .head{display:flex;gap:.9rem;align-items:center}
-.head img{width:4.6rem;height:4.6rem;object-fit:contain;background:#faf7f0;border-radius:.9rem;flex:none}
+.head img{width:4.6rem;height:4.6rem;object-fit:contain;background:var(--surface-sunken);border-radius:.9rem;flex:none}
 h2{margin:.35rem 0 .1rem;font-size:1.25rem;line-height:1.2}
 h3{margin:.3rem 0 0;font-size:1rem}
-.muted{color:#4c6560;font-size:.86rem;margin:0}
+.muted{color:var(--text-soft);font-size:.86rem;margin:0}
 .note{font-size:.78rem}
-.facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem;background:#f3f8ee;border-radius:.9rem;padding:.9rem}
-dt{color:#4c6560;font-size:.8rem}
+.facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem;background:var(--primary-tint);border-radius:.9rem;padding:.9rem}
+dt{color:var(--text-soft);font-size:.8rem}
 dd{margin:0;font-weight:700;font-size:.92rem}
 .units{display:grid;gap:.35rem;font-size:.9rem;font-weight:600}
 .points{display:grid;gap:.55rem}
 .point{display:flex;gap:.75rem;align-items:flex-start;padding:.8rem .9rem;border:1px solid #dfe6da;border-radius:.9rem;background:var(--white);cursor:pointer;transition:border-color var(--motion-fast)}
-.point.chosen{border:2px solid var(--green);background:#f3f8ee}
+.point.chosen{border:2px solid var(--green);background:var(--primary-tint)}
 .point.full{opacity:.6;cursor:not-allowed}
 .info{display:grid;gap:.3rem;flex:1;min-width:0}
 .title{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-small{color:#3c5650;font-size:.8rem}
+small{color:var(--text-soft);font-size:.8rem}
 .info p-progressbar{--p-progressbar-height:.35rem}
 .primary{border-radius:var(--radius-pill);background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:800;padding:.8rem}
-.primary:not(:disabled):hover{background:#f0bc00;border-color:#f0bc00;color:var(--ink)}
+.primary:not(:disabled):hover{background:var(--warning);border-color:var(--warning);color:var(--ink)}
+
+.refuse{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--border-strong);display:grid;gap:.6rem}
+.refuse label{display:grid;gap:.3rem;font-weight:600;font-size:.85rem}
+.refuse-actions{display:flex;justify-content:flex-end;gap:.5rem}

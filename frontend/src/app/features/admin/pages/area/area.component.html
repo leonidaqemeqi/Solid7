@@ -1,0 +1,24 @@
+<main>
+  @if (area(); as a) {
+    <app-page-header [title]="a.title" [description]="a.intro"></app-page-header>
+    @if (a.views.length > 1) {
+      <nav class="tabs" [attr.aria-label]="'Vues de ' + a.title">
+        @for (v of a.views; track v.table) {
+          <a [routerLink]="[]" [queryParams]="{ vue: v.table }" [class.active]="v.table === view()?.table"
+            [attr.aria-current]="v.table === view()?.table ? 'page' : null">{{ v.label }}</a>
+        }
+      </nav>
+    }
+    @if (view(); as v) {
+      <section class="card">
+        <app-table-view [table]="v.table" [title]="v.label" />
+      </section>
+    }
+  } @else {
+    <p-message severity="warn" styleClass="notice">
+      <span>Cette rubrique n’existe pas.</span> <a [routerLink]="dataPath">Ouvrir la base de données</a>
+    </p-message>
+  }
+  <p-confirmdialog />
+  <p-toast position="top-right" />
+</main>

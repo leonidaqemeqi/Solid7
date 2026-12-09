@@ -27,6 +27,12 @@ export class AccountPageComponent {
     invitation: '',
   });
   constructor() {
+    // An administrator's invitation link opens registration with the coordinator role and the code filled in.
+    const invitation = this.route.snapshot.queryParamMap.get('invitation');
+    if (this.register && invitation) this.form.patchValue({ role: 'coordinator', invitation });
+    // « Devenir volontaire » on the public pages opens registration with the volunteer role chosen.
+    const role = this.route.snapshot.queryParamMap.get('role');
+    if (this.register && !invitation && (role === 'volunteer' || role === 'donor')) this.form.patchValue({ role });
     this.accounts
       .current()
       .subscribe({ error: () => this.error.set('Service de connexion indisponible.') });

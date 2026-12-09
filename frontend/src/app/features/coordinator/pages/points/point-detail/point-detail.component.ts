@@ -1,3 +1,4 @@
+import { AvatarStackComponent } from '../../../../../shared/ui/avatar-stack/avatar-stack.component';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
@@ -13,7 +14,7 @@ import { coverage } from '../../../data-access/stocks.logic';
 /** Everything about the selected point: stock, donations on the way, this week's shifts and recent activity. */
 @Component({
   selector: 'app-point-detail',
-  imports: [RouterLink, ButtonDirective, Tag, Timeline, AppIconComponent],
+  imports: [AvatarStackComponent, RouterLink, ButtonDirective, Tag, Timeline, AppIconComponent],
   templateUrl: './point-detail.component.html',
   styleUrl: './point-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

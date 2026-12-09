@@ -15,7 +15,7 @@
 }
 aside {
   background: linear-gradient(165deg, var(--white) 74%, var(--pale));
-  border-inline-end: 1px solid #163b2420;
+  border-inline-end: 1px solid var(--border-soft);
   padding: 24px 12px;
   display: flex;
   flex-direction: column;
@@ -48,6 +48,21 @@ nav a {
 }
 nav a:hover {
   background: var(--pale);
+}
+nav.grouped {
+  gap: 2px;
+}
+nav.grouped a {
+  padding: 9px 12px;
+  font-size: 14px;
+}
+nav .section {
+  margin: 12px 12px 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b786f;
 }
 nav a.selected {
   background: var(--green);

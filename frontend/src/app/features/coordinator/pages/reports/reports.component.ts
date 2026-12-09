@@ -1,3 +1,6 @@
+import { TableModule } from 'primeng/table';
+import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
@@ -18,7 +21,7 @@ type Tile = { key: keyof ImpactTotals; label: string; icon: IconName; tone: stri
 
 /** Coordinator page: impact over a period, its trend, breakdowns by category and point, stock alerts, CSV export. */
 @Component({
-  imports: [FormsModule, ButtonDirective, Message, SelectButton, Skeleton, Tag, AppIconComponent, CategoryChartComponent, TrendChartComponent],
+  imports: [TableModule, TableEmptyComponent, PageHeaderComponent, FormsModule, ButtonDirective, Message, SelectButton, Skeleton, Tag, AppIconComponent, CategoryChartComponent, TrendChartComponent],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

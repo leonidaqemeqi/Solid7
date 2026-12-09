@@ -1,0 +1,55 @@
+// One look for every PrimeNG table: add styleClass="b-table" (and "b-table--compact" for dashboard previews).
+.b-table {
+  --b-table-head: var(--primary-tint);
+  --b-table-line: var(--divider);
+  font-size: 0.9rem;
+}
+.b-table .p-datatable-table-container { border-radius: 0.8rem; }
+.b-table .p-datatable-thead > tr > th {
+  background: var(--b-table-head);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 750;
+  white-space: nowrap;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+}
+.b-table .p-datatable-thead > tr > th:first-child { border-radius: 0.7rem 0 0 0.7rem; }
+.b-table .p-datatable-thead > tr > th:last-child { border-radius: 0 0.7rem 0.7rem 0; }
+.b-table .p-datatable-sortable-column:hover { background: #e2efd8; color: var(--green); }
+.b-table .p-datatable-sortable-column.p-datatable-column-sorted { color: var(--green); background: #dcecd0; }
+.b-table .p-datatable-tbody > tr { background: transparent; transition: background 0.15s; }
+.b-table .p-datatable-tbody > tr > td {
+  padding: 0.75rem 0.85rem;
+  border-color: var(--b-table-line);
+  vertical-align: middle;
+}
+.b-table .p-datatable-tbody > tr:hover { background: var(--surface-hover); }
+.b-table .p-datatable-tbody > tr.clickable { cursor: pointer; }
+.b-table .p-datatable-tbody > tr.clickable:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.b-table .p-datatable-mask { background: rgba(251, 248, 240, 0.65); border-radius: 0.8rem; }
+.b-table .p-paginator {
+  background: transparent;
+  padding: 0.8rem 0 0;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.b-table .p-paginator-current { font-size: 0.82rem; color: var(--text-muted); margin-right: auto; }
+.b-table .p-paginator-page.p-paginator-page-selected { background: var(--green); color: #fff; }
+.b-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b-table .muted { color: var(--text-muted); font-size: 0.82rem; }
+.b-table--compact .p-datatable-tbody > tr > td { padding: 0.55rem 0.7rem; }
+.b-table--compact .p-datatable-thead > tr > th { padding: 0.55rem 0.7rem; }
+@media (max-width: 640px) {
+  .b-table .p-paginator-current { width: 100%; text-align: center; margin: 0 0 0.3rem; }
+}
+p-table.b-table { display: block; min-width: 0; max-width: 100%; }
+.b-table .p-datatable-tbody > tr > td.p-datatable-frozen-column { background: var(--white); box-shadow: -8px 0 10px -8px rgba(38, 68, 43, 0.18); }
+.b-table .p-datatable-tbody > tr:hover > td.p-datatable-frozen-column { background: var(--surface-hover); }
+.b-table .p-datatable-thead > tr > th.p-datatable-frozen-column { background: var(--b-table-head); }
+.b-table .p-datatable-thead > tr > th.num { text-align: right; }
+.b-table td .p-button-sm { padding: 0.3rem 0.55rem; }
+.row-menu.p-menu { min-width: 15rem; padding: 0.3rem; border-radius: 0.8rem; }
+.row-menu .p-menu-item-link { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 0.55rem; font-size: 0.88rem; color: var(--dark); cursor: pointer; }
+.row-menu .p-menu-item-link app-icon { font-size: 1.05rem; color: var(--text-soft); }
+.row-menu .p-menu-item-link.danger, .row-menu .p-menu-item-link.danger app-icon { color: var(--danger); }

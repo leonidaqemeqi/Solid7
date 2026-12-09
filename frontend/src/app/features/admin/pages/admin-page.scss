@@ -1,0 +1,13 @@
+// Shared by the back-office pages: page frame, cards and key figures (titles come from app-page-header).
+main{max-width:1450px;margin:auto;padding:0 clamp(1rem,1.7vw,1.8rem) 2rem;display:flex;flex-direction:column;gap:var(--grid-gap)}
+.card{background:var(--white);border:1px solid var(--border-soft);box-shadow:0 3px 14px var(--shadow-tint);border-radius:1.1rem;padding:1.1rem;min-width:0}
+.card h2{font-size:1.1rem;margin:0 0 .8rem;color:var(--dark)}
+.muted{color:var(--text-muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap)}
+.kpis article{display:grid;gap:.15rem;padding:1rem 1.1rem;border-radius:1rem;background:var(--pale);font-size:.88rem}
+.kpis article:nth-child(even){background:var(--warning-soft)}
+.kpis strong{font-size:clamp(1.4rem,2vw,1.8rem);line-height:1.15;color:var(--dark)}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.toolbar .grow{flex:1 1 14rem;min-width:0}
+:host ::ng-deep .notice .p-message-text{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

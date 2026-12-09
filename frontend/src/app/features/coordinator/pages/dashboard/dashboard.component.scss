@@ -15,7 +15,7 @@
 }
 aside {
   background: linear-gradient(165deg, var(--white) 74%, var(--pale));
-  border-inline-end: 1px solid #163b2420;
+  border-inline-end: 1px solid var(--border-soft);
   padding: 24px 12px;
   display: flex;
   flex-direction: column;
@@ -81,7 +81,7 @@ header {
   justify-content: space-between;
   padding: 12px clamp(18px, 3vw, 46px);
   background: var(--white);
-  border-bottom: 1px solid #12351b18;
+  border-bottom: 1px solid var(--border-soft);
 }
 .profile b,
 .space {
@@ -254,25 +254,20 @@ article strong {
   font-size: 13px;
   white-space: nowrap;
 }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
-  text-align: left;
+.row-go {
+  width: 3rem;
+  text-align: right;
 }
-th {
-  background: var(--pale);
+.icon-link {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--green);
 }
-td,
-th {
-  padding: 10px 6px;
-  border-bottom: 1px solid #16341b18;
-}
-td:first-child {
-  overflow-wrap: anywhere;
-}
-td:nth-child(2) {
-  white-space: nowrap;
+.icon-link:hover {
+  background: var(--primary-tint);
 }
 @media (max-width: 1050px) {
   .cards {
@@ -480,8 +475,8 @@ td:nth-child(2) {
   font-weight: var(--weight-bold);
 }
 .trend.down {
-  background: #fdecea;
-  color: #b3261e;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .demo-note {
   margin: 10px 2px 0;
@@ -511,10 +506,6 @@ td:nth-child(2) {
   }
   .assign {
     padding: 5px 10px;
-    font-size: 13px;
-  }
-  th,
-  td {
     font-size: 13px;
   }
 }

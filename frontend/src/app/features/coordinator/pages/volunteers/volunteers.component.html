@@ -1,12 +1,6 @@
 <p-toast />
 <main>
-  <header class="hero">
-    <div>
-      <h1>Bénévoles <i aria-hidden="true"></i></h1>
-      <p>Planifiez les créneaux de chaque point, affectez l’équipe et validez les heures.</p>
-    </div>
-    <img src="images/dashboard/skyline.png" alt="" />
-  </header>
+  <app-page-header title="Bénévoles" description="Planifiez les créneaux de chaque point, affectez l’équipe et validez les heures."></app-page-header>
 
   @switch (state()) {
     @case ('loading') {
@@ -86,7 +80,7 @@
           <ul>
             @for (v of roster(); track v.id_volontario) {
               <li>
-                <span class="avatar" aria-hidden="true">{{ initials(v.nome) }}</span>
+                <app-user-avatar [name]="v.nome" [imageUrl]="v.foto" />
                 <span class="who">
                   <b>{{ v.nome }}</b>
                   <small>{{ v.citta || 'Turin' }}@if (v.giorni.length) { · {{ weekdays(v.giorni) }}}</small>

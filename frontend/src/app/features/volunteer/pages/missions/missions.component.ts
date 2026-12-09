@@ -1,3 +1,5 @@
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { AvatarStackComponent } from '../../../../shared/ui/avatar-stack/avatar-stack.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountService } from '../../../../core/services/account.service';
@@ -14,7 +16,7 @@ import {
 import { CalendarComponent } from '../../sections/mission-calendar/calendar.component';
 
 @Component({
-  imports: [RouterLink, AppIconComponent, CalendarComponent],
+  imports: [PageHeaderComponent, AvatarStackComponent, RouterLink, AppIconComponent, CalendarComponent],
   templateUrl: './missions.component.html',
   styleUrl: './missions.component.scss',
 })

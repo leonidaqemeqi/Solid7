@@ -1,4 +1,4 @@
-export type StepKey = 'offered' | 'accepted' | 'assigned' | 'collected' | 'distributed' | 'expired';
+export type StepKey = 'offered' | 'accepted' | 'assigned' | 'collected' | 'distributed' | 'refused' | 'expired';
 
 export interface JourneyStep {
   readonly key: StepKey;
@@ -26,6 +26,7 @@ export interface DonationJourney {
   readonly quantita_kg: number;
   readonly stato: string;
   readonly data_scadenza: string | null;
+  readonly rifiuto?: { readonly motivo: string; readonly nota: string } | null;
   readonly punto: { readonly nome: string; readonly quartiere: string } | null;
   readonly steps: readonly JourneyStep[];
   readonly impatto: {
