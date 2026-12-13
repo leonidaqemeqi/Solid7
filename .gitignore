@@ -29,3 +29,5 @@ Thumbs.db
 
 # log
 *.log
+.vercel
+.env*
