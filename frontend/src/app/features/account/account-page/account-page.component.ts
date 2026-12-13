@@ -1,3 +1,5 @@
+import { apiMessage } from '../../../core/i18n/api-messages';
+import { tAccount } from '../account.i18n';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,6 +18,7 @@ export class AccountPageComponent {
   protected readonly register = this.route.snapshot.data['register'] === true;
   protected readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
   protected readonly roles = roleLabels;
+  protected readonly t = tAccount;
   protected readonly homes = homes;
   protected readonly error = signal('');
   protected readonly busy = signal(false);
@@ -35,7 +38,7 @@ export class AccountPageComponent {
     if (this.register && !invitation && (role === 'volunteer' || role === 'donor')) this.form.patchValue({ role });
     this.accounts
       .current()
-      .subscribe({ error: () => this.error.set('Service de connexion indisponible.') });
+      .subscribe({ error: () => this.error.set(tAccount('unavailable')) });
   }
   protected submit() {
     if (this.busy()) return;
@@ -60,11 +63,7 @@ export class AccountPageComponent {
         },
         error: (e) => {
           this.busy.set(false);
-          this.error.set(
-            typeof e.error?.detail === 'string'
-              ? e.error.detail
-              : 'Vérifiez les champs ou réessayez plus tard.',
-          );
+          this.error.set(apiMessage(e.error?.detail, tAccount('checkFields')));
         },
       });
   }
@@ -73,7 +72,7 @@ export class AccountPageComponent {
       .logout()
       .subscribe({
         next: () => this.router.navigateByUrl(accountPaths.login),
-        error: () => this.error.set('Déconnexion impossible. Réessayez.'),
+        error: () => this.error.set(tAccount('logoutError')),
       });
   }
 }

@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tDonations } from '../../donations.i18n';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
@@ -27,6 +29,7 @@ interface Row extends CoordinatorOffer {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonationsTableComponent {
+  protected readonly tx = tDonations;
   readonly offers = input.required<readonly CoordinatorOffer[]>();
   readonly selectedId = input<number | null>(null);
   readonly day = input.required<string>();
@@ -44,14 +47,14 @@ export class DonationsTableComponent {
         stage: STAGES[stageOf(o)],
         urgent: expiresSoon(o, this.day()),
         expiryLabel:
-          d === null ? '—' : d < 0 ? 'Dépassée' : d === 0 ? "Aujourd'hui" : d === 1 ? 'Demain' : d <= 2 ? `Dans ${d} jours` : this.date(o.data_scadenza!),
+          d === null ? '—' : d < 0 ? tDonations('dt.past') : d === 0 ? tDonations('dt.today') : d === 1 ? tDonations('dt.tomorrow') : d <= 2 ? tDonations('dt.inDays', { n: d }) : this.date(o.data_scadenza!),
       };
     }),
   );
   protected readonly selection = computed(() => this.rows().find((r) => r.id_donazione === this.selectedId()) ?? null);
 
   private date(d: string) {
-    return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
       new Date(d.slice(0, 10) + 'T12:00:00Z'),
     );
   }

@@ -1,3 +1,4 @@
+import { locale } from '../../../core/i18n';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -10,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 
-const format = new Intl.NumberFormat('fr-FR');
+const format = new Intl.NumberFormat(locale());
 
 @Component({
   selector: 'b-count-up',

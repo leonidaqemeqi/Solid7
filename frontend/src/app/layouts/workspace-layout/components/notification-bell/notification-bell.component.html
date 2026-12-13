@@ -3,7 +3,7 @@
   class="round bell"
   aria-controls="notification-panel"
   [attr.aria-expanded]="open()"
-  [attr.aria-label]="unread() ? 'Notifications, ' + unread() + ' non lue' + (unread() > 1 ? 's' : '') : 'Notifications'"
+  [attr.aria-label]="!unread() ? t('notifications.title') : unread() === 1 ? t('notifications.unreadOne') : t('notifications.unread', { count: unread() })"
   (click)="toggle()"
 >
   <app-icon name="bell" />
@@ -13,18 +13,27 @@
 </button>
 
 @if (open()) {
-  <section id="notification-panel" class="panel" aria-label="Notifications">
+  <section id="notification-panel" class="panel" [attr.aria-label]="t('notifications.title')">
     <header>
-      <h2>Notifications</h2>
-      <button type="button" class="link" [disabled]="!unread()" (click)="readAll()">Tout marquer comme lu</button>
+      <h2>{{ t('notifications.title') }}</h2>
+      <button type="button" class="link" [disabled]="!unread()" (click)="readAll()">{{ t('notifications.markAll') }}</button>
     </header>
+
+    @if (browser.permission() === 'default') {
+      <div class="browser">
+        <span><b>{{ t('notifications.browserTitle') }}</b>{{ t('notifications.browserText') }}</span>
+        <button type="button" class="enable" (click)="browser.enable()">{{ t('notifications.browserEnable') }}</button>
+      </div>
+    } @else if (browser.permission() === 'denied') {
+      <p class="browser blocked">{{ t('notifications.browserBlocked') }}</p>
+    }
 
     @if (state() === 'error' && !items().length) {
       <p class="state" role="alert">
-        Notifications indisponibles. <button type="button" class="link" (click)="load()">Réessayer</button>
+        {{ t('notifications.unavailable') }} <button type="button" class="link" (click)="load()">{{ t('common.retry') }}</button>
       </p>
     } @else if (state() === 'loading' && !items().length) {
-      <p class="state" role="status">Chargement…</p>
+      <p class="state" role="status">{{ t('common.loading') }}</p>
     } @else {
       <ul>
         @for (n of items(); track n.id) {
@@ -34,17 +43,17 @@
               <span class="text">
                 <b>{{ n.title }}</b>
                 @if (n.body) {<span>{{ n.body }}</span>}
-                <small>{{ ago(n.created_at) }}@if (!n.read) {<span class="sr"> · non lue</span>}</small>
+                <small>{{ ago(n.created_at) }}@if (!n.read) {<span class="sr"> · {{ t('notifications.unreadTag') }}</span>}</small>
               </span>
             </button>
           </li>
         } @empty {
-          <li class="state">Rien de nouveau pour l’instant.</li>
+          <li class="state">{{ t('notifications.empty') }}</li>
         }
       </ul>
       @if (more()) {
         <button type="button" class="link more" [disabled]="state() === 'loading'" (click)="loadMore()">
-          {{ state() === 'loading' ? 'Chargement…' : 'Voir plus' }}
+          {{ state() === 'loading' ? t('common.loading') : t('common.seeMore') }}
         </button>
       }
     }

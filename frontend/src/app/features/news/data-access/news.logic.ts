@@ -1,3 +1,5 @@
+import { tNews } from '../news.i18n';
+import { locale } from '../../../core/i18n';
 export type NewsCategory = 'actions' | 'evenements' | 'temoignages' | 'conseils';
 
 export interface NewsItem {
@@ -14,11 +16,11 @@ export interface NewsItem {
 }
 
 export const CATEGORIES: readonly { id: NewsCategory | 'tous'; label: string; icon: string }[] = [
-  { id: 'tous', label: 'Tous les articles', icon: 'menu' },
-  { id: 'actions', label: 'Nos actions', icon: 'sustainability' },
-  { id: 'evenements', label: 'Événements', icon: 'calendar' },
-  { id: 'temoignages', label: 'Témoignages', icon: 'volunteers' },
-  { id: 'conseils', label: 'Conseils', icon: 'heart' },
+  { id: 'tous', get label() { return tNews('nw.all'); }, icon: 'menu' },
+  { id: 'actions', get label() { return tNews('nw.actions'); }, icon: 'sustainability' },
+  { id: 'evenements', get label() { return tNews('nw.events'); }, icon: 'calendar' },
+  { id: 'temoignages', get label() { return tNews('nw.stories'); }, icon: 'volunteers' },
+  { id: 'conseils', get label() { return tNews('nw.tips'); }, icon: 'heart' },
 ];
 
 export const PAGE_SIZE = 6;
@@ -28,7 +30,7 @@ export function categoryLabel(c: NewsCategory) {
 }
 
 export function frenchDate(iso: string) {
-  return new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** Events are labelled by when they happen relative to today, so demo dates are never presented as upcoming by mistake. */

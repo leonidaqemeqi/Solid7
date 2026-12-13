@@ -1,12 +1,12 @@
 <main>
-  <app-page-header title="Base de données" description="Accès avancé à toutes les tables. Pour le travail courant, utilisez les rubriques du menu. Les mots de passe et jetons ne sont jamais affichés ; chaque modification est enregistrée."></app-page-header>
+  <app-page-header [title]="tx('da.title')" [description]="tx('da.description')"></app-page-header>
 
   <div class="layout">
-    <nav class="card tables" aria-label="Tables">
-      <label for="table-find" class="sr-only">Chercher une table</label>
-      <input pInputText id="table-find" type="search" placeholder="Chercher une table" [ngModel]="find()" (ngModelChange)="find.set($event)" />
+    <nav class="card tables" [attr.aria-label]="tx('da.tables')">
+      <label for="table-find" class="sr-only">{{ tx('da.find') }}</label>
+      <input pInputText id="table-find" type="search" [placeholder]="tx('da.find')" [ngModel]="find()" (ngModelChange)="find.set($event)" />
       @if (tables.error()) {
-        <p-message severity="error" size="small">Impossible de charger les tables.</p-message>
+        <p-message severity="error" size="small">{{ tx('da.tablesError') }}</p-message>
       } @else if (!tables.hasValue()) {
         <p-skeleton height="24rem" borderRadius=".8rem" />
       } @else {
@@ -22,7 +22,7 @@
             }
           </ul>
         } @empty {
-          <p class="muted">Aucune table ne correspond.</p>
+          <p class="muted">{{ tx('da.noMatch') }}</p>
         }
       }
     </nav>
@@ -32,9 +32,8 @@
         <app-table-view [table]="name" (changed)="tables.reload()" />
       } @else {
         <div class="empty">
-          <h2>Choisissez une table</h2>
-          <p class="muted">Sélectionnez une table à gauche pour consulter, rechercher et modifier ses lignes.
-            Les valeurs soulignées mènent à la ligne liée dans une autre table.</p>
+          <h2>{{ tx('da.choose') }}</h2>
+          <p class="muted">{{ tx('da.chooseText') }}</p>
         </div>
       }
     </section>

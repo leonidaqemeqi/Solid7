@@ -22,7 +22,7 @@ export const routes: Routes = [
         path: accountRoutePaths.coordinator,
         pathMatch: 'full',
         canActivate: [roleGuard('coordinator')],
-        title: 'Tableau de bord | Buby Solidale',
+        title: 'dashboard',
         loadComponent: () =>
           import('./features/coordinator/pages/dashboard/dashboard.component').then(
             (m) => m.DashboardComponent,
@@ -31,7 +31,7 @@ export const routes: Routes = [
       {
         path: accountRoutePaths.coordinatorDonations,
         canActivate: [roleGuard('coordinator')],
-        title: 'Dons et collectes | Buby Solidale',
+        title: 'donations',
         loadComponent: () =>
           import('./features/donations/coordinator-donations/coordinator-donations.component').then(
             (m) => m.CoordinatorDonationsComponent,
@@ -40,117 +40,150 @@ export const routes: Routes = [
       {
         path: accountRoutePaths.coordinatorStocks,
         canActivate: [roleGuard('coordinator')],
-        title: 'Stocks et péremptions | Buby Solidale',
+        title: 'stocks',
         loadComponent: () =>
           import('./features/coordinator/pages/stocks/stocks.component').then((m) => m.StocksComponent),
       },
       {
         path: accountRoutePaths.coordinatorPoints,
         canActivate: [roleGuard('coordinator')],
-        title: 'Points de retrait | Buby Solidale',
+        title: 'points',
         loadComponent: () =>
           import('./features/coordinator/pages/points/points.component').then((m) => m.PointsComponent),
       },
       {
         path: accountRoutePaths.coordinatorDistributions,
         canActivate: [roleGuard('coordinator')],
-        title: 'Distributions | Buby Solidale',
+        title: 'distributions',
         loadComponent: () =>
           import('./features/coordinator/pages/distributions/distributions.component').then((m) => m.DistributionsComponent),
       },
       {
         path: accountRoutePaths.coordinatorVolunteers,
         canActivate: [roleGuard('coordinator')],
-        title: 'Bénévoles | Buby Solidale',
+        title: 'volunteers',
         loadComponent: () =>
           import('./features/coordinator/pages/volunteers/volunteers.component').then((m) => m.VolunteersComponent),
       },
       {
         path: accountRoutePaths.coordinatorReports,
         canActivate: [roleGuard('coordinator')],
-        title: 'Rapport et impact | Buby Solidale',
+        title: 'reports',
         loadComponent: () =>
           import('./features/coordinator/pages/reports/reports.component').then((m) => m.ReportsComponent),
+      },
+      {
+        path: accountRoutePaths.coordinatorAntiWaste,
+        canActivate: [roleGuard('coordinator')],
+        title: 'antiWaste',
+        loadComponent: () =>
+          import('./features/coordinator/pages/anti-waste/anti-waste.component').then((m) => m.AntiWasteComponent),
+      },
+      {
+        path: accountRoutePaths.coordinatorChat,
+        canActivate: [roleGuard('coordinator')],
+        title: 'chat',
+        loadComponent: () =>
+          import('./features/chat/pages/coordinator-chat/coordinator-chat.component').then((m) => m.CoordinatorChatComponent),
+      },
+      {
+        path: accountRoutePaths.donorChat,
+        canActivate: [roleGuard('donor')],
+        title: 'writeToUs',
+        loadComponent: () => import('./features/chat/pages/member-chat/member-chat.component').then((m) => m.MemberChatComponent),
+      },
+      {
+        path: accountRoutePaths.volunteerChat,
+        canActivate: [roleGuard('volunteer')],
+        title: 'writeToUs',
+        loadComponent: () => import('./features/chat/pages/member-chat/member-chat.component').then((m) => m.MemberChatComponent),
+      },
+      {
+        path: accountRoutePaths.coordinatorAiReview,
+        canActivate: [roleGuard('coordinator')],
+        title: 'aiReview',
+        loadComponent: () =>
+          import('./features/coordinator/pages/ai-review/ai-review.component').then((m) => m.AiReviewComponent),
       },
       {
         path: accountRoutePaths.admin,
         pathMatch: 'full',
         canActivate: [roleGuard('administrator')],
-        title: 'Back-office | Buby Solidale',
+        title: 'backOffice',
         loadComponent: () => import('./features/admin/pages/overview/overview.component').then((m) => m.OverviewComponent),
       },
       {
         path: accountRoutePaths.adminUsers,
         canActivate: [roleGuard('administrator')],
-        title: 'Utilisateurs | Buby Solidale',
+        title: 'users',
         loadComponent: () => import('./features/admin/pages/users/users.component').then((m) => m.UsersComponent),
       },
       {
         path: accountRoutePaths.adminRoles,
         canActivate: [roleGuard('administrator')],
-        title: 'Rôles et permissions | Buby Solidale',
+        title: 'roles',
         loadComponent: () => import('./features/admin/pages/roles/roles.component').then((m) => m.RolesComponent),
       },
       {
         path: accountRoutePaths.adminAudit,
         canActivate: [roleGuard('administrator')],
-        title: 'Journal d’audit | Buby Solidale',
+        title: 'audit',
         loadComponent: () => import('./features/admin/pages/audit/audit.component').then((m) => m.AuditComponent),
       },
       {
         path: accountRoutePaths.adminData,
         canActivate: [roleGuard('administrator')],
-        title: 'Base de données | Buby Solidale',
+        title: 'database',
         loadComponent: () => import('./features/admin/pages/data/data.component').then((m) => m.DataComponent),
       },
       {
         path: accountRoutePaths.adminArea,
         canActivate: [roleGuard('administrator')],
-        title: 'Back-office | Buby Solidale',
+        title: 'backOffice',
         loadComponent: () => import('./features/admin/pages/area/area.component').then((m) => m.AreaComponent),
       },
       {
         path: accountRoutePaths.adminTable,
         canActivate: [roleGuard('administrator')],
-        title: 'Base de données | Buby Solidale',
+        title: 'database',
         loadComponent: () => import('./features/admin/pages/data/data.component').then((m) => m.DataComponent),
       },
       {
         path: accountRoutePaths.coordinatorSettings,
         canActivate: [roleGuard('coordinator')],
-        title: 'Paramètres | Buby Solidale',
+        title: 'settings',
         loadComponent: () =>
           import('./features/coordinator/pages/settings/settings.component').then((m) => m.SettingsComponent),
       },
       {
         path: accountRoutePaths.myDonations,
         canActivate: [roleGuard('donor')],
-        title: 'Mes dons | Buby Solidale',
+        title: 'myDonations',
         loadComponent: () => import('./features/donor/pages/my-donations/my-donations.component').then(m=>m.MyDonationsComponent),
       },
       {
         path: accountRoutePaths.donationJourney,
         canActivate: [roleGuard('donor')],
-        title: 'Suivi de mon don | Buby Solidale',
+        title: 'donationJourney',
         loadComponent: () =>
           import('./features/donor/pages/donation-journey/donation-journey.component').then((m) => m.DonationJourneyComponent),
       },
       {
         path: accountRoutePaths.donorImpact,
         canActivate: [roleGuard('donor')],
-        title: 'Mon impact | Buby Solidale',
+        title: 'myImpact',
         loadComponent: () => import('./features/donor/pages/impact/impact.component').then(m=>m.DonorImpactComponent),
       },
       {
         path: accountRoutePaths.donorDashboard,
         canActivate: [roleGuard('donor')],
-        title: 'Espace donateur | Buby Solidale',
+        title: 'donorSpace',
         loadComponent: () => import('./features/donor/pages/dashboard/dashboard.component').then(m=>m.DonorDashboardComponent),
       },
       {
         path: accountRoutePaths.donor,
         canActivate: [roleGuard('donor', 'coordinator')],
-        title: 'Faire un don | Buby Solidale',
+        title: 'donate',
         loadComponent: () =>
           import('./features/donations/donation-page/donation-page.component').then(
             (m) => m.DonationPageComponent,
@@ -159,25 +192,25 @@ export const routes: Routes = [
       {
         path: accountRoutePaths.impact,
         canActivate: [roleGuard('volunteer')],
-        title: 'Mon impact | Buby Solidale',
+        title: 'myImpact',
         loadComponent: () => import('./features/volunteer/pages/impact/impact.component').then(m=>m.ImpactComponent),
       },
       {
         path: accountRoutePaths.bookings,
         canActivate: [roleGuard('volunteer')],
-        title: 'Mes réservations | Buby Solidale',
+        title: 'bookings',
         loadComponent: () => import('./features/volunteer/pages/bookings/bookings.component').then(m=>m.BookingsComponent),
       },
       {
         path: accountRoutePaths.missions,
         canActivate: [roleGuard('volunteer')],
-        title: 'Missions disponibles | Buby Solidale',
+        title: 'missions',
         loadComponent: () => import('./features/volunteer/pages/missions/missions.component').then(m=>m.MissionsComponent),
       },
       {
         path: accountRoutePaths.volunteer,
         canActivate: [roleGuard('volunteer')],
-        title: 'Espace bénévole | Buby Solidale',
+        title: 'volunteerSpace',
         loadComponent: () =>
           import('./features/volunteer/pages/volunteer-home/volunteer-home.component').then(
             (m) => m.VolunteerHomeComponent,
@@ -185,7 +218,7 @@ export const routes: Routes = [
       },
       {
         path: accountRoutePaths.profile,
-        title: 'Mon profil | Buby Solidale',
+        title: 'profile',
         loadComponent: () =>
           import('./features/account/profile-page/profile-page.component').then(
             (m) => m.ProfilePageComponent,
@@ -197,11 +230,11 @@ export const routes: Routes = [
     path: '',
     component: PublicLayoutComponent,
     children: [
-      { path: accountRoutePaths.login, title: 'Connexion | Buby Solidale', loadComponent: accountPage },
+      { path: accountRoutePaths.login, title: 'login', loadComponent: accountPage },
       {
         path: accountRoutePaths.register,
         data: { register: true },
-        title: 'Inscription | Buby Solidale',
+        title: 'register',
         loadComponent: accountPage,
       },
       {
@@ -232,7 +265,7 @@ export const routes: Routes = [
       },
       {
         path: siteRoutePaths.demo,
-        title: 'Espace démo | Buby Solidale',
+        title: 'demo',
         loadComponent: () => import('./features/demo/demo-page/demo-page.component').then((m) => m.DemoPageComponent),
       },
       { path: '**', redirectTo: '' },

@@ -1,3 +1,4 @@
+import { tAbout } from '../../about.i18n';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import { SectionBadgeComponent } from '../../../../shared/ui/section-badge/section-badge.component';
@@ -11,6 +12,7 @@ import { aboutValues } from '../../data/about.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutValuesComponent {
+  protected readonly tx = tAbout;
   protected readonly values = aboutValues;
   protected readonly active = signal(0);
 

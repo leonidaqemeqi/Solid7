@@ -1,18 +1,17 @@
 <section class="home-needs" id="needs" tabindex="-1" aria-labelledby="needs-title">
   <div class="frame needs-inner">
-    <b-section-badge>Nos besoins actuels</b-section-badge>
+    <b-section-badge>{{ tx('nd.badge') }}</b-section-badge>
     <div class="needs-heading">
-      <h2 id="needs-title">Aidez-nous à répondre aux besoins <span>de la semaine</span></h2>
+      <h2 id="needs-title">{{ tx('nd.title') }} <span>{{ tx('nd.titleAccent') }}</span></h2>
       <p>
-        Chaque contribution, même petite, nous aide à collecter les produits essentiels et à les
-        redistribuer aux familles qui en ont le plus besoin.
+        {{ tx('nd.lead') }}
       </p>
       <button type="button" class="button button--outline" (click)="showNeeds()">
-        Voir tous les besoins <app-icon class="arrow" name="arrow" />
+        {{ tx('nd.all') }} <app-icon class="arrow" name="arrow" />
       </button>
     </div>
 
-    <div class="needs-carousel" role="group" aria-label="Collectes de la semaine">
+    <div class="needs-carousel" role="group" [attr.aria-label]="tx('nd.week')">
       <div class="needs-track" id="needs-track">
         @for (need of orderedNeeds(); track need.title) {
           <b-need-card [need]="need" (contribute)="dialogs.donate($event)" />
@@ -21,7 +20,7 @@
       <button
         class="round carousel-arrow previous"
         type="button"
-        aria-label="Collecte précédente"
+        [attr.aria-label]="tx('nd.prev')"
         aria-controls="needs-track"
         (click)="move(-1)"
       >
@@ -30,13 +29,13 @@
       <button
         class="round carousel-arrow next"
         type="button"
-        aria-label="Collecte suivante"
+        [attr.aria-label]="tx('nd.next')"
         aria-controls="needs-track"
         (click)="move(1)"
       >
         <app-icon name="chevron-right" />
       </button>
-      <div class="carousel-dots" role="group" aria-label="Choisir la première collecte affichée">
+      <div class="carousel-dots" role="group" [attr.aria-label]="tx('nd.first')">
         @for (need of needs(); track need.title; let index = $index) {
           <button
             type="button"

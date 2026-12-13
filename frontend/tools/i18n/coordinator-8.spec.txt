@@ -1,0 +1,5 @@
+# feature: coordinator
+@ pages/volunteers/volunteers.component.ts
+R summary: 'Action refusée', detail: typeof d === 'string' ? d : 'Réessayez.' >>> summary: TX('vo.refused'), detail: typeof d === 'string' ? d : TX('vo.tryAgain')
+K vo.refused | Action refusée | Azione rifiutata | Action refused
+K vo.tryAgain | Réessayez. | Riprova. | Try again.

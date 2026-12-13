@@ -42,9 +42,9 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <b-brand [light]="true" />
-        <p>Moins de gaspillage.<br />Plus de solidarité.</p>
+        <p>{{ t('footer.tagline1') }}<br />{{ t('footer.tagline2') }}</p>
         <div class="footer-social">
-          <h2>Suivez-nous</h2>
+          <h2>{{ t('footer.follow') }}</h2>
           <div class="socials">
             @for (profile of organization.social; track profile.label) {
               <a [href]="profile.url" [attr.aria-label]="profile.label"
@@ -53,7 +53,7 @@
             } @empty {
               <button
                 type="button"
-                aria-label="Réseaux sociaux de Buby Solidale"
+                [attr.aria-label]="t('footer.socials')"
                 (click)="dialogs.show('social')"
               >
                 @for (profile of socials; track profile.icon) {
@@ -66,7 +66,7 @@
       </div>
 
       <nav class="footer-column" aria-labelledby="footer-links">
-        <h2 id="footer-links">Liens utiles</h2>
+        <h2 id="footer-links">{{ t('footer.useful') }}</h2>
         <ul class="footer-links">
           @for (item of useful; track item.label) {
             <li><b-site-link [destination]="item" /></li>
@@ -75,7 +75,7 @@
       </nav>
 
       <div class="footer-column footer-participation">
-        <h2>S’impliquer</h2>
+        <h2>{{ t('footer.getInvolved') }}</h2>
         <ul class="footer-opportunities">
           @for (item of opportunities; track item.label) {
             <li>
@@ -94,31 +94,31 @@
       </div>
 
       <div class="footer-column footer-contact">
-        <h2>Contact</h2>
+        <h2>{{ t('footer.contact') }}</h2>
         <address>
           <button type="button" (click)="dialogs.show('contact')">
             <span class="contact-icon"><app-icon name="pin" /></span>
-            <span><strong>Adresse</strong>{{ organization.city }}</span>
+            <span><strong>{{ t('footer.address') }}</strong>{{ organization.city }}</span>
           </button>
           <a [href]="'mailto:' + organization.email">
             <span class="contact-icon"><app-icon name="mail" /></span>
-            <span><strong>E-mail</strong>{{ organization.email }}</span>
+            <span><strong>{{ t('footer.email') }}</strong>{{ organization.email }}</span>
           </a>
           <a [href]="organization.phoneHref">
             <span class="contact-icon"><app-icon name="phone" /></span>
-            <span><strong>Téléphone</strong>{{ organization.phone }}</span>
+            <span><strong>{{ t('footer.phone') }}</strong>{{ organization.phone }}</span>
           </a>
         </address>
       </div>
     </div>
 
     <div class="footer-end">
-      <p>© 2026 {{ organization.name }}. Tous droits réservés.</p>
+      <p>© 2026 {{ organization.name }}. {{ t('footer.rights') }}</p>
       <div class="footer-legal">
         <button type="button" (click)="dialogs.show('privacy')">
-          Politique de confidentialité
+          {{ t('footer.privacy') }}
         </button>
-        <button type="button" (click)="dialogs.show('legal')">Mentions légales</button>
+        <button type="button" (click)="dialogs.show('legal')">{{ t('footer.legal') }}</button>
       </div>
     </div>
   </div>

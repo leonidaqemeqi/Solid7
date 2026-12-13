@@ -1,0 +1,91 @@
+main{max-width:1500px;margin:auto;padding:0 clamp(1rem,1.7vw,1.8rem) 2rem;display:flex;flex-direction:column;gap:var(--grid-gap);container-type:inline-size}
+:host ::ng-deep .notice .p-message-text{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+
+.shell{display:grid;grid-template-columns:minmax(17rem,21rem) minmax(0,1fr);height:min(76vh,50rem);min-height:32rem;
+  background:var(--white);border:1px solid var(--border-soft);border-radius:1.3rem;box-shadow:var(--shadow-card);overflow:hidden}
+.shell.has-thread.info-open{grid-template-columns:minmax(17rem,21rem) minmax(0,1fr) 18.5rem}
+.shell>section,.shell>aside{min-width:0;min-height:0;display:flex;flex-direction:column}
+
+h2{margin:0;font-size:1.05rem;color:var(--dark);display:flex;align-items:center;gap:.5rem}
+h3{margin:0;font-size:1rem;color:var(--dark)}
+h4{margin:0 0 .35rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)}
+small{font-size:.74rem;color:var(--text-muted)}
+
+/* list */
+.list{border-right:1px solid var(--border-soft)}
+.list header{padding:1.05rem 1.1rem .4rem}
+.tools{display:flex;flex-direction:column;gap:.6rem;padding:.4rem 1.1rem .8rem;border-bottom:1px solid var(--border-soft)}
+.tools p-iconfield,.tools input{width:100%}
+.tools p-inputicon{display:flex;align-items:center;--app-icon-size:1rem;color:var(--text-muted)}
+:host ::ng-deep .filter{display:flex;width:100%}
+:host ::ng-deep .filter .p-togglebutton{flex:1}
+.list ul{list-style:none;margin:0;padding:.35rem;overflow-y:auto;flex:1}
+.ghost{display:flex;gap:.7rem;align-items:center;padding:.7rem}
+.ghost div{flex:1;display:grid;gap:.4rem}
+.none{padding:1.2rem;color:var(--text-muted);font-size:.88rem;text-align:center}
+.conv{display:flex;gap:.75rem;width:100%;align-items:center;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  background:transparent;border:0;border-radius:.9rem;padding:.65rem .7rem;transition:background .12s}
+.conv:hover{background:var(--surface-sunken)}
+.conv.active{background:var(--pale)}
+.conv:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.who{position:relative;flex:none}
+:host ::ng-deep .who .p-avatar,:host ::ng-deep .thread header .p-avatar,:host ::ng-deep .profile .p-avatar{background:var(--pale);color:var(--dark);font-weight:750}
+:host ::ng-deep .p-avatar img{object-fit:cover}
+.role{position:absolute;right:-1px;bottom:-1px;width:.8rem;height:.8rem;border-radius:50%;border:2px solid var(--white);background:var(--green)}
+.role[data-role=donor]{background:var(--yellow)}
+.text{flex:1;min-width:0;display:grid;gap:.15rem}
+.line{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
+.line strong{font-size:.9rem;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.last{font-size:.8rem;color:var(--text-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv.unread .last{color:var(--ink);font-weight:650}
+:host ::ng-deep .line .p-badge{background:var(--dark);min-width:1.3rem;height:1.3rem;font-size:.7rem;line-height:1.3rem}
+
+/* thread */
+.thread header{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;border-bottom:1px solid var(--border-soft)}
+.title{flex:1;min-width:0}
+.title h2{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--text-soft);--app-icon-size:1.15rem}
+.icon-btn.on{background:var(--pale);color:var(--dark)}
+.back{display:none}
+app-chat-thread{flex:1;min-height:0}
+.placeholder{margin:auto;max-width:24rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:2rem}
+.placeholder p{margin:0;color:var(--text-soft);font-size:.9rem;line-height:1.5}
+.bubble-icon{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:1.2rem;background:var(--pale);color:var(--dark);--app-icon-size:1.7rem}
+
+/* details */
+.info{border-left:1px solid var(--border-soft);overflow-y:auto;padding:1.2rem 1.1rem;gap:1.1rem}
+.profile{display:flex;flex-direction:column;align-items:center;gap:.45rem;text-align:center;padding-bottom:1rem;border-bottom:1px solid var(--border-soft)}
+.block{padding-bottom:1rem;border-bottom:1px solid var(--border-soft)}
+.switch{display:flex;align-items:center;gap:.6rem;padding:.35rem 0;font-size:.86rem;--app-icon-size:1rem;color:var(--text-soft)}
+.switch span{flex:1}
+.note{display:block;margin-top:.3rem;line-height:1.4}
+:host ::ng-deep .info .p-tablist-tab-list{background:var(--surface-sunken);border-radius:.8rem;padding:.25rem;border:0}
+:host ::ng-deep .info .p-tab{flex:1;justify-content:center;border:0;border-radius:.6rem;padding:.45rem .5rem;font-size:.82rem}
+:host ::ng-deep .info .p-tab-active{background:var(--white);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+:host ::ng-deep .info .p-tablist-active-bar{display:none}
+:host ::ng-deep .info .p-tabpanels{padding:.7rem 0 0}
+.analysis{display:flex;align-items:center;gap:.5rem;padding:.55rem .4rem;border-radius:.7rem;text-decoration:none;color:inherit;--app-icon-size:.9rem}
+.analysis:hover{background:var(--surface-sunken)}
+.intent{flex:1;min-width:0;font-size:.84rem;font-weight:650;color:var(--dark);line-height:1.3}
+:host ::ng-deep .analysis .p-tag{font-size:.66rem;padding:.05rem .45rem}
+.muted{color:var(--text-muted);font-size:.85rem;margin:.4rem 0}
+.muted.small{font-size:.76rem;line-height:1.4;margin-top:.7rem}
+dl{margin:0;display:grid;gap:.55rem}
+dl div{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem}
+dt{color:var(--text-muted)}
+dd{margin:0;font-weight:650;color:var(--dark)}
+.wide{width:100%;justify-content:center;gap:.4rem;--app-icon-size:1rem}
+
+/* narrower screens: the details panel goes first, then one column at a time */
+@container (max-width: 1180px){
+  .shell{position:relative}
+  .shell.has-thread.info-open{grid-template-columns:minmax(16rem,19rem) minmax(0,1fr)}
+  .shell.has-thread.info-open .info{position:absolute;right:0;top:0;bottom:0;width:min(19rem,88%);background:var(--white);
+    box-shadow:-12px 0 30px rgb(0 0 0 / .1);z-index:3}
+}
+@container (max-width: 760px){
+  .shell,.shell.has-thread.info-open{grid-template-columns:1fr}
+  .shell.has-thread .list{display:none}
+  .shell:not(.has-thread) .thread{display:none}
+  .back{display:grid}
+}

@@ -5,24 +5,24 @@
     <span class="tags">
       <p-tag [value]="status().label" [severity]="status().severity" [rounded]="true" />
       @for (m of missing(); track m.label) {
-        <p-tag [value]="'Manque : ' + m.label" severity="warn" [rounded]="true" />
+        <p-tag [value]="tx('pt.missing', { what: m.label })" severity="warn" [rounded]="true" />
       }
     </span>
     <strong class="name">{{ p.nome }}</strong>
     <span class="where"><app-icon name="pin" /> {{ p.quartiere }}, Torino</span>
-    <span class="cap"><b>Capacité</b> {{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }} · {{ kg(p.capacita_libera_kg) }} libres</span>
-    <span class="bar" role="img" [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', à recevoir ' + kg(p.in_arrivo_kg)">
+    <span class="cap"><b>{{ tx('pt.capacity') }}</b> {{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }} · {{ tx('pt.free', { kg: kg(p.capacita_libera_kg) }) }}</span>
+    <span class="bar" role="img" [attr.aria-label]="tx('pt.barCard', { stock: kg(p.stock_kg), incoming: kg(p.in_arrivo_kg) })">
       <i class="in-stock" [style.width.%]="bar().stock"></i><i class="incoming" [style.width.%]="bar().incoming"></i>
     </span>
     <span class="stats">
-      <span><app-icon name="donation-boxes" /><b>{{ kg(p.stock_kg) }}</b> en stock</span>
-      <span><app-icon name="transportation" /><b>{{ kg(p.in_arrivo_kg) }}</b> à recevoir</span>
-      <span><app-icon name="families" /><b>{{ p.famiglie_assistite }}</b> familles</span>
-      <span><app-icon name="volunteers" /><b>{{ shifts().covered }} / {{ shifts().total }}</b> créneaux</span>
+      <span><app-icon name="donation-boxes" /><b>{{ kg(p.stock_kg) }}</b> {{ tx('pt.inStock') }}</span>
+      <span><app-icon name="transportation" /><b>{{ kg(p.in_arrivo_kg) }}</b> {{ tx('pt.toReceive') }}</span>
+      <span><app-icon name="families" /><b>{{ p.famiglie_assistite }}</b> {{ tx('pt.families') }}</span>
+      <span><app-icon name="volunteers" /><b>{{ shifts().covered }} / {{ shifts().total }}</b> {{ tx('pt.slots') }}</span>
     </span>
     <span class="team">
-      <app-avatar-stack [people]="p.equipe ?? []" size="xs" label="Équipe du point" empty="Pas encore d’équipe cette semaine" />
-      @if (p.equipe?.length) { <small>{{ p.equipe!.length }} membre{{ p.equipe!.length > 1 ? 's' : '' }} cette semaine</small> }
+      <app-avatar-stack [people]="p.equipe ?? []" size="xs" [label]="tx('pt.team')" [empty]="tx('pt.noTeam')" />
+      @if (p.equipe?.length) { <small>{{ tx('pt.members', { n: p.equipe!.length }) }}</small> }
     </span>
   </span>
   <span class="go" aria-hidden="true"><app-icon name="chevron-right" /></span>

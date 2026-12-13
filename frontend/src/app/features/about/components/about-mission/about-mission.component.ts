@@ -1,3 +1,4 @@
+import { tAbout } from '../../about.i18n';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
@@ -12,19 +13,20 @@ import { missionGoals } from '../../data/about.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutMissionComponent {
+  protected readonly tx = tAbout;
   private readonly dialogs = inject(DialogService);
   protected readonly goals = missionGoals;
 
   protected play(): void {
     this.dialogs.open({
-      title: 'Notre mission en images',
-      text: 'Découvrez comment Buby Solidale récupère et redistribue les excédents alimentaires à Torino.',
+      title: tAbout('am.dlgTitle'),
+      text: tAbout('am.dlgText'),
       video: {
         source: 'media/notre-impact.webm',
         poster: 'images/hero-small.webp',
         captions: 'media/notre-impact.fr.vtt',
       },
-      links: [{ label: 'Voir nos résultats', section: 'impact' }],
+      links: [{ get label() { return tAbout('am.results'); }, section: 'impact' }],
     });
   }
 }

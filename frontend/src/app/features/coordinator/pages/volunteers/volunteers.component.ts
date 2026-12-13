@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tCoordinator } from '../../coordinator.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { UserAvatarComponent } from '../../../../shared/ui/user-avatar/user-avatar.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
@@ -34,6 +36,7 @@ const shiftDay = (base: string, days: number) => new Date(Date.parse(base + 'T12
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VolunteersComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(VolunteersService);
   private readonly donations = inject(CoordinatorDonationsService);
   private readonly toast = inject(MessageService);
@@ -50,9 +53,9 @@ export class VolunteersComponent {
   protected readonly planning = signal(false);
 
   protected readonly filters: { label: string; value: ShiftFilter }[] = [
-    { label: 'À pourvoir', value: 'open' },
-    { label: 'À valider', value: 'todo' },
-    { label: 'Tous', value: 'all' },
+    { get label() { return tCoordinator('pt.open'); }, value: 'open' },
+    { get label() { return tCoordinator('db.toApprove'); }, value: 'todo' },
+    { get label() { return tCoordinator('vo.all'); }, value: 'all' },
   ];
   protected readonly pointOptions = computed(() => this.points().map((p) => ({ label: p.nome, value: p.id_punto })));
   protected readonly summary = computed(() => planningSummary(this.shifts(), this.roster(), this.today));
@@ -90,21 +93,21 @@ export class VolunteersComponent {
 
   protected created(s: PlannedShift) {
     this.planning.set(false);
-    this.notify('Créneau planifié', `${s.mansione} · ${this.date(s.data_turno)} · ${s.fascia_oraria}`);
+    this.notify(tCoordinator('vo.planned'), `${s.mansione} · ${this.date(s.data_turno)} · ${s.fascia_oraria}`);
     if (s.stato === 'SCOPERTO') this.filter.set('open');
     this.load(true);
   }
 
   protected assign(s: PlannedShift, volunteerId: number) {
-    this.run(s, this.api.assign(s.id_turno, volunteerId), (r) => `${r.volontario} · ${r.mansione}`, 'Bénévole affecté');
+    this.run(s, this.api.assign(s.id_turno, volunteerId), (r) => `${r.volontario} · ${r.mansione}`, tCoordinator('vo.assigned'));
   }
 
   protected complete(s: PlannedShift) {
-    this.run(s, this.api.complete(s.id_turno), (r) => `${r.volontario} · ${r.ore_verificate} h validées`, 'Présence validée');
+    this.run(s, this.api.complete(s.id_turno), (r) => `${r.volontario} · ` + tCoordinator('vo.hoursValidated', { h: r.ore_verificate + ' h' }), tCoordinator('vo.attended'));
   }
 
   protected cancel(s: PlannedShift) {
-    this.run(s, this.api.cancel(s.id_turno), (r) => `${r.mansione} · ${this.date(r.data_turno)}`, 'Créneau annulé');
+    this.run(s, this.api.cancel(s.id_turno), (r) => `${r.mansione} · ${this.date(r.data_turno)}`, tCoordinator('vo.shiftCancelled'));
   }
 
   private run(s: PlannedShift, call: Observable<PlannedShift>, detail: (r: PlannedShift) => string, summary: string) {
@@ -118,7 +121,7 @@ export class VolunteersComponent {
       error: (e: { error?: { detail?: unknown } }) => {
         this.busyId.set(null);
         const d = e.error?.detail;
-        this.toast.add({ severity: 'error', summary: 'Action refusée', detail: typeof d === 'string' ? d : 'Réessayez.' });
+        this.toast.add({ severity: 'error', summary: tCoordinator('vo.refused'), detail: typeof d === 'string' ? d : tCoordinator('vo.tryAgain') });
         this.load(true);
       },
     });
@@ -129,11 +132,11 @@ export class VolunteersComponent {
   }
 
   protected date(d: string) {
-    const label = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00'));
-    return d === this.today ? "Aujourd’hui · " + label : label;
+    const label = new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00'));
+    return d === this.today ? tCoordinator('vo.todayPrefix', { label }) : label;
   }
 
   protected hours(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' h';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' h';
   }
 }

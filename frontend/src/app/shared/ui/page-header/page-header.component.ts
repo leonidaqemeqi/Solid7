@@ -1,3 +1,4 @@
+import { tCore } from '../../../core/i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
@@ -20,6 +21,7 @@ import { AccountService } from '../../../core/services/account.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageHeaderComponent {
+  protected readonly tCore = tCore;
   private readonly router = inject(Router);
   private readonly accounts = inject(AccountService);
   readonly title = input.required<string>();

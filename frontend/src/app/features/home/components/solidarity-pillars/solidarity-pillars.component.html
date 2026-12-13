@@ -1,4 +1,4 @@
-<ul class="promise-band" aria-label="Les piliers de notre mission">
+<ul class="promise-band" [attr.aria-label]="tx('sp.label')">
   @for (pillar of items(); track pillar.title) {
     <li>
       <span class="bubble"><app-icon [name]="pillar.icon" /></span

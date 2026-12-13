@@ -2,12 +2,12 @@
   <header>
     <app-icon [name]="available() ? 'community' : 'food-collection'" size="lg" />
     <div>
-      <h2>{{ available() ? 'Missions disponibles' : 'Mes réservations' }}</h2>
+      <h2>{{ available() ? tx('sl.available') : tx('bo.title') }}</h2>
       <p>
         {{
           available()
-            ? 'Les occasions de participer à Torino.'
-            : 'Vos prochains créneaux confirmés.'
+            ? tx('sl.availableLead')
+            : tx('sl.bookedLead')
         }}
       </p>
     </div>
@@ -31,19 +31,19 @@
       </summary>
       <p class="detail">
         {{ s.district }} · {{ s.duration }} h ·
-        {{ available() ? 'Créneau disponible' : 'Réservation confirmée' }}
+        {{ available() ? tx('sl.free') : tx('sl.confirmed') }}
       </p>
     </details>
   } @empty {
     <p class="empty">
       {{
-        available() ? 'Aucune mission disponible pour le moment.' : 'Aucune réservation à venir.'
+        available() ? tx('sl.noMissions') : tx('sl.noBookings')
       }}
     </p>
   }
   @if (shifts().length > 3) {
     <button type="button" (click)="all.set(!all())">
-      {{ all() ? 'Réduire' : 'Voir les ' + shifts().length + ' créneaux' }}
+      {{ all() ? tx('ac.less') : tx('sl.seeAll', { n: shifts().length }) }}
     </button>
   }
 </section>

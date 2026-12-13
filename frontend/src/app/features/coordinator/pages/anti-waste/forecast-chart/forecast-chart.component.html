@@ -1,0 +1,28 @@
+<div class="top">
+  <ul class="legend" [attr.aria-label]="tx('fc.legend')" [class]="measure()">
+    <li><i class="solid"></i>{{ tx('fc.observed') }}</li>
+    <li><i class="dashed"></i>{{ tx('fc.forecast') }}</li>
+    <li><i class="band"></i>{{ tx('fc.band') }}</li>
+  </ul>
+  <button type="button" class="link" (click)="showTable.set(!showTable())" [attr.aria-expanded]="showTable()">
+    {{ showTable() ? tx('common.showChart') : tx('common.showData') }}
+  </button>
+</div>
+
+@if (showTable()) {
+  <p-table [value]="rows()" class="b-table b-table--compact" [paginator]="rows().length > 8" [rows]="8" [tableStyle]="{ 'min-width': '22rem' }">
+    <ng-template #caption><span class="sr">{{ tx('fc.caption', { label: label() }) }}</span></ng-template>
+    <ng-template #header>
+      <tr><th>{{ tx('fc.weekTo') }}</th><th></th><th class="num">{{ label() }}</th><th class="num">{{ tx('fc.range') }}</th></tr>
+    </ng-template>
+    <ng-template #body let-p>
+      <tr>
+        <td>{{ day(p.fine) }}</td><td>{{ p.forecast ? tx('fc.planned') : tx('fc.observed') }}</td>
+        <td class="num">{{ kg(p.kg) }}</td><td class="num">{{ p.forecast ? kg(p.min) + ' – ' + kg(p.max) : '' }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+} @else {
+  <p-chart type="line" [data]="chart().data" [options]="chart().options" [plugins]="plugins()" height="15rem"
+    [ariaLabel]="tx('fc.aria', { label: label(), past: series().storico.length, ahead: series().previsione.length })" />
+}

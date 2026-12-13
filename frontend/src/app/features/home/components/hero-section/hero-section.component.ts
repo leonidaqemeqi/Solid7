@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DialogService } from '../../../../core/services/dialog.service';
@@ -14,20 +15,21 @@ import { SolidarityPillarsComponent } from '../solidarity-pillars/solidarity-pil
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroSectionComponent {
+  protected readonly tx = tHome;
   protected readonly dialogs = inject(DialogService);
   protected readonly highlights = heroHighlights;
   protected readonly pillars = solidarityPillars;
 
   protected playImpact(): void {
     this.dialogs.open({
-      title: 'Voir notre impact',
-      text: 'Notre mission en images : récupérer les surplus, les redistribuer à Torino et agir ensemble contre le gaspillage.',
+      title: tHome('he.play'),
+      text: tHome('he.playText'),
       video: {
         source: 'media/notre-impact.webm',
         poster: 'images/hero-small.webp',
         captions: 'media/notre-impact.fr.vtt',
       },
-      links: [{ label: 'Découvrir nos résultats', section: 'impact' }],
+      links: [{ get label() { return tHome('he.results'); }, section: 'impact' }],
     });
   }
 }

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import { deliveryLine, initials, stepViews, when } from './journey.logic';
 import type { DonationJourney } from './journey.model';
 
@@ -65,3 +66,7 @@ describe('helpers', () => {
     expect(deliveryLine({ kg: 1, persone: null, quartiere: null })).toBe('Un foyer — 1 kg');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

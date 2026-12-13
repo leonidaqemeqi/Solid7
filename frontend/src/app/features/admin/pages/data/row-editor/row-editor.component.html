@@ -16,7 +16,7 @@
     <p-message severity="error" size="small" styleClass="wide">{{ error() }}</p-message>
   }
   <div class="buttons">
-    <button pButton type="button" [outlined]="true" severity="secondary" (click)="closed.emit()">Annuler</button>
-    <button pButton type="submit" [loading]="busy()" [disabled]="!(changes() | keyvalue).length">Enregistrer</button>
+    <button pButton type="button" [outlined]="true" severity="secondary" (click)="closed.emit()">{{ tx('common.cancel') }}</button>
+    <button pButton type="submit" [loading]="busy()" [disabled]="!(changes() | keyvalue).length">{{ tx('common.save') }}</button>
   </div>
 </form>

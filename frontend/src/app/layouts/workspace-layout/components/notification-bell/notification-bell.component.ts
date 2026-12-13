@@ -6,8 +6,11 @@ import { badge, timeAgo, tone } from '../../../../core/notifications/notificatio
 import type { AppNotification } from '../../../../core/notifications/notifications.model';
 import { NotificationsService } from '../../../../core/notifications/notifications.service';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
+import { tCore } from '../../../../core/i18n';
+import { BrowserNotifications } from '../../../../core/notifications/browser-notifications';
+import { AccountService } from '../../../../core/services/account.service';
 
-const POLL_MS = 30_000;
+const POLL_MS = 20_000;
 
 /** Header bell: unread badge, and a panel with the latest notifications. */
 @Component({
@@ -25,6 +28,8 @@ export class NotificationBellComponent {
   private readonly api = inject(NotificationsService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly account = inject(AccountService);
+  protected readonly browser = inject(BrowserNotifications);
 
   protected readonly open = signal(false);
   protected readonly unread = signal(0);
@@ -34,17 +39,38 @@ export class NotificationBellComponent {
   protected readonly badge = badge;
   protected readonly ago = timeAgo;
   protected readonly tone = tone;
+  protected readonly t = tCore;
 
   constructor() {
-    // Keep the badge current while the tab is visible.
+    // Keep the badge current, also in a background tab (browsers slow the timer down there) so that new
+    // notifications can pop up in the browser.
     interval(POLL_MS)
       .pipe(
         startWith(0),
-        filter(() => document.visibilityState === 'visible' && !this.open()),
+        filter(() => !this.open()),
         switchMap(() => this.api.count()),
         takeUntilDestroyed(inject(DestroyRef)),
       )
-      .subscribe({ next: (c) => this.unread.set(c.unread), error: () => undefined });
+      .subscribe({ next: (c) => this.counted(c.unread, c.latest), error: () => undefined });
+  }
+
+  private counted(unread: number, latest: number) {
+    this.unread.set(unread);
+    const me = this.account.user()?.id;
+    if (me === undefined) return;
+    const seen = this.browser.seen(me);
+    if (seen === null || latest <= seen) {
+      // First visit on this browser: what is already there is not news.
+      if (seen === null || latest > seen) this.browser.markSeen(me, latest);
+      return;
+    }
+    this.browser.markSeen(me, latest);
+    if (this.browser.permission() !== 'granted') return;
+    this.api.page().subscribe({
+      next: (p) => this.browser.show(p.items.filter((n) => !n.read && n.id > seen), (n) => this.pick(n),
+        (count) => this.t('notifications.browserSummary', { count })),
+      error: () => undefined,
+    });
   }
 
   protected toggle() {

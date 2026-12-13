@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import { emptyActivity } from '../../coordinator/data-access/points.logic';
 import type { CoordinatorOffer, PickupPoint } from './coordinator-donations.model';
 import { categoryLabel, daysLeft, rankPoints, refusalText, stageOf, storageLabel, summary } from './coordinator-donations.logic';
@@ -85,3 +86,7 @@ describe('labels', () => {
     expect(storageLabel('Autre')).toBe('Autre');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

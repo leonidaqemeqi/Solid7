@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import type { Need } from '../../models/food-need.model';
@@ -10,6 +11,7 @@ import type { Need } from '../../models/food-need.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NeedCardComponent {
+  protected readonly tx = tHome;
   readonly need = input.required<Need>();
   readonly contribute = output<Need>();
   protected readonly percentage = computed(() => {

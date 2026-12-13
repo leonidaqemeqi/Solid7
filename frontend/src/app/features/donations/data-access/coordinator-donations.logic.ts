@@ -1,25 +1,26 @@
+import { tDonations } from '../donations.i18n';
 import type { CoordinatorOffer, PickupPoint, RankedPoint, Stage } from './coordinator-donations.model';
 import { storageLabels } from './donation-labels';
 
 type Severity = 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast';
 
 export const STAGES: Record<Stage, { label: string; tab: string; severity: Severity }> = {
-  review: { label: 'À examiner', tab: 'À examiner', severity: 'warn' },
-  assign: { label: 'Accepté · à affecter', tab: 'À affecter', severity: 'info' },
-  planned: { label: 'Collecte planifiée', tab: 'Collectes planifiées', severity: 'success' },
-  stored: { label: 'Stocké ou distribué', tab: 'Stockés et distribués', severity: 'secondary' },
-  refused: { label: 'Refusé', tab: 'Refusés', severity: 'contrast' },
-  expired: { label: 'Expiré', tab: 'Expirés', severity: 'danger' },
+  review: { get label() { return tDonations('st.review'); }, get tab() { return tDonations('st.review'); }, severity: 'warn' },
+  assign: { get label() { return tDonations('st.assign'); }, get tab() { return tDonations('st.assignTab'); }, severity: 'info' },
+  planned: { get label() { return tDonations('st.planned'); }, get tab() { return tDonations('st.plannedTab'); }, severity: 'success' },
+  stored: { get label() { return tDonations('st.stored'); }, get tab() { return tDonations('st.storedTab'); }, severity: 'secondary' },
+  refused: { get label() { return tDonations('st.refused'); }, get tab() { return tDonations('st.refusedTab'); }, severity: 'contrast' },
+  expired: { get label() { return tDonations('st.expired'); }, get tab() { return tDonations('st.expiredTab'); }, severity: 'danger' },
 };
 
 /** Reasons a coordinator can give for refusing an offer (same codes as the API). */
 export const REFUSAL_REASONS: Record<string, string> = {
-  non_conforme: 'Produit non conforme',
-  peremption: 'Date de péremption trop proche',
-  quantite: 'Quantité trop faible',
-  capacite: 'Pas de place dans nos points',
-  injoignable: 'Donateur injoignable',
-  autre: 'Autre raison',
+  get non_conforme() { return tDonations('rf.non_conforme'); },
+  get peremption() { return tDonations('rf.peremption'); },
+  get quantite() { return tDonations('rf.quantite'); },
+  get capacite() { return tDonations('rf.capacite'); },
+  get injoignable() { return tDonations('rf.injoignable'); },
+  get autre() { return tDonations('rf.autre'); },
 };
 
 /** « Raison » or « Raison — note » for a refused offer. */
@@ -107,13 +108,13 @@ const IMAGES: readonly [RegExp, string][] = [
 export const categoryImage = (c: string) => 'images/' + (IMAGES.find(([re]) => re.test(c))?.[1] ?? 'pantry.webp');
 
 const LABELS: Record<string, string> = {
-  'Prodotti da Forno': 'Boulangerie',
-  'Latticini e Formaggi': 'Produits laitiers',
-  'Frutta e Verdura': 'Fruits et légumes',
-  'Scatolame e Legumi': 'Conserves et légumineuses',
-  'Pasta e Cereali': 'Pâtes et céréales',
-  [HYGIENE]: 'Hygiène',
-  'Prodotti Infanzia': 'Enfance',
+  get 'Prodotti da Forno'() { return tDonations('cat.bakery'); },
+  get 'Latticini e Formaggi'() { return tDonations('cat.dairy'); },
+  get 'Frutta e Verdura'() { return tDonations('cat.fruit'); },
+  get 'Scatolame e Legumi'() { return tDonations('cat.tins'); },
+  get 'Pasta e Cereali'() { return tDonations('cat.pasta'); },
+  get [HYGIENE]() { return tDonations('cat.hygiene'); },
+  get 'Prodotti Infanzia'() { return tDonations('cat.baby'); },
 };
 export const categoryLabel = (c: string) => LABELS[c] ?? c;
 /** French label for a stored `deperibilita` value. */

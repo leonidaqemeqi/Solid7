@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { ThresholdSetting } from './settings.model';
 import { capacityFloor, changedThresholds, passwordProblems, passwordScore, pointProblems, thresholdState } from './settings.logic';
 
@@ -26,3 +27,7 @@ describe('settings logic', () => {
     expect([passwordScore(''), passwordScore('abcdefgh'), passwordScore('abcdefghijkl'), passwordScore('Abcdefghijkl-2026!')]).toEqual([0, 1, 2, 4]);
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

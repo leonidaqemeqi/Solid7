@@ -1,3 +1,5 @@
+import { tVolunteer } from '../../volunteer.i18n';
+import { locale } from '../../../../core/i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { AvatarStackComponent } from '../../../../shared/ui/avatar-stack/avatar-stack.component';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -9,6 +11,7 @@ import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.compon
 import {
   categories,
   category,
+  categoryName,
   Mission,
   MissionsService,
   photos,
@@ -21,18 +24,29 @@ import { CalendarComponent } from '../../sections/mission-calendar/calendar.comp
   styleUrl: './missions.component.scss',
 })
 export class MissionsComponent {
+  protected readonly tx = tVolunteer;
   protected readonly accounts = inject(AccountService);
   private api = inject(MissionsService);
   private profiles = inject(ProfileService);
   protected readonly paths = accountPaths;
   protected categories = categories;
   protected category = category;
+  protected categoryName = categoryName;
   protected photos = photos;
   protected rows = signal<Mission[]>([]);
   protected status = signal('loading');
   protected notice = signal('');
   protected busy = signal(0);
-  protected availability = signal('Chargement…');
+  private readonly weekdays = signal<readonly number[] | 'loading' | 'error' | 'restricted'>('loading');
+  protected readonly availability = computed(() => {
+    const d = this.weekdays();
+    if (d === 'loading') return tVolunteer('mi.loadingShort');
+    if (d === 'error') return tVolunteer('mi.availError');
+    if (d === 'restricted') return tVolunteer('mi.restricted');
+    if (!d.length) return tVolunteer('mi.noAvail');
+    const names = tVolunteer('mi.weekdays').split(',');
+    return d.map((n) => names[n - 1]).join(' · ');
+  });
   protected query = signal('');
   protected point = signal('');
   protected day = signal('');
@@ -69,17 +83,10 @@ export class MissionsComponent {
       this.profiles
         .get()
         .subscribe({
-          next: (p) =>
-            this.availability.set(
-              p.weekdays.length
-                ? p.weekdays
-                    .map((d) => ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][d - 1])
-                    .join(' · ')
-                : 'Disponibilités non renseignées',
-            ),
-          error: () => this.availability.set('Disponibilités indisponibles'),
+          next: (p) => this.weekdays.set(p.weekdays),
+          error: () => this.weekdays.set('error'),
         });
-    else this.availability.set('Accès restreint');
+    else this.weekdays.set('restricted');
   }
   protected load() {
     this.status.set('loading');
@@ -103,7 +110,7 @@ export class MissionsComponent {
     this.page.set(1);
   }
   protected date(v: string) {
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat(locale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
@@ -121,7 +128,7 @@ export class MissionsComponent {
         this.busy.set(0);
       },
       error: () => {
-        this.notice.set('Impossible de modifier ce favori.');
+        this.notice.set(tVolunteer('mi.favFailed'));
         this.busy.set(0);
       },
     });
@@ -132,12 +139,12 @@ export class MissionsComponent {
     this.api.book(m.id).subscribe({
       next: () => {
         this.rows.update((r) => r.filter((x) => x.id !== m.id));
-        this.notice.set('Réservation confirmée : ' + m.title + '.');
+        this.notice.set(tVolunteer('mi.booked', { title: m.title }));
         this.confirm.set(0);
         this.busy.set(0);
       },
       error: (e) => {
-        this.notice.set(e.error?.detail || 'Réservation impossible.');
+        this.notice.set(e.error?.detail || tVolunteer('mi.bookFailed'));
         this.confirm.set(0);
         this.busy.set(0);
         this.load();

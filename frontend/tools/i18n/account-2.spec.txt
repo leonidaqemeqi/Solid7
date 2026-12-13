@@ -1,0 +1,90 @@
+# feature: account
+@ data-access/profile-photo.logic.ts
+S pf.badType | Choisissez une image JPEG, PNG ou WebP. | Scegli un’immagine JPEG, PNG o WebP. | Choose a JPEG, PNG or WebP image.
+S pf.tooBig | Image trop lourde : 15 Mo au maximum. | Immagine troppo pesante: massimo 15 MB. | Image too large: 15 MB at most.
+@ profile-page/profile-page.component.ts
+R text:'Membre depuis '+monthYear(p.joined_at) >>> text:TX('pf.since', { date: monthYear(p.joined_at) })
+K pf.since | Membre depuis {date} | Membro dal {date} | Member since {date}
+R   protected readonly days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  protected readonly fields=[
+    ['first_name','Prénom','given-name'],['last_name','Nom de famille','family-name'],
+    ['city','Ville','address-level2'],['country','Pays','country-name'],['phone','Téléphone','tel']
+  ] as const; >>>   protected get days(){ return TX('pf.days').split(','); }
+  protected get fields(){ return [
+    ['first_name',TX('pf.first'),'given-name'],['last_name',TX('pf.last'),'family-name'],
+    ['city',TX('pf.city'),'address-level2'],['country',TX('pf.country'),'country-name'],['phone',TX('pf.phone'),'tel']
+  ] as const; }
+K pf.days | Lundi,Mardi,Mercredi,Jeudi,Vendredi,Samedi,Dimanche | Lunedì,Martedì,Mercoledì,Giovedì,Venerdì,Sabato,Domenica | Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday
+K pf.first | Prénom | Nome | First name
+K pf.last | Nom de famille | Cognome | Last name
+K pf.city | Ville | Città | City
+K pf.country | Pays | Paese | Country
+K pf.phone | Téléphone | Telefono | Phone
+S pf.loadFail | Chargement impossible. | Caricamento impossibile. | Could not load.
+S pf.savedReload | Profil enregistré. Actualisez la page pour mettre à jour l’en-tête. | Profilo salvato. Aggiorna la pagina per aggiornare l’intestazione. | Profile saved. Refresh the page to update the header.
+S pf.saveFail | Échec de l’enregistrement. Vérifiez les champs et réessayez. | Salvataggio non riuscito. Controlla i campi e riprova. | Saving failed. Check the fields and try again.
+S pf.unreadable | Cette image ne peut pas être lue. Essayez une autre image. | Questa immagine non può essere letta. Prova un’altra immagine. | This image cannot be read. Try another one.
+S pf.photoSaved | Photo enregistrée. | Foto salvata. | Photo saved.
+S pf.coverSaved | Couverture enregistrée. | Copertina salvata. | Cover saved.
+S pf.sendFail | Envoi impossible. Réessayez. | Invio impossibile. Riprova. | Upload failed. Try again.
+S pf.photoRemoved | Photo retirée. | Foto rimossa. | Photo removed.
+S pf.coverRemoved | Couverture retirée. | Copertina rimossa. | Cover removed.
+S pf.imageRemoved | Image retirée. | Immagine rimossa. | Image removed.
+S pf.deleteFail | Suppression impossible. Réessayez. | Eliminazione impossibile. Riprova. | Could not remove. Try again.
+@ profile-page/profile-page.component.html
+T pf.title | Mon profil | Il mio profilo | My profile
+R (click)="load()">Réessayer</button> >>> (click)="load()">{{ TX('pf.retry') }}</button>
+K pf.retry | Réessayer | Riprova | Try again
+R <p role="status">Chargement du profil…</p> >>> <p role="status">{{ TX('pf.loading') }}</p>
+K pf.loading | Chargement du profil… | Caricamento del profilo… | Loading profile…
+R [tags]="p.status === 'active' ? ['Compte actif'] : ['Compte suspendu']" >>> [tags]="[p.status === 'active' ? TX('pf.active') : TX('pf.suspended')]"
+K pf.active | Compte actif | Account attivo | Active account
+K pf.suspended | Compte suspendu | Account sospeso | Suspended account
+R [class.disabled]="photoBusy()" title="Changer la couverture"> >>> [class.disabled]="photoBusy()" [title]="TX('pf.changeCover')">
+R {{hasCover() ? 'Changer la couverture' : 'Ajouter une couverture'}} >>> {{hasCover() ? TX('pf.changeCover') : TX('pf.addCover')}}
+K pf.changeCover | Changer la couverture | Cambia la copertina | Change the cover
+K pf.addCover | Ajouter une couverture | Aggiungi una copertina | Add a cover
+R aria-label="Retirer la couverture" title="Retirer la couverture" >>> [attr.aria-label]="TX('pf.removeCover')" [title]="TX('pf.removeCover')"
+K pf.removeCover | Retirer la couverture | Rimuovi la copertina | Remove the cover
+R [title]="hasPhoto() ? 'Changer la photo' : 'Ajouter une photo'" >>> [title]="hasPhoto() ? TX('pf.changePhoto') : TX('pf.addPhoto')"
+R {{hasPhoto() ? 'Changer la photo' : 'Ajouter une photo'}} >>> {{hasPhoto() ? TX('pf.changePhoto') : TX('pf.addPhoto')}}
+K pf.changePhoto | Changer la photo | Cambia la foto | Change the photo
+K pf.addPhoto | Ajouter une photo | Aggiungi una foto | Add a photo
+T pf.editInfo | Modifier mes informations | Modifica le mie informazioni | Edit my details
+R [disabled]="photoBusy()">Retirer la photo</button> >>> [disabled]="photoBusy()">{{ TX('pf.removePhoto') }}</button>
+K pf.removePhoto | Retirer la photo | Rimuovi la foto | Remove the photo
+R {{photoBusy() ? 'Envoi en cours…' : photoMessage() || 'Photo recadrée en carré, couverture en bandeau 3:1. JPEG, PNG ou WebP, visibles par les membres connectés.'}} >>> {{photoBusy() ? TX('pf.sending') : photoMessage() || TX('pf.photoHint')}}
+K pf.sending | Envoi en cours… | Invio in corso… | Uploading…
+K pf.photoHint | Photo recadrée en carré, couverture en bandeau 3:1. JPEG, PNG ou WebP, visibles par les membres connectés. | Foto ritagliata quadrata, copertina a fascia 3:1. JPEG, PNG o WebP, visibili ai membri connessi. | Photo cropped square, cover as a 3:1 banner. JPEG, PNG or WebP, visible to signed-in members.
+T pf.personal | Informations personnelles | Informazioni personali | Personal details
+R <label>Nom affiché<input formControlName="display_name" >>> <label>{{ TX('pf.display') }}<input formControlName="display_name"
+K pf.display | Nom affiché | Nome visualizzato | Display name
+R <label class="wide">Présentation courte<input formControlName="description" >>> <label class="wide">{{ TX('pf.short') }}<input formControlName="description"
+K pf.short | Présentation courte | Presentazione breve | Short introduction
+R <label class="wide">Biographie<textarea rows="3" >>> <label class="wide">{{ TX('pf.bio') }}<textarea rows="3"
+K pf.bio | Biographie | Biografia | Biography
+R <label>Illustration (sans photo)<select formControlName="avatar" >>> <label>{{ TX('pf.illustration') }}<select formControlName="avatar"
+K pf.illustration | Illustration (sans photo) | Illustrazione (senza foto) | Illustration (no photo)
+T pf.initials | Mes initiales | Le mie iniziali | My initials
+T pf.forest | Forêt | Foresta | Forest
+T pf.seedling | Jeune pousse | Germoglio | Seedling
+T pf.harvest | Récolte | Raccolto | Harvest
+R <label>Type de donateur<select formControlName="donor_kind" >>> <label>{{ TX('pf.donorKind') }}<select formControlName="donor_kind"
+K pf.donorKind | Type de donateur | Tipo di donatore | Donor type
+T pf.unset | Non renseigné | Non indicato | Not given
+T pf.individual | Particulier | Privato | Individual
+T pf.corporate | Entreprise | Azienda | Company
+R <label>Disponibilités hebdomadaires<select multiple >>> <label>{{ TX('pf.weekly') }}<select multiple
+K pf.weekly | Disponibilités hebdomadaires | Disponibilità settimanali | Weekly availability
+R <input type="checkbox" formControlName="reminder_emails"> Recevoir les rappels par
+        e-mail</label> >>> <input type="checkbox" formControlName="reminder_emails"> {{ TX('pf.reminders') }}</label>
+K pf.reminders | Recevoir les rappels par e-mail | Ricevi i promemoria via e-mail | Get reminders by e-mail
+R {{busy()?'Enregistrement…':'Enregistrer les modifications'}} >>> {{busy() ? TX('pf.saving') : TX('pf.save')}}
+K pf.saving | Enregistrement… | Salvataggio… | Saving…
+K pf.save | Enregistrer les modifications | Salva le modifiche | Save changes
+R <p role="status">Profil enregistré.</p> >>> <p role="status">{{ TX('pf.saved') }}</p>
+K pf.saved | Profil enregistré. | Profilo salvato. | Profile saved.
+T pf.myPoints | Mes points de retrait | I miei punti di ritiro | My pickup points
+R <p>Aucun point de
+      retrait attribué.</p> >>> <p>{{ TX('pf.noPoints') }}</p>
+K pf.noPoints | Aucun point de retrait attribué. | Nessun punto di ritiro assegnato. | No pickup point assigned.

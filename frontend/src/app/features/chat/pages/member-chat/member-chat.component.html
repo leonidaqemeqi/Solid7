@@ -1,0 +1,62 @@
+<main>
+  <app-page-header [title]="t('member.title')" [description]="t('member.description')" />
+
+  @switch (state()) {
+    @case ('denied') { <p-message severity="warn">{{ t('denied') }}</p-message> }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>{{ t('loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="retry()">{{ t('retry') }}</button>
+      </p-message>
+    }
+    @default {
+      <div class="layout">
+        <section class="chat card">
+          <header>
+            <p-avatar image="brand.svg" shape="circle" size="large" styleClass="brand" />
+            <div>
+              <h2>{{ t('member.team') }}</h2>
+              <small><span class="dot" aria-hidden="true"></span>{{ t('member.teamHint') }}</small>
+            </div>
+          </header>
+          <app-chat-thread [messages]="messages()" me="UTENTE" [loading]="state() === 'loading'" [sending]="sending()"
+            [draft]="draft()" (draftChange)="draft.set($event)" (send)="send($event)">
+            <div empty class="empty">
+              <span class="bubble-icon"><app-icon name="chat" /></span>
+              <h3>{{ t('member.emptyTitle') }}</h3>
+              <p>{{ t('member.emptyText') }}</p>
+              <p class="label">{{ t('member.suggestionsTitle') }}</p>
+              <div class="chips">
+                @for (s of suggestions(); track s) {
+                  <button type="button" class="chip" (click)="draft.set(s)">{{ s }}</button>
+                }
+              </div>
+            </div>
+            @if (sendError()) {
+              <p-message above-composer severity="error" size="small">{{ t('sendError') }}</p-message>
+            }
+          </app-chat-thread>
+        </section>
+
+        <aside>
+          <section class="card tip">
+            <span class="icon"><app-icon name="lock" /></span>
+            <div><h3>{{ t('member.privacyTitle') }}</h3><p>{{ t('member.privacyText') }}</p></div>
+          </section>
+          <section class="card">
+            <h3>{{ t('member.howTitle') }}</h3>
+            <ol>
+              <li>{{ t('member.how.one') }}</li>
+              <li>{{ t('member.how.two') }}</li>
+              <li>{{ t('member.how.three') }}</li>
+            </ol>
+          </section>
+          <section class="card tip">
+            <span class="icon"><app-icon name="bell" /></span>
+            <div><h3>{{ t('member.notifyTitle') }}</h3><p>{{ t('member.notifyText') }}</p></div>
+          </section>
+        </aside>
+      </div>
+    }
+  }
+</main>

@@ -1,10 +1,11 @@
+import { tCoordinator } from '../coordinator.i18n';
 import type { ImpactReport, StockAlert } from './reports.model';
 import { delta } from './reports.logic';
 
 export const DASHBOARD_PERIODS = [
-  { label: 'Aujourd’hui', days: 1 },
-  { label: '7 derniers jours', days: 7 },
-  { label: '30 derniers jours', days: 30 },
+  { get label() { return tCoordinator('db.today'); }, days: 1 },
+  { get label() { return tCoordinator('db.last7'); }, days: 7 },
+  { get label() { return tCoordinator('db.last30'); }, days: 30 },
 ] as const;
 
 export interface DashboardCard {
@@ -31,10 +32,10 @@ export function dashboardCards(r: ImpactReport, pointId: number | null): Dashboa
       : [p?.kg_recuperati ?? 0, p?.pasti ?? 0, p?.famiglie ?? 0, p?.ore ?? 0];
   const before = [prev.kg_recuperati_totali, prev.pasti_equivalenti_distribuiti, prev.famiglie_beneficiarie_attive, prev.ore_volontariato_completate];
   const base = [
-    { label: 'Denrées collectées', image: 'crate', unit: ' kg', note: 'dons acceptés sur la période' },
-    { label: 'Repas équivalents', image: 'meals', unit: '', note: 'repas distribués' },
-    { label: 'Familles aidées', image: 'family', unit: '', note: 'servies sur la période' },
-    { label: 'Heures de bénévolat', image: 'hands', unit: ' h', note: 'présences validées' },
+    { label: tCoordinator('db.cardFood'), image: 'crate', unit: ' kg', note: tCoordinator('db.cardFoodNote') },
+    { label: tCoordinator('db.cardMeals'), image: 'meals', unit: '', note: tCoordinator('db.cardMealsNote') },
+    { label: tCoordinator('db.cardFamilies'), image: 'family', unit: '', note: tCoordinator('db.cardFamiliesNote') },
+    { label: tCoordinator('db.cardHours'), image: 'hands', unit: ' h', note: tCoordinator('db.cardHoursNote') },
   ];
   return base.map((b, i) => ({ ...b, value: values[i], trend: pointId === null ? delta(values[i], before[i]) : null }));
 }

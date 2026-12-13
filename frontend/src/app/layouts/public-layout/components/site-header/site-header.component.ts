@@ -15,18 +15,21 @@ import { sitePaths } from '../../../../core/config/site-paths';
 import type { NavItem } from '../../../../core/models/site-navigation.model';
 import { BrandComponent } from '../brand/brand.component';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
+import { LanguageSwitcherComponent } from '../../../../shared/ui/language-switcher/language-switcher.component';
+import { tCore } from '../../../../core/i18n';
 import { SiteLinkComponent } from '../site-link/site-link.component';
 import { SearchDialogComponent } from '../search-dialog/search-dialog.component';
 
 @Component({
   selector: 'b-site-header',
-  imports: [RouterLink,BrandComponent, AppIconComponent, SiteLinkComponent, SearchDialogComponent],
+  imports: [RouterLink,BrandComponent, AppIconComponent, SiteLinkComponent, SearchDialogComponent, LanguageSwitcherComponent],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.scss',
   host: { '(document:click)': 'outsideClick($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteHeaderComponent {
+  protected readonly t = tCore;
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly router = inject(Router);
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });

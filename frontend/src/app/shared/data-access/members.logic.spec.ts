@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import { expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../core/i18n';
 import { type MemberCard, memberFacts } from './members.logic';
 
 const base: MemberCard = { id: 1, role: 'volunteer', nome: 'Lia', city: 'Torino', description: null, joined_at: '2026-04-06',
@@ -11,3 +12,7 @@ it('lists the useful facts of a member card', () => {
   expect(memberFacts({ ...base, role: 'donor', entreprise: 'Forno Rossi', missions: 0, joined_at: null }).map((f) => f.icon))
     .toEqual(['store', 'pin']);
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

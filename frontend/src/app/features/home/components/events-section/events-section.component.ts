@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { communityEvents, type CommunityEvent } from '../../data/events.data';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
@@ -11,6 +12,7 @@ import { DialogService } from '../../../../core/services/dialog.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EventsSectionComponent {
+  protected readonly tx = tHome;
   protected readonly events = communityEvents;
   protected readonly agenda = viewChild.required<ElementRef<HTMLDialogElement>>('agenda');
   private readonly dialogs = inject(DialogService);

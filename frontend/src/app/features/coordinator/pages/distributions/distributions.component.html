@@ -1,10 +1,10 @@
 <p-toast />
 <main>
-  <app-page-header title="Distributions" description="Réceptionnez les dons, remettez le stock aux familles et suivez les repas équivalents."></app-page-header>
+  <app-page-header [title]="tx('nav.distributions')" [description]="tx('ds.description')"></app-page-header>
 
   @switch (state()) {
     @case ('loading') {
-      <div class="kpis" aria-busy="true" aria-label="Chargement">
+      <div class="kpis" aria-busy="true" [attr.aria-label]="tx('common.loading')">
         @for (i of [1, 2, 3, 4]; track i) {
           <p-skeleton height="5.5rem" borderRadius="1rem" />
         }
@@ -16,54 +16,54 @@
     }
     @case ('error') {
       <p-message severity="error" styleClass="notice">
-        <span>Impossible de charger les distributions.</span>
-        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+        <span>{{ tx('ds.loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
       </p-message>
     }
     @case ('denied') {
-      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter les distributions.</p-message>
+      <p-message severity="warn" styleClass="notice">{{ tx('ds.denied') }}</p-message>
     }
     @default {
       @let s = summary();
-      <section class="kpis" aria-label="Chiffres clés des 30 derniers jours">
+      <section class="kpis" [attr.aria-label]="tx('ds.kpis30')">
         <article class="green">
           <app-icon name="food-baskets" />
-          <span><strong>{{ kg(s.kg) }}</strong>Distribués · 30 j</span>
+          <span><strong>{{ kg(s.kg) }}</strong>{{ tx('ds.given30') }}</span>
         </article>
         <article class="yellow">
           <app-icon name="meals" />
-          <span><strong>{{ num(s.meals) }}</strong>Repas équivalents</span>
+          <span><strong>{{ num(s.meals) }}</strong>{{ tx('db.cardMeals') }}</span>
         </article>
         <article class="green">
           <app-icon name="families" />
-          <span><strong>{{ s.households }}</strong>Foyer{{ s.households > 1 ? 's' : '' }} aidé{{ s.households > 1 ? 's' : '' }}</span>
+          <span><strong>{{ s.households }}</strong>{{ s.households > 1 ? tx('ds.householdsHelped') : tx('ds.householdHelped') }}</span>
         </article>
         <article class="yellow">
           <app-icon name="transportation" />
-          <span><strong>{{ kg(s.arrivalsKg) }}</strong>À réceptionner · {{ s.arrivals }} don{{ s.arrivals > 1 ? 's' : '' }}</span>
+          <span><strong>{{ kg(s.arrivalsKg) }}</strong>{{ tx('ds.toReceive', { n: s.arrivals }) }}</span>
         </article>
       </section>
 
       @if (points().length) {
         <div class="layout">
-          <section class="card" aria-label="Nouvelle distribution">
+          <section class="card" [attr.aria-label]="tx('ds.newDistribution')">
             <app-distribution-form [points]="points()" [households]="households()" (saved)="saved($event)" />
           </section>
           <div class="side">
-            <section class="card" aria-label="Arrivées à réceptionner">
+            <section class="card" [attr.aria-label]="tx('ar.title')">
               <app-arrivals-panel [offers]="waiting()" [points]="points()" [busyId]="receiving()" (receive)="receive($event)" />
               @if (receiveError()) {
                 <p-message severity="error" styleClass="notice">{{ receiveError() }}</p-message>
               }
             </section>
             <section class="card history" aria-labelledby="history-title">
-              <h2 id="history-title"><app-icon name="community" /> Dernières distributions</h2>
+              <h2 id="history-title"><app-icon name="community" /> {{ tx('ds.latest') }}</h2>
               <ul>
                 @for (v of visits(); track v.key) {
                   <li>
                     <span class="day">{{ date(v.date) }}</span>
                     <span class="who">
-                      <b>Foyer nº {{ v.household }}@if (v.size) { · {{ v.size }} pers.}</b>
+                      <b>{{ tx('ds.householdNo', { n: v.household }) }}@if (v.size) { · {{ tx('ds.persons', { n: v.size }) }}}</b>
                       <small>{{ v.point }}</small>
                     </span>
                     <span class="got">
@@ -71,17 +71,17 @@
                         <p-tag [value]="categoryLabel(l.categoria) + ' ' + kg(l.kg_distribuiti)" severity="secondary" />
                       }
                     </span>
-                    <b class="meals">{{ v.meals }} repas</b>
+                    <b class="meals">{{ tx('ds.meals', { n: v.meals }) }}</b>
                   </li>
                 } @empty {
-                  <li class="empty">Aucune distribution sur les 30 derniers jours.</li>
+                  <li class="empty">{{ tx('ds.none30') }}</li>
                 }
               </ul>
             </section>
           </div>
         </div>
       } @else {
-        <p-message severity="info" styleClass="notice">Aucun point de retrait n’est encore enregistré.</p-message>
+        <p-message severity="info" styleClass="notice">{{ tx('ds.noPoints') }}</p-message>
       }
     }
   }

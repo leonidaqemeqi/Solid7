@@ -17,10 +17,10 @@
     </div>
     <b-volunteer-activity [events]="s.data.activity" />
   } @else if (s?.status === 'error') {
-    <h1>Espace bénévole</h1>
-    <p role="alert">Impossible de charger votre tableau de bord.</p>
-    <button class="button" (click)="refresh.next()">Réessayer</button>
+    <h1>{{ tx('vh.space') }}</h1>
+    <p role="alert">{{ tx('vh.error') }}</p>
+    <button class="button" (click)="refresh.next()">{{ tx('common.retry') }}</button>
   } @else {
-    <p role="status">Chargement de votre tableau de bord…</p>
+    <p role="status">{{ tx('vh.loading') }}</p>
   }
 </main>

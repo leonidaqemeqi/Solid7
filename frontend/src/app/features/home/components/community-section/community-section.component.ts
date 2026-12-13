@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
@@ -12,5 +13,6 @@ import { SectionBadgeComponent } from '../../../../shared/ui/section-badge/secti
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommunitySectionComponent {
+  protected readonly tx = tHome;
   protected readonly dialogs = inject(DialogService);
 }

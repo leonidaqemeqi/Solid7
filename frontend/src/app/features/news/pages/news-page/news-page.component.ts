@@ -1,3 +1,4 @@
+import { tNews } from '../../news.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,6 +19,7 @@ import { CATEGORIES, categoryLabel, eventTiming, frenchDate, newsPage } from '..
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewsPageComponent {
+  protected readonly tx = tNews;
   private readonly router = inject(Router);
   private readonly organization = inject(ORGANIZATION);
   private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
@@ -43,8 +45,8 @@ export class NewsPageComponent {
   /** No mailing-list service yet: the request opens in the visitor's e-mail app, and the page says so. */
   protected subscribe() {
     if (this.email.invalid) return this.email.markAsTouched();
-    const body = encodeURIComponent(`Bonjour,\n\nJe souhaite recevoir les actualités de Buby Solidale à l’adresse : ${this.email.value}\n`);
-    window.location.href = `mailto:${this.organization.email}?subject=${encodeURIComponent('Inscription aux actualités')}&body=${body}`;
+    const body = encodeURIComponent(tNews('nw.mailBody', { email: this.email.value }).replace(/\\n/g, '\n'));
+    window.location.href = `mailto:${this.organization.email}?subject=${encodeURIComponent(tNews('nw.mailSubject'))}&body=${body}`;
     this.subscribed.set(true);
   }
 }

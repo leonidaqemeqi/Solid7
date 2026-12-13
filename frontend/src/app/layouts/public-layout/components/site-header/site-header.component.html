@@ -7,12 +7,12 @@
       type="button"
       aria-controls="primary-nav"
       [attr.aria-expanded]="menuOpen()"
-      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      [attr.aria-label]="menuOpen() ? t('site.closeMenu') : t('site.openMenu')"
       (click)="menuOpen.set(!menuOpen()); dropdown.set('')"
     >
       <app-icon [name]="menuOpen() ? 'close' : 'menu'" />
     </button>
-    <nav id="primary-nav" aria-label="Navigation principale" [class.is-open]="menuOpen()">
+    <nav id="primary-nav" [attr.aria-label]="t('site.mainNav')" [class.is-open]="menuOpen()">
       @for (item of navigation; track item.label; let i = $index) {
         @let current = isCurrent(item);
         <div class="nav-group" [class.current]="current">
@@ -21,7 +21,7 @@
             <button
               type="button"
               class="nav-reveal"
-              [attr.aria-label]="'Options : ' + item.label"
+              [attr.aria-label]="t('site.options', { name: item.label })"
               [attr.aria-expanded]="dropdown() === item.label"
               [attr.aria-controls]="'navigation-' + i"
               (click)="toggleDropdown(item.label)"
@@ -37,11 +37,11 @@
         </div>
       }
     </nav>
-    <div class="header-actions"><a class="round" routerLink="/login" aria-label="Mon compte" title="Mon compte"><app-icon name="community"/></a>
+    <div class="header-actions"><app-language-switcher /><a class="round" routerLink="/login" [attr.aria-label]="t('site.account')" [title]="t('site.account')"><app-icon name="community"/></a>
       <button
         class="round search-toggle"
         type="button"
-        aria-label="Rechercher"
+        [attr.aria-label]="t('site.search')"
         (click)="closeNavigation(); search.open()"
       >
         <app-icon name="search" />
@@ -51,7 +51,7 @@
         type="button"
         (click)="closeNavigation(); dialogs.donate()"
       >
-        <app-icon name="heart" /> <span>Faire un don</span>
+        <app-icon name="heart" /> <span>{{ t('site.donate') }}</span>
       </button>
     </div>
   </div>

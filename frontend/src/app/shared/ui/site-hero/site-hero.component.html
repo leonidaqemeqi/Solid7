@@ -1,8 +1,8 @@
 <section class="hero" [attr.aria-label]="title() + ' ' + highlight()">
   <div class="frame inner">
     <div class="copy">
-      <nav class="crumb" aria-label="Fil d’Ariane">
-        <a [routerLink]="home">Accueil</a><span aria-hidden="true">›</span><span aria-current="page">{{ crumb() }}</span>
+      <nav class="crumb" [attr.aria-label]="tCore('common.crumb')">
+        <a [routerLink]="home">{{ tCore('common.crumbHome') }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ crumb() }}</span>
       </nav>
       @if (badge()) { <p class="eyebrow"><ng-content select="[badge-icon]" />{{ badge() }}</p> }
       <h1>

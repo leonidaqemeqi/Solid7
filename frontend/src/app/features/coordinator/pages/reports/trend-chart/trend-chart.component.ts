@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { TableModule } from 'primeng/table';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { niceMax } from '../../../data-access/reports.logic';
@@ -14,6 +16,7 @@ const W = 640, H = 230, LEFT = 44, RIGHT = 8, TOP = 12, BOTTOM = 28;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrendChartComponent {
+  protected readonly tx = tCoordinator;
   readonly weeks = input.required<readonly WeekFlow[]>();
   protected readonly hovered = signal<number | null>(null);
   protected readonly showTable = signal(false);
@@ -56,14 +59,14 @@ export class TrendChartComponent {
   }
 
   protected day(iso: string) {
-    return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
+    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 
   protected axis(v: number) {
-    return new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+    return new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(v);
   }
 }

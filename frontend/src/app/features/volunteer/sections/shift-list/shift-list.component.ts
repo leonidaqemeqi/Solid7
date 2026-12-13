@@ -1,3 +1,5 @@
+import { tVolunteer } from '../../volunteer.i18n';
+import { locale } from '../../../../core/i18n';
 import { ChangeDetectionStrategy, Component, input, signal, inject, computed } from '@angular/core';
 import type { Shift } from '../../data-access/volunteer-dashboard.service';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
@@ -9,11 +11,12 @@ import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.compon
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShiftListComponent {
+  protected readonly tx = tVolunteer;
   readonly shifts = input.required<Shift[]>();
   readonly available = input(false);
   protected readonly all = signal(false);
   protected day(value: string) {
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat(locale(), {
       weekday: 'short',
       day: 'numeric',
       month: 'short',

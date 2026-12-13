@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { ImpactReport, ImpactTotals } from './reports.model';
 import { delta, niceMax, range, redistribution, toCsv } from './reports.logic';
 
@@ -39,3 +40,7 @@ describe('report logic', () => {
     expect(csv.at(-1)).toBe('"2026-12-07";52,5;15');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

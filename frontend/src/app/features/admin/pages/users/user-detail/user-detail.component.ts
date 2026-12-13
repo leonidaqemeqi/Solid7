@@ -1,3 +1,4 @@
+import { tAdmin } from '../../../admin.i18n';
 import { ProfileCardComponent } from '../../../../../shared/ui/profile-card/profile-card.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -26,6 +27,7 @@ import { AdminService } from '../../../data-access/admin.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserDetailComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   private readonly confirm = inject(ConfirmationService);
   private readonly toast = inject(MessageService);
@@ -45,7 +47,7 @@ export class UserDetailComponent {
   protected readonly points = linkedSignal<number[]>(() => [...(this.user.value()?.points ?? [])]);
   protected readonly busy = signal(false);
 
-  protected readonly roles = Object.entries(roleLabels).map(([value, label]) => ({ label, value }));
+  protected readonly roles = computed(() => Object.entries(roleLabels).map(([value, label]) => ({ label, value })));
   protected readonly roleLabels = roleLabels;
   protected readonly action = actionLabel;
   protected readonly stamp = stamp;
@@ -54,7 +56,7 @@ export class UserDetailComponent {
   protected saveName() {
     const name = this.name().trim();
     if (!name || name === this.user.value()?.display_name) return;
-    this.run(this.api.changeUser(this.userId(), { display_name: name }), 'Nom mis à jour');
+    this.run(this.api.changeUser(this.userId(), { display_name: name }), tAdmin('ud.nameSaved'));
   }
 
   protected saveRole() {
@@ -62,10 +64,10 @@ export class UserDetailComponent {
     const role = this.role() as Role;
     if (!u || role === u.role) return;
     this.confirm.confirm({
-      header: 'Changer le rôle',
-      message: `${u.display_name} passera de « ${roleLabels[u.role]} » à « ${roleLabels[role]} ». Ses accès changent immédiatement.`,
-      acceptLabel: 'Changer le rôle', rejectLabel: 'Annuler', rejectButtonProps: { outlined: true, severity: 'secondary' },
-      accept: () => this.run(this.api.changeUser(u.id, { role }), 'Rôle modifié'),
+      header: tAdmin('ud.changeRole'),
+      message: tAdmin('ud.roleMsg', { name: u.display_name, from: roleLabels[u.role], to: roleLabels[role] }),
+      acceptLabel: tAdmin('ud.changeRole'), rejectLabel: tAdmin('common.cancel'), rejectButtonProps: { outlined: true, severity: 'secondary' },
+      accept: () => this.run(this.api.changeUser(u.id, { role }), tAdmin('ud.roleChanged')),
       reject: () => this.role.set(u.role),
     });
   }
@@ -75,22 +77,22 @@ export class UserDetailComponent {
     if (!u) return;
     const suspend = !!u.active;
     this.confirm.confirm({
-      header: suspend ? 'Suspendre le compte' : 'Réactiver le compte',
+      header: suspend ? tAdmin('ud.suspendTitle') : tAdmin('ud.reactivateTitle'),
       message: suspend
-        ? `${u.display_name} sera déconnecté partout et ne pourra plus se connecter. Ses données sont conservées.`
-        : `${u.display_name} pourra de nouveau se connecter.`,
-      acceptLabel: suspend ? 'Suspendre' : 'Réactiver', rejectLabel: 'Annuler',
+        ? tAdmin('ud.suspendMsg', { name: u.display_name })
+        : tAdmin('ud.reactivateMsg', { name: u.display_name }),
+      acceptLabel: suspend ? tAdmin('ud.suspendShort') : tAdmin('ud.reactivateShort'), rejectLabel: tAdmin('common.cancel'),
       acceptButtonProps: { severity: suspend ? 'danger' : 'primary' }, rejectButtonProps: { outlined: true, severity: 'secondary' },
-      accept: () => this.run(this.api.changeUser(u.id, { active: !suspend }), suspend ? 'Compte suspendu' : 'Compte réactivé'),
+      accept: () => this.run(this.api.changeUser(u.id, { active: !suspend }), suspend ? tAdmin('ud.suspended') : tAdmin('ud.reactivated')),
     });
   }
 
   protected revoke() {
-    this.run(this.api.revokeSessions(this.userId()), 'Sessions fermées', (r) => `${r.closed} session${r.closed > 1 ? 's' : ''} fermée${r.closed > 1 ? 's' : ''}.`);
+    this.run(this.api.revokeSessions(this.userId()), tAdmin('ud.sessionsClosed'), (r) => tAdmin('ud.closedN', { n: r.closed }));
   }
 
   protected savePoints() {
-    this.run(this.api.setPoints(this.userId(), this.points()), 'Points suivis enregistrés');
+    this.run(this.api.setPoints(this.userId(), this.points()), tAdmin('ud.pointsSaved'));
   }
 
   private run<T>(request: Observable<T>, title: string, detail?: (r: T) => string) {
@@ -105,13 +107,13 @@ export class UserDetailComponent {
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
         this.role.set(this.user.value()?.role ?? null);
-        this.toast.add({ severity: 'error', summary: 'Action impossible',
-          detail: typeof e.error?.detail === 'string' ? e.error.detail : 'Réessayez dans un instant.', life: 6000 });
+        this.toast.add({ severity: 'error', summary: tAdmin('us.failed'),
+          detail: typeof e.error?.detail === 'string' ? e.error.detail : tAdmin('common.later'), life: 6000 });
       },
     });
   }
 
   protected cardTags(active: number, self: boolean) {
-    return [active ? 'Actif' : 'Suspendu', ...(self ? ['Vous'] : [])];
+    return [active ? tAdmin('us.active') : tAdmin('us.suspended'), ...(self ? [tAdmin('us.you')] : [])];
   }
 }

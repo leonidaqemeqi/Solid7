@@ -1,3 +1,6 @@
+import { tCore } from '../../../core/i18n';
+import { apiMessage } from '../../../core/i18n/api-messages';
+import { tDemo } from '../demo.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -24,6 +27,8 @@ export class DemoPageComponent {
   protected readonly accounts = inject(AccountService);
   protected readonly login = accountPaths.login;
   protected readonly roleLabels = roleLabels;
+  protected readonly t = tDemo;
+  protected readonly tc = tCore;
   protected readonly list = rxResource({ stream: () => this.demo.list() });
   protected readonly cards = computed(() => demoCards(this.list.value()?.roles ?? []));
   protected readonly busy = signal<DemoRole | null>(null);
@@ -41,7 +46,7 @@ export class DemoPageComponent {
       next: () => void this.router.navigateByUrl(homes[role]),
       error: (e) => {
         this.busy.set(null);
-        this.error.set(e?.error?.detail || 'Connexion de démonstration impossible. Réessayez.');
+        this.error.set(apiMessage(e?.error?.detail, tDemo('enterError')));
       },
     });
   }

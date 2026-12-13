@@ -15,8 +15,9 @@ WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 
-# main.py risolve lo schema come <radice>/database/buby_solidale.sql: manteniamo la stessa struttura.
+# app/core/config.py risolve lo schema come <radice>/database/buby_solidale.sql: manteniamo la stessa struttura.
 COPY database/ database/
+COPY data-ai-engine/processed_data/ data-ai-engine/processed_data/
 COPY backend/ backend/
 
 # Utente non-root proprietario della cartella dati (montata come volume).
@@ -32,4 +33,4 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"
 
-CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

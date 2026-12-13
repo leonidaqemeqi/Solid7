@@ -1,26 +1,26 @@
 <div class="frame">
   <section class="banner">
     <div>
-      <h2>Envie de vous engager à nos côtés ?</h2>
-      <p>Devenez bénévole et participez concrètement à nos actions sur le terrain.</p>
+      <h2>{{ tx('ax.engage') }}</h2>
+      <p>{{ tx('ax.engageText') }}</p>
       <button class="button" (click)="dialogs.show('volunteer')">
-        Devenir volontaire <app-icon name="arrow" />
+        {{ tx('ax.become') }} <app-icon name="arrow" />
       </button>
     </div>
     <b-organic-image
       src="images/team.webp"
-      alt="Notre équipe de volontaires"
+      [alt]="tx('ax.teamAlt')"
       [width]="760"
       [height]="428"
       shape="wide"
     />
   </section>
   <section>
-    <b-section-badge>Notre impact</b-section-badge>
+    <b-section-badge>{{ tx('ax.impactBadge') }}</b-section-badge>
     <div class="heading">
-      <h2>Des résultats concrets</h2>
+      <h2>{{ tx('ax.results') }}</h2>
       <button class="report" (click)="report()">
-        Voir notre rapport d’impact <app-icon name="arrow" />
+        {{ tx('ax.report') }} <app-icon name="arrow" />
       </button>
     </div>
     <ul class="metrics">
@@ -29,7 +29,7 @@
           <app-icon [name]="m.icon" />
           <div>
             <strong
-              >{{ m.value.toLocaleString('fr-FR')
+              >{{ m.value.toLocaleString(locale())
               }}{{ m.icon === 'donation-boxes' ? ' kg' : '' }}</strong
             ><span>{{ m.label }}</span>
           </div>
@@ -38,8 +38,8 @@
     </ul>
   </section>
   <section>
-    <b-section-badge>Notre démarche</b-section-badge>
-    <h2>Comment nous agissons ?</h2>
+    <b-section-badge>{{ tx('ax.approach') }}</b-section-badge>
+    <h2>{{ tx('ax.how') }}</h2>
     <ol>
       @for (s of steps; track s.title) {
         <li>

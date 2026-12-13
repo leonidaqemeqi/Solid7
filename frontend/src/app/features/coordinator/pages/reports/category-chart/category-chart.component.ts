@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { categoryImage, categoryLabel } from '../../../../donations/data-access/coordinator-donations.logic';
 import { niceMax } from '../../../data-access/reports.logic';
@@ -11,6 +13,7 @@ import type { CategoryFlow } from '../../../data-access/reports.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryChartComponent {
+  protected readonly tx = tCoordinator;
   readonly rows = input.required<readonly CategoryFlow[]>();
   protected readonly max = computed(() => niceMax(Math.max(0, ...this.rows().flatMap((r) => [r.kg_recuperati, r.kg_distribuiti]))));
   protected readonly label = categoryLabel;
@@ -21,6 +24,6 @@ export class CategoryChartComponent {
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

@@ -1,69 +1,69 @@
 <main>
-  <app-page-header title="Missions disponibles" description="Trouvez votre prochaine mission solidaire à Torino."></app-page-header>
-  <section class="filters" aria-label="Filtrer les missions">
+  <app-page-header [title]="tx('mi.title')" [description]="tx('mi.description')"></app-page-header>
+  <section class="filters" [attr.aria-label]="tx('mi.filter')">
     <label class="search"
       ><app-icon name="search" /><input
-        aria-label="Rechercher une mission"
-        placeholder="Rechercher une mission…"
+        [attr.aria-label]="tx('mi.search')"
+        [placeholder]="tx('mi.searchPh')"
         [value]="query()"
         (input)="query.set($any($event.target).value); page.set(1)"
     /></label>
     <select
-      aria-label="Lieu"
+      [attr.aria-label]="tx('vi.place')"
       [value]="point()"
       (change)="point.set($any($event.target).value); page.set(1)"
     >
-      <option value="">Tous les lieux</option>
+      <option value="">{{ tx('mi.allPlaces') }}</option>
       @for (l of locations(); track l) {
         <option>{{ l }}</option>
       }
     </select>
-    <select aria-label="Date" [value]="day()" (change)="selectDay($any($event.target).value)">
-      <option value="">Toutes les dates</option>
+    <select [attr.aria-label]="tx('vi.date')" [value]="day()" (change)="selectDay($any($event.target).value)">
+      <option value="">{{ tx('mi.allDates') }}</option>
       @for (d of dates(); track d) {
         <option [value]="d">{{ date(d) }}</option>
       }
     </select>
     <select
-      aria-label="Activité"
+      [attr.aria-label]="tx('mi.activity')"
       [value]="type()"
       (change)="type.set($any($event.target).value); page.set(1)"
     >
       @for (t of categories; track t) {
-        <option>{{ t }}</option>
+        <option [value]="t">{{ categoryName(t) }}</option>
       }
     </select>
-    <button (click)="reset(); load()" aria-label="Réinitialiser et actualiser">↻</button>
+    <button (click)="reset(); load()" [attr.aria-label]="tx('mi.reset')">↻</button>
   </section>
-  <nav class="chips" aria-label="Catégories">
+  <nav class="chips" [attr.aria-label]="tx('mi.categories')">
     @for (t of categories; track t) {
       <button [attr.aria-pressed]="type() === t" (click)="type.set(t); page.set(1)">
-        {{ t }} ({{ counts(t) }})
+        {{ categoryName(t) }} ({{ counts(t) }})
       </button>
     }
   </nav>
   @if (notice()) {
     <p role="status" class="notice">
-      {{ notice() }} <a [routerLink]="paths.bookings">Mes réservations →</a>
+      {{ notice() }} <a [routerLink]="paths.bookings">{{ tx('mi.toBookings') }}</a>
     </p>
   }
   <div class="layout">
-    <section aria-label="Liste des missions">
+    <section [attr.aria-label]="tx('mi.list')">
       @if (status() === 'loading') {
-        <p role="status">Chargement des missions…</p>
+        <p role="status">{{ tx('mi.loading') }}</p>
       } @else if (status() === 'error') {
-        <p role="alert">Les missions sont indisponibles.</p>
-        <button (click)="load()">Réessayer</button>
+        <p role="alert">{{ tx('mi.error') }}</p>
+        <button (click)="load()">{{ tx('common.retry') }}</button>
       } @else {
         <div class="cards">
           @for (m of shown(); track m.id) {
             <article>
               <div class="photo">
                 <img [src]="'images/' + photos[category(m.title)]" alt="" /><b>{{
-                  category(m.title)
+                  categoryName(category(m.title))
                 }}</b
                 ><button
-                  [attr.aria-label]="'Favori : ' + m.title"
+                  [attr.aria-label]="tx('mi.favorite', { title: m.title })"
                   [attr.aria-pressed]="m.favorite"
                   [disabled]="!!busy()"
                   (click)="favorite(m)"
@@ -75,31 +75,31 @@
                 <h2>{{ m.title }}</h2>
                 <p><app-icon name="pin" size="xs" /> {{ m.point }}</p>
                 <p>{{ date(m.day) }}</p>
-                <div class="slot">{{ m.slot }} <small>1 place</small></div>
+                <div class="slot">{{ m.slot }} <small>{{ tx('mi.onePlace') }}</small></div>
                 <div class="team">
-                  <app-avatar-stack [people]="m.team ?? []" size="xs" label="Déjà inscrits ce jour-là" empty="Soyez le premier ce jour-là" />
-                  @if (m.team?.length) { <small>{{ m.team!.length }} bénévole{{ m.team!.length > 1 ? 's' : '' }} déjà sur place</small> }
+                  <app-avatar-stack [people]="m.team ?? []" size="xs" [label]="tx('mi.already')" [empty]="tx('mi.first')" />
+                  @if (m.team?.length) { <small>{{ tx('mi.onSite', { n: m.team!.length }) }}</small> }
                 </div>
                 <div class="actions">
                   <button
                     [attr.aria-expanded]="detail() === m.id"
                     (click)="detail.set(detail() === m.id ? 0 : m.id)"
                   >
-                    Détails
+                    {{ tx('mi.details') }}
                   </button>
                   @if (accounts.user()?.permissions?.includes('missions.book')) {
-                    <button class="yellow" (click)="confirm.set(m.id)">Réserver →</button>
+                    <button class="yellow" (click)="confirm.set(m.id)">{{ tx('mi.book') }}</button>
                   }
                 </div>
                 @if (detail() === m.id) {
-                  <p class="extra">{{ m.district }} · Durée de la mission : {{ m.duration }} h</p>
+                  <p class="extra">{{ m.district }} · {{ tx('mi.duration', { h: m.duration }) }}</p>
                 }
                 @if (confirm() === m.id) {
-                  <p>Confirmer ce créneau ?</p>
+                  <p>{{ tx('mi.confirmQ') }}</p>
                   <div class="actions">
-                    <button (click)="confirm.set(0)">Annuler</button
+                    <button (click)="confirm.set(0)">{{ tx('mi.cancel') }}</button
                     ><button class="yellow" [disabled]="!!busy()" (click)="book(m)">
-                      Confirmer
+                      {{ tx('mi.confirm') }}
                     </button>
                   </div>
                 }
@@ -107,13 +107,13 @@
             </article>
           } @empty {
             <p>
-              Aucune mission ne correspond à ces critères.
-              <button (click)="reset()">Effacer les filtres</button>
+              {{ tx('mi.none') }}
+              <button (click)="reset()">{{ tx('mi.clear') }}</button>
             </p>
           }
         </div>
         @if (pages() > 1) {
-          <nav class="pager" aria-label="Pagination">
+          <nav class="pager" [attr.aria-label]="tx('mi.pagination')">
             <button [disabled]="current() === 1" (click)="page.set(current() - 1)">←</button>
             {{ current() }} / {{ pages() }}
             <button [disabled]="current() === pages()" (click)="page.set(current() + 1)">→</button>
@@ -124,18 +124,18 @@
     <aside>
       <b-mission-calendar [days]="dates()" [selected]="day()" (picked)="selectDay($event)" />
       <section>
-        <h2>Vos disponibilités</h2>
+        <h2>{{ tx('mi.availability') }}</h2>
         <p>{{ availability() }}</p>
         @if (accounts.user()?.permissions?.includes('profile.edit')) {
-          <a [routerLink]="paths.profile" fragment="settings">Modifier mes disponibilités →</a>
+          <a [routerLink]="paths.profile" fragment="settings">{{ tx('mi.editAvail') }}</a>
         }
       </section>
       <section>
-        <h2>Infos pratiques</h2>
-        <p>Jusqu’à trois missions par semaine.</p>
+        <h2>{{ tx('mi.practical') }}</h2>
+        <p>{{ tx('mi.three') }}</p>
         <p>
-          Retrouvez vos réservations dans
-          <a [routerLink]="paths.bookings">Mes réservations</a>.
+          {{ tx('mi.findIn') }}
+          <a [routerLink]="paths.bookings">{{ tx('bo.title') }}</a>.
         </p>
       </section>
     </aside>

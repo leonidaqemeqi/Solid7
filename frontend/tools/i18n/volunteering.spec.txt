@@ -1,0 +1,96 @@
+# feature: volunteering
+@ data-access/volunteering.logic.ts
+R const fr = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }); >>> const fr = { format: (n: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(n) };
+R label: 'Volontaires actifs (90 jours)' >>> label: TX('vg.active')
+K vg.active | Volontaires actifs (90 jours) | Volontari attivi (90 giorni) | Active volunteers (90 days)
+R label: 'Heures vérifiées ce mois-ci' >>> label: TX('vg.hours')
+K vg.hours | Heures vérifiées ce mois-ci | Ore verificate questo mese | Verified hours this month
+R label: 'Points de retrait' >>> label: TX('vg.points')
+K vg.points | Points de retrait | Punti di ritiro | Pickup points
+R label: 'Foyers aidés' >>> label: TX('vg.families')
+K vg.families | Foyers aidés | Famiglie aiutate | Households helped
+R   'Collecte alimentaire': { text: 'Récupérer les surplus auprès de nos partenaires commerçants.', image: 'images/van.jpg' },
+  'Tri des produits': { text: 'Contrôler, trier et ranger les denrées en toute sécurité.', image: 'images/warehouse.jpg' },
+  'Aide à la distribution': { text: 'Remettre les colis aux familles et les accueillir avec le sourire.', image: 'images/distribution.webp' },
+};
+const OTHER = { text: 'Une mission utile au réseau solidaire de Torino.', image: 'images/packing.jpg' }; >>>   'Collecte alimentaire': { get text() { return TX('vg.collect'); }, image: 'images/van.jpg' },
+  'Tri des produits': { get text() { return TX('vg.sort'); }, image: 'images/warehouse.jpg' },
+  'Aide à la distribution': { get text() { return TX('vg.distribute'); }, image: 'images/distribution.webp' },
+};
+const OTHER = { get text() { return TX('vg.other'); }, image: 'images/packing.jpg' };
+K vg.collect | Récupérer les surplus auprès de nos partenaires commerçants. | Recuperare le eccedenze presso i nostri partner commercianti. | Collect surplus from our partner shops.
+K vg.sort | Contrôler, trier et ranger les denrées en toute sécurité. | Controllare, smistare e riporre i generi alimentari in sicurezza. | Check, sort and store food safely.
+K vg.distribute | Remettre les colis aux familles et les accueillir avec le sourire. | Consegnare i pacchi alle famiglie e accoglierle con il sorriso. | Hand parcels to families and welcome them with a smile.
+K vg.other | Une mission utile au réseau solidaire de Torino. | Una missione utile alla rete solidale di Torino. | A useful mission for Turin’s solidarity network.
+R     const hours = m.ore_medie ? `${m.ore_medie.toLocaleString(locale())} h en moyenne` : 'Durée variable';
+    const open = m.turni_aperti === 0 ? 'Aucun créneau libre cette quinzaine'
+      : `${m.turni_aperti} créneau${m.turni_aperti > 1 ? 'x' : ''} libre${m.turni_aperti > 1 ? 's' : ''} sous 14 jours`;
+    return { title: m.mansione, ...known, hours, open }; >>>     const hours = m.ore_medie ? TX('vg.avg', { h: m.ore_medie.toLocaleString(locale()) }) : TX('vg.variable');
+    const open = m.turni_aperti === 0 ? TX('vg.none')
+      : TX(m.turni_aperti > 1 ? 'vg.openN' : 'vg.open1', { n: m.turni_aperti });
+    return { title: m.mansione, text: known.text, image: known.image, hours, open };
+K vg.avg | {h} h en moyenne | {h} h in media | {h} h on average
+K vg.variable | Durée variable | Durata variabile | Variable length
+K vg.none | Aucun créneau libre cette quinzaine | Nessun turno libero in queste due settimane | No free shift in the next two weeks
+K vg.open1 | {n} créneau libre sous 14 jours | {n} turno libero entro 14 giorni | {n} free shift within 14 days
+K vg.openN | {n} créneaux libres sous 14 jours | {n} turni liberi entro 14 giorni | {n} free shifts within 14 days
+@ pages/volunteering-page/volunteering-page.component.html
+A crumb vg.involve | S’impliquer | Partecipa | Get involved
+A title vg.involve | S’impliquer | Partecipa | Get involved
+A highlight vg.withUs | à nos côtés | con noi | with us
+A text vg.heroText | Donnez de votre temps, de votre énergie et de vos compétences pour une communauté plus solidaire et sans gaspillage alimentaire. | Dona il tuo tempo, la tua energia e le tue competenze per una comunità più solidale e senza spreco alimentare. | Give your time, energy and skills for a more caring community without food waste.
+A alt vg.heroAlt | Deux volontaires en gilet vert se passent une caisse de légumes | Due volontari in gilet verde si passano una cassetta di verdure | Two volunteers in green vests pass a crate of vegetables
+T vg.become | Devenir volontaire | Diventa volontario | Become a volunteer
+T vg.seeMissions | Voir les missions | Vedi le missioni | See the missions
+A aria-label vg.figures | Le bénévolat en chiffres | Il volontariato in cifre | Volunteering in figures
+R <p class="figures-error">Chiffres indisponibles pour le moment. <button type="button" (click)="stats.reload()">Réessayer</button></p> >>> <p class="figures-error">{{ TX('vg.noFigures') }} <button type="button" (click)="stats.reload()">{{ TX('vg.retry') }}</button></p>
+K vg.noFigures | Chiffres indisponibles pour le moment. | Cifre non disponibili al momento. | Figures unavailable right now.
+K vg.retry | Réessayer | Riprova | Try again
+A alt vg.whyAlt | Trois volontaires souriants en gilet vert | Tre volontari sorridenti in gilet verde | Three smiling volunteers in green vests
+T vg.why | Pourquoi devenir volontaire ? | Perché diventare volontario? | Why become a volunteer?
+T vg.whyTitle | Un engagement qui fait la différence | Un impegno che fa la differenza | A commitment that makes a difference
+T vg.whyText | En tant que volontaire, vous contribuez directement à récupérer, organiser et distribuer des aliments aux personnes dans le besoin. | Come volontario contribuisci direttamente a recuperare, organizzare e distribuire alimenti alle persone in difficoltà. | As a volunteer, you directly help recover, organise and distribute food to people in need.
+T vg.ourMissions | Nos missions de bénévolat | Le nostre missioni di volontariato | Our volunteering missions
+T vg.choose | Choisissez la mission qui vous correspond | Scegli la missione adatta a te | Choose the mission that suits you
+T vg.seeAll | Voir toutes les missions | Vedi tutte le missioni | See all missions
+R <p class="empty">Les missions ne peuvent pas être chargées pour le moment. <a class="link-button" [routerLink]="missionsPath">Voir les missions dans l’espace bénévole</a></p> >>> <p class="empty">{{ TX('vg.loadFail') }} <a class="link-button" [routerLink]="missionsPath">{{ TX('vg.inSpace') }}</a></p>
+K vg.loadFail | Les missions ne peuvent pas être chargées pour le moment. | Le missioni non possono essere caricate al momento. | Missions cannot be loaded right now.
+K vg.inSpace | Voir les missions dans l’espace bénévole | Vedi le missioni nello spazio volontario | See the missions in the volunteer space
+T vg.soon | Les missions seront publiées ici dès qu’un coordinateur aura planifié des créneaux. | Le missioni saranno pubblicate qui appena un coordinatore avrà pianificato dei turni. | Missions will appear here as soon as a coordinator plans shifts.
+T vg.apply | Postuler | Candidati | Apply
+T vg.how | Comment cela fonctionne ? | Come funziona? | How does it work?
+T vg.join | Rejoignez-nous ! | Unisciti a noi! | Join us!
+T vg.today | Devenez volontaire dès aujourd’hui ! | Diventa volontario oggi stesso! | Become a volunteer today!
+T vg.hoursText | Quelques heures de votre temps peuvent changer le quotidien de nombreuses personnes. | Qualche ora del tuo tempo può cambiare la vita quotidiana di molte persone. | A few hours of your time can change daily life for many people.
+T vg.signup | S’inscrire comme volontaire | Iscriviti come volontario | Sign up as a volunteer
+@ pages/volunteering-page/volunteering-page.component.ts
+R   protected readonly reasons = [
+    'Agir concrètement contre le gaspillage',
+    'Soutenir les personnes vulnérables',
+    'Vivre une expérience humaine enrichissante',
+    'Faire partie d’une communauté engagée',
+  ];
+  protected readonly steps = [
+    { icon: 'contact', title: 'Je m’inscris', text: 'en ligne' },
+    { icon: 'volunteers', title: 'Je choisis', text: 'une mission' },
+    { icon: 'calendar', title: 'Je planifie', text: 'mes disponibilités' },
+    { icon: 'check', title: 'Je m’engage', text: 'sur le terrain' },
+  ] as const; >>>   protected readonly reasons = computed(() => [TX('vg.r1'), TX('vg.r2'), TX('vg.r3'), TX('vg.r4')]);
+  protected readonly steps = [
+    { icon: 'contact', get title() { return TX('vg.s1'); }, get text() { return TX('vg.x1'); } },
+    { icon: 'volunteers', get title() { return TX('vg.s2'); }, get text() { return TX('vg.x2'); } },
+    { icon: 'calendar', get title() { return TX('vg.s3'); }, get text() { return TX('vg.x3'); } },
+    { icon: 'check', get title() { return TX('vg.s4'); }, get text() { return TX('vg.x4'); } },
+  ] as const;
+K vg.r1 | Agir concrètement contre le gaspillage | Agire concretamente contro lo spreco | Take real action against waste
+K vg.r2 | Soutenir les personnes vulnérables | Sostenere le persone vulnerabili | Support vulnerable people
+K vg.r3 | Vivre une expérience humaine enrichissante | Vivere un’esperienza umana arricchente | Live a rewarding human experience
+K vg.r4 | Faire partie d’une communauté engagée | Far parte di una comunità impegnata | Be part of a committed community
+K vg.s1 | Je m’inscris | Mi iscrivo | I sign up
+K vg.x1 | en ligne | online | online
+K vg.s2 | Je choisis | Scelgo | I choose
+K vg.x2 | une mission | una missione | a mission
+K vg.s3 | Je planifie | Pianifico | I plan
+K vg.x3 | mes disponibilités | le mie disponibilità | my availability
+K vg.s4 | Je m’engage | Mi impegno | I take part
+K vg.x4 | sur le terrain | sul campo | on the ground

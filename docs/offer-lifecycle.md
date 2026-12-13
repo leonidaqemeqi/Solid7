@@ -1,6 +1,6 @@
 # End of an offer, and stock corrections
 
-## Refusing an offer (migration 12, `backend/offer_lifecycle.py`)
+## Refusing an offer (migration 12, `backend/app/donations/lifecycle.py`)
 
 `POST /api/v1/donazioni/{id}/rifiuta` `{motivo, nota}`: permission `donations.refuse` (coordinators).
 Possible while the food has not reached a point: pending, accepted or assigned. The acceptance and the point are
@@ -15,7 +15,7 @@ Pending offers (accepted or not) whose expiry date is before today become `SCADU
 whenever offers, the KPI report or a donation journey are read, so no scheduler is needed. The donor is notified,
 and the point's coordinators too when a collection was planned. Expired kg no longer count as collected.
 
-## Stock corrections (migration 13, `backend/stock_adjustments.py`)
+## Stock corrections (migration 13, `backend/app/logistics/stock_adjustments.py`)
 
 `POST /api/v1/giacenze/rettifiche` `{id_punto, categoria, tipo, kg, motivo, nota}`: permission `stock.adjust`.
 - `tipo: "sortie"`: kg leave the stock (`avarie`, `perime`, `perte`, `autre`).

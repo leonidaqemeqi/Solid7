@@ -1,3 +1,4 @@
+import { tCore } from '../i18n';
 import { sitePaths } from '../config/site-paths';
 import { Router } from '@angular/router';
 import { inject, Injectable, signal } from '@angular/core';
@@ -36,46 +37,46 @@ export class DialogService {
       void this.router.navigateByUrl(pages[id]!);
       return;
     }
-    const email = this.email('Écrire à Buby Solidale', 'Contact — Buby Solidale');
+    const email = this.email(tCore('dialog.write'), tCore('dialog.contactSubject'));
     const entries: Record<SiteDialog, DialogContent> = {
       donate: {
-        title: 'Faire un don',
-        text: 'Vous souhaitez donner des aliments ou du matériel ? Décrivez votre proposition et le lieu de collecte dans un e-mail.',
-        links: [this.email('Préparer un e-mail', 'Proposition de don')],
+        title: tCore('dialog.donateTitle'),
+        text: tCore('dialog.donateText'),
+        links: [this.email(tCore('dialog.prepareEmail'), tCore('dialog.donateSubject'))],
       },
       volunteer: {
-        title: 'Devenir volontaire',
-        text: 'Parlez-nous des missions qui vous intéressent et de vos disponibilités à Torino. Le bouton ouvre un brouillon dans votre messagerie.',
-        links: [this.email('Préparer ma candidature', 'Candidature bénévole')],
+        title: tCore('dialog.volTitle'),
+        text: tCore('dialog.volText'),
+        links: [this.email(tCore('dialog.volLink'), tCore('dialog.volSubject'))],
       },
       partner: {
-        title: 'Devenir partenaire',
-        text: 'Votre organisation souhaite donner des surplus ou soutenir nos collectes ? Présentez votre proposition à notre équipe.',
-        links: [this.email('Proposer un partenariat', 'Proposition de partenariat')],
+        title: tCore('dialog.partnerTitle'),
+        text: tCore('dialog.partnerText'),
+        links: [this.email(tCore('dialog.partnerLink'), tCore('dialog.partnerSubject'))],
       },
       contact: {
-        title: 'Contact',
+        title: tCore('dialog.contactTitle'),
         text: this.organization.city,
         links: [email, { label: this.organization.phone, href: this.organization.phoneHref }],
       },
       news: {
-        title: 'Actualités',
-        text: 'Les actualités seront publiées dans cette rubrique. Retrouvez les collectes présentées sur la page d’accueil.',
-        links: [{ label: 'Voir les besoins actuels', section: 'needs' }],
+        title: tCore('dialog.newsTitle'),
+        text: tCore('dialog.newsText'),
+        links: [{ label: tCore('dialog.seeNeeds'), section: 'needs' }],
       },
       privacy: {
-        title: 'Politique de confidentialité',
-        text: 'Ce site de démonstration ouvre les demandes dans votre messagerie. Pour toute question sur vos données, contactez Buby Solidale.',
+        title: tCore('dialog.privacyTitle'),
+        text: tCore('dialog.privacyText'),
         links: [email],
       },
       legal: {
-        title: 'Mentions légales',
-        text: 'Buby Solidale · Torino, Italie. Les chiffres et les besoins présentés sur ce site sont des exemples.',
-        links: [email, { label: 'Crédits des icônes', href: 'icons/credits.html' }],
+        title: tCore('dialog.legalTitle'),
+        text: tCore('dialog.legalText'),
+        links: [email, { label: tCore('dialog.iconCredits'), href: 'icons/credits.html' }],
       },
       social: {
-        title: 'Suivez-nous',
-        text: 'Les profils officiels seront ajoutés ici dès qu’ils seront confirmés.',
+        title: tCore('dialog.socialTitle'),
+        text: tCore('dialog.socialText'),
         links: [email],
       },
     };

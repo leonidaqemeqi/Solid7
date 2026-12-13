@@ -4,9 +4,10 @@ import os
 import re
 import sqlite3
 
-DB_PATH = os.path.join("database", "buby_solidale.db")
-SQL_PATH = os.path.join("database", "buby_solidale.sql")
-DATA_DIR = os.path.join("data-ai-engine", "processed_data")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.path.join(ROOT, "database", "buby_solidale.db")
+SQL_PATH = os.path.join(ROOT, "database", "buby_solidale.sql")
+DATA_DIR = os.path.join(ROOT, "data-ai-engine", "processed_data")
 
 SENTINEL_NULLS = {
     "null", "none", "nan", "n/a",
@@ -90,7 +91,10 @@ def calc_ore_durata(fascia):
     return 4.0
 
 
-def main():
+def populate(conn):
+    """Fill the base tables from processed_data. The caller creates the schema and commits.
+
+    Also used by the app: backend/scripts/import_clean_data.py."""
     giacenze_rows = read_csv("giacenze_clean.csv")
     donazioni_rows = read_csv("donazioni_clean.csv")
     distribuzioni_rows = read_csv("distribuzioni_clean.csv")
@@ -104,11 +108,6 @@ def main():
         sql_text = f.read()
 
     checks = load_check_constraints(sql_text)
-
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("PRAGMA foreign_keys = ON;")
-    conn.executescript(sql_text)
-    conn.execute("PRAGMA foreign_keys = ON;")
     cur = conn.cursor()
 
     # 1. PUNTI_RITIRO
@@ -413,7 +412,18 @@ def main():
             ),
         )
 
+
+
+def main():
+    with open(SQL_PATH, mode="r", encoding="utf-8") as f:
+        sql_text = f.read()
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.executescript(sql_text)
+    conn.execute("PRAGMA foreign_keys = ON;")
+    populate(conn)
     conn.commit()
+    cur = conn.cursor()
 
     tables = [
         "punti_ritiro", "donatori", "volontari", "beneficiari",

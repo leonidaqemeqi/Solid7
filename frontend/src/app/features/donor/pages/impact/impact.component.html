@@ -1,9 +1,9 @@
 <main>
-  <app-page-header title="Mon impact" description="Découvrez la différence que vos dons font dans notre communauté."></app-page-header>
+  <app-page-header [title]="tx('im.title')" [description]="tx('im.description')"></app-page-header>
 
   @switch (state()) {
     @case ('loading') {
-      <div class="kpis" aria-busy="true" aria-label="Chargement">
+      <div class="kpis" aria-busy="true" [attr.aria-label]="tx('common.loading')">
         @for (i of [1, 2, 3, 4]; track i) {
           <p-skeleton height="7rem" borderRadius="1.1rem" />
         }
@@ -15,16 +15,16 @@
     }
     @case ('error') {
       <p-message severity="error" styleClass="notice">
-        <span>Impossible de charger votre impact.</span>
-        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+        <span>{{ tx('im.error') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
       </p-message>
     }
     @case ('denied') {
-      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter cet impact.</p-message>
+      <p-message severity="warn" styleClass="notice">{{ tx('im.denied') }}</p-message>
     }
     @default {
       @let d = data();
-      <section class="kpis" aria-label="Chiffres clés sur {{ periodLabel() }}">
+      <section class="kpis" [attr.aria-label]="tx('im.kpis', { period: periodLabel() })">
         @for (c of cards; track c.key) {
           @let m = d.metrics[c.key];
           <article class="card">
@@ -42,7 +42,7 @@
                   [value]="(m.change >= 0 ? '↑ +' : '↓ ') + m.change + ' %'"
                   [severity]="m.change >= 0 ? 'success' : 'danger'"
                   [rounded]="true"
-                  pTooltip="Par rapport aux {{ months() }} mois précédents"
+                  [pTooltip]="tx('im.vsPrev', { n: months() })"
                   tooltipPosition="bottom"
                 />
               }
@@ -56,22 +56,22 @@
           <div class="panel-head">
             <span class="ico sm"><app-icon name="fundraising" size="lg" /></span>
             <div>
-              <h2>Votre contribution dans le temps</h2>
-              <p>Nourriture donnée par mois (kg)</p>
+              <h2>{{ tx('im.overTime') }}</h2>
+              <p>{{ tx('im.perMonth') }}</p>
             </div>
             <p-select
               class="period"
               [options]="periods"
               optionLabel="label"
               optionValue="value"
-              ariaLabel="Période"
+              [ariaLabel]="tx('im.period')"
               appendTo="body"
               [ngModel]="months()"
               (ngModelChange)="months.set($event)"
             />
           </div>
           @if (d.totalKg) {
-            <div class="chart" role="img" [attr.aria-label]="'Nourriture donnée par mois : ' + d.totalKg + ' kg au total'">
+            <div class="chart" role="img" [attr.aria-label]="tx('im.chartAria', { kg: d.totalKg })">
               @for (b of d.bars; track b.month; let last = $last) {
                 <div class="col" [pTooltip]="b.label + ' : ' + weight(b.kg)" tooltipPosition="top">
                   <div class="track">
@@ -88,8 +88,8 @@
           } @else {
             <div class="empty">
               <img src="images/dashboard/crate.png" alt="" />
-              <p>Aucun don sur cette période.</p>
-              <a pButton class="cta" [routerLink]="paths.donor">Faire un don</a>
+              <p>{{ tx('im.none') }}</p>
+              <a pButton class="cta" [routerLink]="paths.donor">{{ tx('db.donate') }}</a>
             </div>
           }
         </section>
@@ -98,13 +98,13 @@
           <div class="panel-head">
             <span class="ico sm"><app-icon name="food-baskets" size="lg" /></span>
             <div>
-              <h2>Dons par catégorie</h2>
-              <p>Sur les {{ periodLabel() }}</p>
+              <h2>{{ tx('im.byCat') }}</h2>
+              <p>{{ tx('im.over', { period: periodLabel() }) }}</p>
             </div>
           </div>
           <div class="breakdown">
             <div class="donut" [style.background]="d.donut">
-              <div><strong>{{ weight(d.totalKg) }}</strong><span>Total</span></div>
+              <div><strong>{{ weight(d.totalKg) }}</strong><span>{{ tx('im.total') }}</span></div>
             </div>
             @if (d.slices.length) {
               <ul>
@@ -115,7 +115,7 @@
                 }
               </ul>
             } @else {
-              <p class="muted">Vos catégories apparaîtront après votre premier don.</p>
+              <p class="muted">{{ tx('im.catsLater') }}</p>
             }
           </div>
         </section>
@@ -126,8 +126,8 @@
           <div class="panel-head">
             <span class="ico sm"><app-icon name="environment" size="lg" /></span>
             <div>
-              <h2>Impact environnemental</h2>
-              <p>Vos dons protègent aussi la planète.</p>
+              <h2>{{ tx('im.env') }}</h2>
+              <p>{{ tx('im.planet') }}</p>
             </div>
           </div>
           <ul class="facts">
@@ -135,8 +135,8 @@
               <span class="ico"><app-icon name="recycling" size="lg" /></span>
               <div>
                 <strong>≈ {{ weight(d.co2Kg) }} CO₂e</strong>
-                <span class="label">Émissions évitées
-                  <button type="button" class="info" pTooltip="Estimation : {{ factors.co2PerKg }} kg CO₂e par kg de nourriture sauvée (FAO, 2013)." [attr.aria-label]="'Méthode de calcul'">i</button>
+                <span class="label">{{ tx('im.avoided') }}
+                  <button type="button" class="info" [pTooltip]="tx('im.co2Tip', { n: factors.co2PerKg })" [attr.aria-label]="tx('im.method')">i</button>
                 </span>
               </div>
             </li>
@@ -144,7 +144,7 @@
               <span class="ico"><app-icon name="sustainability" size="lg" /></span>
               <div>
                 <strong>{{ weight(d.metrics.rescued.value) }}</strong>
-                <span class="label">Nourriture sauvée du gaspillage</span>
+                <span class="label">{{ tx('im.saved') }}</span>
               </div>
             </li>
           </ul>
@@ -154,8 +154,8 @@
           <div class="panel-head">
             <span class="ico sm"><app-icon name="community" size="lg" /></span>
             <div>
-              <h2>Impact solidaire</h2>
-              <p>Ce que votre générosité a permis.</p>
+              <h2>{{ tx('im.solidarity') }}</h2>
+              <p>{{ tx('im.made') }}</p>
             </div>
           </div>
           <ul class="facts">
@@ -163,8 +163,8 @@
               <span class="ico"><app-icon name="meals" size="lg" /></span>
               <div>
                 <strong>≈ {{ number(d.metrics.meals.value) }}</strong>
-                <span class="label">Repas équivalents
-                  <button type="button" class="info" pTooltip="Estimation : {{ factors.mealsPerKg }} repas par kg distribué." [attr.aria-label]="'Méthode de calcul'">i</button>
+                <span class="label">{{ tx('jr.mealsCap') }}
+                  <button type="button" class="info" [pTooltip]="tx('im.mealsTip', { n: factors.mealsPerKg })" [attr.aria-label]="tx('im.method')">i</button>
                 </span>
               </div>
             </li>
@@ -172,7 +172,7 @@
               <span class="ico"><app-icon name="location" size="lg" /></span>
               <div>
                 <strong>{{ d.points }}</strong>
-                <span class="label">Point{{ d.points > 1 ? 's' : '' }} de retrait approvisionné{{ d.points > 1 ? 's' : '' }}</span>
+                <span class="label">{{ tx('im.points') }}</span>
               </div>
             </li>
           </ul>
@@ -182,26 +182,26 @@
           <div class="panel-head">
             <span class="ico sm"><app-icon name="charity" size="lg" /></span>
             <div>
-              <h2>Votre badge donateur</h2>
-              <p>Un petit merci pour votre engagement.</p>
+              <h2>{{ tx('im.badge') }}</h2>
+              <p>{{ tx('im.badgeLead') }}</p>
             </div>
           </div>
           <div class="rosette" [class.locked]="!d.badge.current" aria-hidden="true">
             <span><app-icon name="heart" size="lg" /></span>
           </div>
-          <h3>{{ d.badge.current?.title ?? 'Bientôt votre premier badge' }}</h3>
-          <p class="muted">{{ d.badge.current?.text ?? 'Faites votre premier don pour l’obtenir.' }}</p>
+          <h3>{{ d.badge.current?.title ?? tx('im.soon') }}</h3>
+          <p class="muted">{{ d.badge.current?.text ?? tx('im.firstToGet') }}</p>
           @if (d.badge.next; as next) {
             <div class="next">
-              <span>Prochain badge : <b>{{ next.title }}</b></span>
-              <p-progressbar [value]="d.badge.progress" [showValue]="false" [attr.aria-label]="d.badge.progress + ' % vers ' + next.title" />
+              <span>{{ tx('im.next') }} <b>{{ next.title }}</b></span>
+              <p-progressbar [value]="d.badge.progress" [showValue]="false" [attr.aria-label]="tx('im.toward', { pct: d.badge.progress, badge: next.title })" />
               <small class="muted">
                 @if (d.badge.donations < next.donations) {
-                  Encore {{ next.donations - d.badge.donations }} don{{ next.donations - d.badge.donations > 1 ? 's' : '' }}
+                  {{ tx('im.moreDonations', { n: next.donations - d.badge.donations }) }}
                 }
                 @if (d.badge.donations < next.donations && d.badge.activeMonths < next.months) { · }
                 @if (d.badge.activeMonths < next.months) {
-                  {{ d.badge.activeMonths }}/{{ next.months }} mois actifs
+                  {{ tx('im.activeMonths', { n: d.badge.activeMonths, of: next.months }) }}
                 }
               </small>
             </div>

@@ -2,10 +2,10 @@
   <div class="intro">
     <div>
       <h1>
-        <span class="desktop-title">Tableau de bord</span
-        ><span class="mobile-title">Espace coordinateur</span>
+        <span class="desktop-title">{{ tx('db.title') }}</span
+        ><span class="mobile-title">{{ tx('db.space') }}</span>
       </h1>
-      <p>Vue d’ensemble de la collecte et de la redistribution alimentaire à Turin.</p>
+      <p>{{ tx('db.lead') }}</p>
     </div>
     <picture class="hero-art"
       ><source media="(max-width:760px)" srcset="images/dashboard/clipboard.png" />
@@ -13,21 +13,21 @@
     /></picture>
   </div>
   <div class="shortcuts">
-    @if (accounts.user()?.permissions?.includes('donations.create')) {<a routerLink="/donate">Nouveau don</a
-    >}<a [routerLink]="paths.coordinatorDonations">Dons et collectes</a
-    ><button (click)="jump('stock')">Voir les alertes de stock</button>
+    @if (accounts.user()?.permissions?.includes('donations.create')) {<a routerLink="/donate">{{ tx('db.newDonation') }}</a
+    >}<a [routerLink]="paths.coordinatorDonations">{{ tx('db.donations') }}</a
+    ><button (click)="jump('stock')">{{ tx('db.seeAlerts') }}</button>
   </div>
   <div class="filters">
     <label
-      ><span class="filter-label"><app-icon name="pin" /> Point de retrait</span>
+      ><span class="filter-label"><app-icon name="pin" /> {{ tx('aw.point') }}</span>
       <select #site (change)="setPoint(site.value)">
-        <option value="">Tous les points de retrait</option>
+        <option value="">{{ tx('db.allPoints') }}</option>
         @for (p of locations(); track p.id) {
           <option [value]="p.id" [selected]="p.id === point()">{{ p.name }}</option>
         }
       </select></label
     ><label
-      >Période :
+      >{{ tx('db.period') }}
       <select #range (change)="days.set(+range.value)">
         @for (p of periods; track p.days) {
           <option [value]="p.days" [selected]="p.days === days()">{{ p.label }}</option>
@@ -38,7 +38,7 @@
 
   @switch (report().state) {
     @case ('ready') {
-      <section id="impact" aria-label="Indicateurs d’impact" class="cards">
+      <section id="impact" [attr.aria-label]="tx('db.impact')" class="cards">
         @for (m of cards(); track m.label) {
           <article>
             <img class="metric-photo" [src]="'images/dashboard/' + m.image + '.png'" alt="" />
@@ -57,26 +57,26 @@
       </section>
     }
     @case ('loading') {
-      <section class="cards" aria-busy="true"><p role="status" class="demo-note">Chargement des indicateurs…</p></section>
+      <section class="cards" aria-busy="true"><p role="status" class="demo-note">{{ tx('db.loadingKpis') }}</p></section>
     }
     @case ('denied') {
-      <p class="demo-note" role="status">Votre compte ne peut pas consulter les indicateurs d’impact.</p>
+      <p class="demo-note" role="status">{{ tx('db.denied') }}</p>
     }
     @default {
       <p class="demo-note" role="status">
-        Indicateurs indisponibles. <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
+        {{ tx('db.kpisDown') }} <button class="round" [attr.aria-label]="tx('common.retry')" (click)="reload.next()">↻</button>
       </p>
     }
   }
 
   <div class="panels">
     <section class="panel" id="stock">
-      <h2><span class="warning">⚠</span> Alertes de stock</h2>
-      <p>Catégories à traiter en priorité pour éviter les manques et le gaspillage.</p>
+      <h2><span class="warning">⚠</span> {{ tx('db.alerts') }}</h2>
+      <p>{{ tx('db.alertsLead') }}</p>
       <div class="tabs">
         @for (tab of [false, true]; track tab) {
           <button [attr.aria-pressed]="expiry() === tab" (click)="expiry.set(tab)">
-            {{ tab ? 'Péremption (48 h)' : 'Stock bas' }} ({{ tab ? stock().expiring.length : stock().low.length }})
+            {{ tab ? tx('db.expiry48') : tx('db.lowStock') }} ({{ tab ? stock().expiring.length : stock().low.length }})
           </button>
         }
       </div>
@@ -89,31 +89,31 @@
             </div>
             <div>
               @if (a.stato_scorte === 'RISCHIO_SPRECO') {
-                <em>{{ num(a.kg_in_scadenza_48h) }} kg</em><small>périment sous 48 h</small>
+                <em>{{ num(a.kg_in_scadenza_48h) }} kg</em><small>{{ tx('db.expiring') }}</small>
               } @else {
-                <em>{{ num(a.quantita_disponibile_kg) }} kg</em><small>Seuil : {{ num(a.soglia_minima_kg) }} kg</small>
+                <em>{{ num(a.quantita_disponibile_kg) }} kg</em><small>{{ tx('db.threshold', { kg: num(a.soglia_minima_kg) }) }}</small>
               }
             </div>
           </div>
         } @empty {
-          <p>Aucune alerte pour ce point.</p>
+          <p>{{ tx('db.noAlert') }}</p>
         }
       } @else if (report().state === 'loading') {
-        <p role="status">Chargement des alertes…</p>
+        <p role="status">{{ tx('db.loadingAlerts') }}</p>
       } @else {
-        <p role="status">Alertes indisponibles.</p>
+        <p role="status">{{ tx('db.alertsDown') }}</p>
       }
       <div class="actions">
-        <a class="button button--outline" [routerLink]="paths.coordinatorStocks">Gérer les stocks →</a>
+        <a class="button button--outline" [routerLink]="paths.coordinatorStocks">{{ tx('db.manageStock') }}</a>
       </div>
     </section>
     <section class="panel">
-      <h2><app-icon name="donation-boxes" /> Dons à placer</h2>
-      <p>Dons en attente de validation ou d’affectation à un point de retrait.</p>
+      <h2><app-icon name="donation-boxes" /> {{ tx('db.toPlace') }}</h2>
+      <p>{{ tx('db.toPlaceLead') }}</p>
       @if (donations().state === 'ready') {
         <p-table [value]="donations().rows.slice(0, 5)" class="b-table b-table--compact" [tableStyle]="{ 'min-width': '26rem' }">
           <ng-template #header>
-            <tr><th>Produit</th><th class="num">Quantité</th><th>État</th><th class="row-go"><span class="sr-only">Action</span></th></tr>
+            <tr><th>{{ tx('db.product') }}</th><th class="num">{{ tx('db.quantity') }}</th><th>{{ tx('db.state') }}</th><th class="row-go"><span class="sr-only">{{ tx('db.action') }}</span></th></tr>
           </ng-template>
           <ng-template #body let-d>
             <tr>
@@ -124,28 +124,28 @@
                 </div>
               </td>
               <td class="num">{{ num(d.quantita_kg) }} kg</td>
-              <td><p-tag [value]="d.stato === 'ACCETTATA' ? 'À affecter' : 'À valider'" [severity]="d.stato === 'ACCETTATA' ? 'info' : 'warn'" [rounded]="true" /></td>
+              <td><p-tag [value]="d.stato === 'ACCETTATA' ? tx('db.toAssign') : tx('db.toApprove')" [severity]="d.stato === 'ACCETTATA' ? 'info' : 'warn'" [rounded]="true" /></td>
               <td class="row-go">
-                <a class="icon-link" [routerLink]="paths.coordinatorDonations" [attr.aria-label]="'Traiter le don ' + (d.descrizione_prodotto || label(d.categoria))" title="Traiter">
+                <a class="icon-link" [routerLink]="paths.coordinatorDonations" [attr.aria-label]="tx('db.handle', { name: d.descrizione_prodotto || label(d.categoria) })" [title]="tx('db.handleShort')">
                   <app-icon name="arrow" />
                 </a>
               </td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
-            <tr appTableEmpty [columns]="4" title="Aucun don en attente" text="Les nouvelles offres apparaîtront ici."></tr>
+            <tr appTableEmpty [columns]="4" [title]="tx('db.noPending')" [text]="tx('db.noPendingText')"></tr>
           </ng-template>
         </p-table>
       } @else if (donations().state === 'error') {
         <img class="state-art" src="images/dashboard/offline.png" alt="" />
-        <p role="status">Liste des dons indisponible.</p>
-        <button class="round" aria-label="Réessayer" (click)="reload.next()">↻</button>
+        <p role="status">{{ tx('db.listDown') }}</p>
+        <button class="round" [attr.aria-label]="tx('common.retry')" (click)="reload.next()">↻</button>
       } @else {
-        <p role="status">Chargement des dons…</p>
+        <p role="status">{{ tx('db.loadingDonations') }}</p>
       }
       <div class="actions">
-        <a class="button button--outline" [routerLink]="paths.coordinatorDonations">Voir tous les dons →</a
-        >@if (accounts.user()?.permissions?.includes('donations.create')) {<a class="button" routerLink="/donate">＋ Enregistrer un don</a>}
+        <a class="button button--outline" [routerLink]="paths.coordinatorDonations">{{ tx('db.allDonations') }}</a
+        >@if (accounts.user()?.permissions?.includes('donations.create')) {<a class="button" routerLink="/donate">{{ tx('db.record') }}</a>}
       </div>
     </section>
   </div>

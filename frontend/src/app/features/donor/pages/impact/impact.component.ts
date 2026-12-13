@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tDonor } from '../../donor.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -25,6 +27,7 @@ type MetricKey = 'donated' | 'distributed' | 'rescued' | 'meals';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonorImpactComponent {
+  protected readonly tx = tDonor;
   private api = inject(DonorDashboardService);
   protected user = inject(AccountService).user;
   protected paths = accountPaths;
@@ -36,21 +39,21 @@ export class DonorImpactComponent {
   protected data = computed(() => donorImpact(this.rows(), this.months()));
 
   protected readonly periods = [
-    { label: '3 derniers mois', value: 3 },
-    { label: '6 derniers mois', value: 6 },
-    { label: '12 derniers mois', value: 12 },
+    { get label() { return tDonor('db.m3'); }, value: 3 },
+    { get label() { return tDonor('db.m6'); }, value: 6 },
+    { get label() { return tDonor('db.m12'); }, value: 12 },
   ];
 
   protected readonly cards: readonly { key: MetricKey; label: string; unit: string; icon: IconName; hint?: string }[] = [
-    { key: 'donated', label: 'Nourriture donnée', unit: 'kg', icon: 'donation-boxes' },
-    { key: 'distributed', label: 'Dons distribués', unit: '', icon: 'distribution' },
-    { key: 'rescued', label: 'Gaspillage évité', unit: 'kg', icon: 'sustainability', hint: 'Quantité collectée ou distribuée : elle ne sera plus jetée.' },
+    { key: 'donated', get label() { return tDonor('im.donated'); }, unit: 'kg', icon: 'donation-boxes' },
+    { key: 'distributed', get label() { return tDonor('db.cGiven'); }, unit: '', icon: 'distribution' },
+    { key: 'rescued', get label() { return tDonor('im.wasteAvoided'); }, unit: 'kg', icon: 'sustainability', get hint() { return tDonor('im.wasteHint'); } },
     {
       key: 'meals',
-      label: 'Repas équivalents',
+      get label() { return tDonor('jr.mealsCap'); },
       unit: '',
       icon: 'meals',
-      hint: `Estimation : ${IMPACT_FACTORS.mealsPerKg} repas par kg distribué.`,
+      get hint() { return tDonor('im.mealsTip', { n: IMPACT_FACTORS.mealsPerKg }); },
     },
   ];
 
@@ -75,12 +78,12 @@ export class DonorImpactComponent {
 
   /** Formats kg, switching to tonnes from 1,000 kg. */
   protected weight(kg: number) {
-    const fmt = (v: number, d: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: d }).format(v);
+    const fmt = (v: number, d: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: d }).format(v);
     return kg >= 1000 ? `${fmt(kg / 1000, 2)} t` : `${fmt(kg, 1)} kg`;
   }
 
   protected number(v: number) {
-    return new Intl.NumberFormat('fr-FR').format(v);
+    return new Intl.NumberFormat(locale()).format(v);
   }
 
   protected periodLabel = computed(() => this.periods.find((p) => p.value === this.months())?.label.toLowerCase() ?? '');

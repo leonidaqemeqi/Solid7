@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { AvatarStackComponent } from '../../../../../shared/ui/avatar-stack/avatar-stack.component';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -20,6 +22,7 @@ import { coverage } from '../../../data-access/stocks.logic';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PointDetailComponent {
+  protected readonly tx = tCoordinator;
   readonly point = input.required<PickupPoint>();
   /** Accepted donations assigned to this point and not yet collected. */
   readonly incoming = input<readonly CoordinatorOffer[]>([]);
@@ -37,12 +40,12 @@ export class PointDetailComponent {
       .sort((a, b) => a.pct - b.pct),
   );
 
-  private readonly day = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  private readonly day = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   protected date(iso: string) {
     return this.day.format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

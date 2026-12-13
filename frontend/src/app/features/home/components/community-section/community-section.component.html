@@ -11,22 +11,22 @@
       [height]="428"
       backing="right"
       shape="wide"
-      alt="Des volontaires de Buby Solidale sourient ensemble"
+      [alt]="tx('cm.alt')"
     />
     <div class="stack">
-      <b-section-badge>S’impliquer</b-section-badge>
+      <b-section-badge>{{ tx('cm.badge') }}</b-section-badge>
       <h2 id="community-title">
-        Rejoignez notre communauté solidaire<i class="rays" aria-hidden="true"></i>
+        {{ tx('cm.title') }}<i class="rays" aria-hidden="true"></i>
       </h2>
       <p>
-        Donnez des aliments, offrez votre temps ou devenez partenaire.<br />Chaque geste compte !
+        {{ tx('cm.lead') }}<br />{{ tx('cm.every') }}
       </p>
       <div class="actions-row">
         <button type="button" class="button" (click)="dialogs.show('volunteer')">
-          <app-icon name="volunteers" /> Devenir volontaire <app-icon class="arrow" name="arrow" />
+          <app-icon name="volunteers" /> {{ tx('cm.volunteer') }} <app-icon class="arrow" name="arrow" />
         </button>
         <button type="button" class="button button--outline" (click)="dialogs.show('partner')">
-          <app-icon name="partnerships" /> Devenir partenaire
+          <app-icon name="partnerships" /> {{ tx('cm.partner') }}
         </button>
       </div>
     </div>

@@ -34,7 +34,7 @@
         role="progressbar"
         [attr.aria-label]="item.title"
         [attr.aria-valuenow]="percentage()"
-        [attr.aria-valuetext]="item.current + ' sur ' + item.target + ' ' + item.unit"
+        [attr.aria-valuetext]="tx('nc.valuetext', { current: item.current, target: item.target, unit: item.unit })"
       >
         <span [style.--progress]="percentage() + '%'"></span>
       </div>
@@ -43,9 +43,9 @@
       type="button"
       class="button"
       (click)="contribute.emit(item)"
-      [attr.aria-label]="'Contribuer : ' + item.title"
+      [attr.aria-label]="tx('nc.contributeAria', { title: item.title })"
     >
-      Contribuer <app-icon class="arrow" name="arrow" />
+      {{ tx('nc.contribute') }} <app-icon class="arrow" name="arrow" />
     </button>
   </div>
 </article>

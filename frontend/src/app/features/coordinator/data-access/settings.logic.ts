@@ -1,3 +1,4 @@
+import { tCoordinator } from '../coordinator.i18n';
 import type { PointDraft, PointSetting, ThresholdSetting } from './settings.model';
 
 /** Kg a point must keep room for: its stock plus donations already on the way. */
@@ -7,11 +8,11 @@ export const capacityFloor = (p: Pick<PointSetting, 'stock_kg' | 'in_arrivo_kg'>
 export function pointProblems(d: PointDraft, floor: number, others: readonly string[]) {
   const name = d.nome.trim().replace(/\s+/g, ' ');
   return {
-    nome: name.length < 2 ? 'Deux caractères au moins.'
-      : others.some((o) => o.toLowerCase() === name.toLowerCase()) ? 'Un point porte déjà ce nom.' : '',
-    quartiere: d.quartiere.trim().length < 2 ? 'Deux caractères au moins.' : '',
-    capacita_max_kg: !d.capacita_max_kg || d.capacita_max_kg <= 0 ? 'Indiquez une capacité.'
-      : d.capacita_max_kg < floor ? `Au moins ${floor} kg : stock et dons en route.` : '',
+    nome: name.length < 2 ? tCoordinator('st.twoChars')
+      : others.some((o) => o.toLowerCase() === name.toLowerCase()) ? tCoordinator('st.nameTaken') : '',
+    quartiere: d.quartiere.trim().length < 2 ? tCoordinator('st.twoChars') : '',
+    capacita_max_kg: !d.capacita_max_kg || d.capacita_max_kg <= 0 ? tCoordinator('st.enterCapacity')
+      : d.capacita_max_kg < floor ? tCoordinator('st.atLeast', { kg: floor }) : '',
   };
 }
 
@@ -28,9 +29,9 @@ export function changedThresholds(saved: readonly ThresholdSetting[], draft: Rea
 
 export function passwordProblems(current: string, next: string, confirm: string) {
   return {
-    current: current ? '' : 'Saisissez votre mot de passe actuel.',
-    next: next.length < 12 ? '12 caractères au moins.' : next === current ? 'Choisissez un mot de passe différent.' : '',
-    confirm: confirm === next ? '' : 'Les deux mots de passe ne correspondent pas.',
+    current: current ? '' : tCoordinator('st.currentPw'),
+    next: next.length < 12 ? tCoordinator('st.min12') : next === current ? tCoordinator('st.differentPw') : '',
+    confirm: confirm === next ? '' : tCoordinator('st.noMatch'),
   };
 }
 

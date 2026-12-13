@@ -1,9 +1,9 @@
 <section id="events" aria-labelledby="events-title">
   <div class="frame">
     <header>
-      <span class="badge"><span aria-hidden="true">▦</span> Actualités &amp; Événements</span>
-      <h2 id="events-title">Nos prochains événements</h2>
-      <p>Rejoignez nos actions solidaires, nos collectes et nos rencontres avec la communauté.</p>
+      <span class="badge"><span aria-hidden="true">▦</span> {{ tx('ev.badge') }}</span>
+      <h2 id="events-title">{{ tx('ev.title') }}</h2>
+      <p>{{ tx('ev.lead') }}</p>
     </header>
     <div class="events">
       @for (event of events; track event.date) {
@@ -21,22 +21,22 @@
             </div>
             <button
               class="details"
-              [attr.aria-label]="'Voir les détails : ' + event.title"
+              [attr.aria-label]="tx('ev.detailsAria', { title: event.title })"
               (click)="details(event)"
             >
-              <app-icon name="arrow" /> Voir les détails
+              <app-icon name="arrow" /> {{ tx('ev.details') }}
             </button>
           </div>
         </article>
       }
     </div>
     <button class="button all" (click)="agenda.showModal()">
-      Voir tous les événements <app-icon name="arrow" />
+      {{ tx('ev.all') }} <app-icon name="arrow" />
     </button>
     <dialog #agenda aria-labelledby="agenda-title">
       <div class="agenda-heading">
-        <h3 id="agenda-title">Tous les événements</h3>
-        <button class="round" aria-label="Fermer" (click)="agenda.close()">
+        <h3 id="agenda-title">{{ tx('ev.allTitle') }}</h3>
+        <button class="round" [attr.aria-label]="tx('ev.close')" (click)="agenda.close()">
           <app-icon name="close" />
         </button>
       </div>

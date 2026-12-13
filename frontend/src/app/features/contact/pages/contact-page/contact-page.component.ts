@@ -1,3 +1,4 @@
+import { tContact } from '../../contact.i18n';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { ORGANIZATION } from '../../../../core/tokens/organization.token';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import { SectionBadgeComponent } from '../../../../shared/ui/section-badge/section-badge.component';
 import { SiteHeroComponent } from '../../../../shared/ui/site-hero/site-hero.component';
-import { FAQ, mailtoLink, mapLink, SUBJECTS } from '../../data-access/contact.logic';
+import { faq, mailtoLink, mapLink, subjects } from '../../data-access/contact.logic';
 
 /** Public « Contact » page (reference 06), built on the organisation details in core/config. */
 @Component({
@@ -19,9 +20,14 @@ import { FAQ, mailtoLink, mapLink, SUBJECTS } from '../../data-access/contact.lo
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactPageComponent {
+  protected readonly tx = tContact;
   protected readonly org = inject(ORGANIZATION);
-  protected readonly subjects = SUBJECTS;
-  protected readonly faq = FAQ;
+  protected get subjects() {
+    return subjects();
+  }
+  protected get faq() {
+    return faq();
+  }
   protected readonly map = mapLink(this.org.city);
   protected readonly register = { path: accountPaths.register, query: { role: 'volunteer', returnUrl: accountPaths.missions } };
   protected readonly form = new FormGroup({

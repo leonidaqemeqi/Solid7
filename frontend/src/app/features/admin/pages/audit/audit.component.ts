@@ -1,3 +1,4 @@
+import { tAdmin } from '../../admin.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -7,15 +8,17 @@ import { ButtonDirective } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { TableModule, type TableLazyLoadEvent } from 'primeng/table';
 import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
-import { PAGE_REPORT, keepLast, skeletonRows } from '../../../../shared/ui/table-empty/table-states';
+import { pageReport, keepLast, skeletonRows } from '../../../../shared/ui/table-empty/table-states';
 import { Select } from 'primeng/select';
 import { Skeleton } from 'primeng/skeleton';
 import { actionLabel, stamp } from '../../data-access/admin.logic';
 import { AdminService } from '../../data-access/admin.service';
 
 const FAMILIES: Record<string, string> = {
-  donation: 'Dons', distribution: 'Distributions', stock: 'Stocks', point: 'Points de retrait', user: 'Comptes',
-  account: 'Sécurité des comptes', invitation: 'Invitations', admin: 'Back-office', shift: 'Créneaux', migration: 'Migrations',
+  get donation() { return tAdmin('fam.donation'); }, get distribution() { return tAdmin('fam.distribution'); },
+  get stock() { return tAdmin('fam.stock'); }, get point() { return tAdmin('fam.point'); }, get user() { return tAdmin('fam.user'); },
+  get account() { return tAdmin('fam.account'); }, get invitation() { return tAdmin('fam.invitation'); }, get admin() { return tAdmin('fam.admin'); },
+  get shift() { return tAdmin('fam.shift'); }, get migration() { return tAdmin('fam.migration'); },
 };
 
 /** Every recorded action, newest first. The log cannot be edited or deleted. */
@@ -26,6 +29,7 @@ const FAMILIES: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuditComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -38,7 +42,7 @@ export class AuditComponent {
     stream: ({ params }) => this.api.audit(params),
   });
   protected readonly shown = keepLast(this.log);
-  protected readonly report = PAGE_REPORT;
+  protected get report() { return pageReport(); }
   protected readonly placeholders = skeletonRows(8);
   /** PrimeNG wants a mutable array: the page's rows, or skeleton rows before the first answer. */
   protected readonly rows = computed(() => [...(this.shown()?.items ?? this.placeholders)]);
@@ -46,7 +50,7 @@ export class AuditComponent {
   protected readonly stamp = stamp;
 
   protected options(families: readonly string[]) {
-    return [{ label: 'Toutes les actions', value: '' }, ...families.map((f) => ({ label: FAMILIES[f] ?? f, value: f }))];
+    return [{ label: tAdmin('au.all'), value: '' }, ...families.map((f) => ({ label: FAMILIES[f] ?? f, value: f }))];
   }
 
   protected setFamily(f: string) {

@@ -1,0 +1,293 @@
+# feature: admin
+@ pages/area/area.component.html
+R [attr.aria-label]="'Vues de ' + a.title" >>> [attr.aria-label]="TX('ar.views', { area: a.title })"
+K ar.views | Vues de {area} | Viste di {area} | Views of {area}
+T ar.missing | Cette rubrique n’existe pas. | Questa sezione non esiste. | This section does not exist.
+T ar.openData | Ouvrir la base de données | Apri il database | Open the database
+@ pages/audit/audit.component.html
+A title au.title | Journal d’audit | Registro di audit | Audit log
+A description au.description | Toutes les actions enregistrées sur la plateforme. Ce journal ne peut être ni modifié ni effacé. | Tutte le azioni registrate sulla piattaforma. Questo registro non può essere modificato né cancellato. | Every action recorded on the platform. This log can be neither edited nor erased.
+A ariaLabel au.filter | Filtrer par type d’action | Filtra per tipo di azione | Filter by action type
+R Compte nº {{ a }} ✕ >>> {{ TX('au.account', { n: a }) }} ✕
+K au.account | Compte nº {n} | Account n. {n} | Account no. {n}
+R {{ shown()?.total ?? 0 }} action{{ (shown()?.total ?? 0) > 1 ? 's' : '' }} >>> {{ TX('au.count', { n: shown()?.total ?? 0 }) }}
+K au.count | {n} action(s) | {n} azioni | {n} action(s)
+T au.loadError | Impossible de charger le journal. | Impossibile caricare il registro. | Could not load the log.
+T common.retry | Réessayer | Riprova | Try again
+T au.date | Date | Data | Date
+T au.action | Action | Azione | Action
+T au.by | Par | Da | By
+T au.target | Cible | Obiettivo | Target
+S au.system | Système | Sistema | System
+R <small> · nº {{ e.actor_id }}</small> >>> <small> · {{ TX('au.no', { n: e.actor_id }) }}</small>
+R <td class="num">nº {{ e.target_id }}</td> >>> <td class="num">{{ TX('au.no', { n: e.target_id }) }}</td>
+K au.no | nº {n} | n. {n} | no. {n}
+A title au.none | Aucune action pour ce filtre | Nessuna azione per questo filtro | No action for this filter
+A text au.noneText | Choisissez un autre type d’action ou retirez le filtre de compte. | Scegli un altro tipo di azione o togli il filtro sull’account. | Choose another action type or remove the account filter.
+@ pages/audit/audit.component.ts
+R   donation: 'Dons', distribution: 'Distributions', stock: 'Stocks', point: 'Points de retrait', user: 'Comptes',
+  account: 'Sécurité des comptes', invitation: 'Invitations', admin: 'Back-office', shift: 'Créneaux', migration: 'Migrations', >>>   get donation() { return TX('fam.donation'); }, get distribution() { return TX('fam.distribution'); },
+  get stock() { return TX('fam.stock'); }, get point() { return TX('fam.point'); }, get user() { return TX('fam.user'); },
+  get account() { return TX('fam.account'); }, get invitation() { return TX('fam.invitation'); }, get admin() { return TX('fam.admin'); },
+  get shift() { return TX('fam.shift'); }, get migration() { return TX('fam.migration'); },
+K fam.donation | Dons | Donazioni | Donations
+K fam.distribution | Distributions | Distribuzioni | Distributions
+K fam.stock | Stocks | Scorte | Stock
+K fam.point | Points de retrait | Punti di ritiro | Pickup points
+K fam.user | Comptes | Account | Accounts
+K fam.account | Sécurité des comptes | Sicurezza degli account | Account security
+K fam.invitation | Invitations | Inviti | Invitations
+K fam.admin | Back-office | Back-office | Back office
+K fam.shift | Créneaux | Turni | Shifts
+K fam.migration | Migrations | Migrazioni | Migrations
+S au.all | Toutes les actions | Tutte le azioni | All actions
+R   protected readonly report = PAGE_REPORT; >>>   protected get report() { return pageReport(); }
+@ pages/data/data.component.html
+A title da.title | Base de données | Database | Database
+A description da.description | Accès avancé à toutes les tables. Pour le travail courant, utilisez les rubriques du menu. Les mots de passe et jetons ne sont jamais affichés ; chaque modification est enregistrée. | Accesso avanzato a tutte le tabelle. Per il lavoro quotidiano usa le sezioni del menu. Password e token non sono mai mostrati; ogni modifica è registrata. | Advanced access to every table. For everyday work, use the menu sections. Passwords and tokens are never shown; every change is recorded.
+A aria-label da.tables | Tables | Tabelle | Tables
+T da.find | Chercher une table | Cerca una tabella | Find a table
+A placeholder da.find | Chercher une table | Cerca una tabella | Find a table
+T da.tablesError | Impossible de charger les tables. | Impossibile caricare le tabelle. | Could not load the tables.
+T da.noMatch | Aucune table ne correspond. | Nessuna tabella corrisponde. | No table matches.
+T da.choose | Choisissez une table | Scegli una tabella | Choose a table
+R <p class="muted">Sélectionnez une table à gauche pour consulter, rechercher et modifier ses lignes.
+            Les valeurs soulignées mènent à la ligne liée dans une autre table.</p> >>> <p class="muted">{{ TX('da.chooseText') }}</p>
+K da.chooseText | Sélectionnez une table à gauche pour consulter, rechercher et modifier ses lignes. Les valeurs soulignées mènent à la ligne liée dans une autre table. | Seleziona una tabella a sinistra per consultare, cercare e modificare le righe. I valori sottolineati portano alla riga collegata in un’altra tabella. | Select a table on the left to view, search and edit its rows. Underlined values lead to the linked row in another table.
+@ pages/data/row-editor/row-editor.component.html
+T common.cancel | Annuler | Annulla | Cancel
+T common.save | Enregistrer | Salva | Save
+@ pages/data/row-editor/row-editor.component.ts
+R     const kind = c.type === 'integer' ? 'nombre entier' : c.type === 'real' ? 'nombre' : 'texte';
+    return [kind, c.fk ? `référence ${c.fk.table}` : '', c.default !== null ? `par défaut ${c.default}` : '', c.nullable ? 'facultatif' : ''] >>>     const kind = c.type === 'integer' ? TX('re.integer') : c.type === 'real' ? TX('re.number') : TX('re.text');
+    return [kind, c.fk ? TX('re.ref', { table: c.fk.table }) : '', c.default !== null ? TX('re.default', { value: String(c.default) }) : '', c.nullable ? TX('re.optional') : '']
+K re.integer | nombre entier | numero intero | whole number
+K re.number | nombre | numero | number
+K re.text | texte | testo | text
+K re.ref | référence {table} | riferimento {table} | reference {table}
+K re.default | par défaut {value} | predefinito {value} | default {value}
+K re.optional | facultatif | facoltativo | optional
+S re.invalid | Valeur invalide. | Valore non valido. | Invalid value.
+S common.later | Réessayez dans un instant. | Riprova tra un momento. | Try again in a moment.
+@ pages/data/table-view/table-view.component.html
+T tv.loadError | Impossible de charger cette table. | Impossibile caricare questa tabella. | Could not load this table.
+T common.retry | Réessayer | Riprova | Try again
+A aria-label tv.loading | Chargement de la table | Caricamento della tabella | Loading the table
+R {{ p.total }} ligne{{ p.total > 1 ? 's' : '' }} >>> {{ TX('tv.rows', { n: p.total }) }}
+K tv.rows | {n} ligne(s) | {n} righe | {n} row(s)
+R @if (!p.create && !p.update && !p.delete) { · lecture seule } >>> @if (!p.create && !p.update && !p.delete) { · {{ TX('tv.readOnly') }} }
+K tv.readOnly | lecture seule | sola lettura | read only
+T tv.add | Ajouter une ligne | Aggiungi una riga | Add a row
+T tv.search | Rechercher dans la table | Cerca nella tabella | Search the table
+A placeholder tv.searchPh | Rechercher dans toutes les colonnes | Cerca in tutte le colonne | Search all columns
+T tv.actions | Actions | Azioni | Actions
+R [attr.aria-label]="column(c.name) + ' ' + r[c.name] + ', ouvrir la fiche liée'" >>> [attr.aria-label]="TX('tv.openLinked', { col: column(c.name), value: r[c.name] })"
+K tv.openLinked | {col} {value}, ouvrir la fiche liée | {col} {value}, apri la scheda collegata | {col} {value}, open the linked record
+R [attr.aria-label]="'Modifier la ligne ' + r._rowid" title="Modifier" >>> [attr.aria-label]="TX('tv.editRow', { n: r._rowid })" [title]="TX('tv.edit')"
+K tv.editRow | Modifier la ligne {n} | Modifica la riga {n} | Edit row {n}
+K tv.edit | Modifier | Modifica | Edit
+R [attr.aria-label]="'Supprimer la ligne ' + r._rowid" title="Supprimer" >>> [attr.aria-label]="TX('tv.deleteRow', { n: r._rowid })" [title]="TX('tv.delete')"
+K tv.deleteRow | Supprimer la ligne {n} | Elimina la riga {n} | Delete row {n}
+K tv.delete | Supprimer | Elimina | Delete
+R [attr.aria-label]="'Autres actions pour la ligne ' + r._rowid" title="Autres actions" >>> [attr.aria-label]="TX('tv.moreRow', { n: r._rowid })" [title]="TX('tv.more')"
+K tv.moreRow | Autres actions pour la ligne {n} | Altre azioni per la riga {n} | More actions for row {n}
+K tv.more | Autres actions | Altre azioni | More actions
+R [title]="q() || colonne() ? 'Aucune ligne ne correspond' : 'Aucune ligne pour le moment'"
+          [text]="q() || colonne() ? 'Modifiez la recherche ou retirez le filtre.' : ''" >>> [title]="q() || colonne() ? TX('tv.noMatch') : TX('tv.noneYet')"
+          [text]="q() || colonne() ? TX('tv.noMatchText') : ''"
+K tv.noMatch | Aucune ligne ne correspond | Nessuna riga corrisponde | No row matches
+K tv.noneYet | Aucune ligne pour le moment | Ancora nessuna riga | No rows yet
+K tv.noMatchText | Modifiez la recherche ou retirez le filtre. | Modifica la ricerca o togli il filtro. | Change the search or remove the filter.
+R [header]="editing() === 'new' ? 'Ajouter une ligne' : 'Modifier la ligne'" >>> [header]="editing() === 'new' ? TX('tv.add') : TX('tv.editTitle')"
+K tv.editTitle | Modifier la ligne | Modifica la riga | Edit the row
+@ pages/data/table-view/table-view.component.ts
+R   protected readonly report = PAGE_REPORT; >>>   protected get report() { return pageReport(); }
+S tv.onlyThis | Afficher seulement cette ligne | Mostra solo questa riga | Show only this row
+S tv.copyNo | Copier le numéro | Copia il numero | Copy the number
+S tv.edit | Modifier | Modifica | Edit
+S tv.delete | Supprimer | Elimina | Delete
+R summary: `Numéro ${text} copié` >>> summary: TX('tv.copied', { text })
+K tv.copied | Numéro {text} copié | Numero {text} copiato | Number {text} copied
+R summary: 'Copie impossible', detail: `Numéro : ${text}` >>> summary: TX('tv.copyFailed'), detail: TX('tv.number', { text })
+K tv.copyFailed | Copie impossible | Copia impossibile | Copy failed
+K tv.number | Numéro : {text} | Numero: {text} | Number: {text}
+R summary: created ? 'Ligne ajoutée' : 'Ligne modifiée' >>> summary: created ? TX('op.create') : TX('op.update')
+S tv.deleteTitle | Supprimer la ligne | Elimina la riga | Delete the row
+R message: `La ligne nº ${row._rowid} de « ${this.page.value()?.label} » sera supprimée. Le contenu reste visible dans l’historique du back-office.`, >>> message: TX('tv.deleteMsg', { n: row._rowid, table: this.page.value()?.label ?? '' }),
+K tv.deleteMsg | La ligne nº {n} de « {table} » sera supprimée. Le contenu reste visible dans l’historique du back-office. | La riga n. {n} di «{table}» sarà eliminata. Il contenuto resta visibile nello storico del back-office. | Row no. {n} of “{table}” will be deleted. Its content stays visible in the back-office history.
+S common.cancel | Annuler | Annulla | Cancel
+S op.delete | Ligne supprimée | Riga eliminata | Row deleted
+S tv.deleteFailed | Suppression impossible | Eliminazione impossibile | Could not delete
+S common.later | Réessayez dans un instant. | Riprova tra un momento. | Try again in a moment.
+@ pages/overview/overview.component.html
+A title ov.title | Back-office | Back-office | Back office
+A description ov.description | Toute la plateforme en un coup d’œil : comptes, dons, stocks et activité. | Tutta la piattaforma a colpo d’occhio: account, donazioni, scorte e attività. | The whole platform at a glance: accounts, donations, stock and activity.
+A aria-label common.loading | Chargement | Caricamento | Loading
+T ov.denied | Votre compte n’a pas accès au back-office. | Il tuo account non ha accesso al back-office. | Your account has no access to the back office.
+T ov.loadError | Impossible de charger la vue d’ensemble. | Impossibile caricare la panoramica. | Could not load the overview.
+T common.retry | Réessayer | Riprova | Try again
+A aria-label ov.kpis | Chiffres clés | Cifre chiave | Key figures
+R comptes · {{ d.users.suspended }} suspendu{{ d.users.suspended > 1 ? 's' : '' }} >>> {{ TX('ov.accounts', { n: d.users.suspended }) }}
+K ov.accounts | comptes · {n} suspendu(s) | account · {n} sospesi | accounts · {n} suspended
+R dons · {{ kg(d.donations.kg) }} >>> {{ TX('ov.donations', { kg: kg(d.donations.kg) }) }}
+K ov.donations | dons · {kg} | donazioni · {kg} | donations · {kg}
+R en stock · {{ d.stock.alerts }} alerte{{ d.stock.alerts > 1 ? 's' : '' }} >>> {{ TX('ov.stock', { n: d.stock.alerts }) }}
+K ov.stock | en stock · {n} alerte(s) | in magazzino · {n} avvisi | in stock · {n} alert(s)
+T ov.given30 | distribués sur 30 jours | distribuiti in 30 giorni | given out over 30 days
+T ov.byRole | Comptes par rôle | Account per ruolo | Accounts by role
+R <small> · {{ x.suspended }} suspendu{{ x.suspended > 1 ? 's' : '' }}</small> >>> <small> · {{ TX('ov.suspended', { n: x.suspended }) }}</small>
+K ov.suspended | {n} suspendu(s) | {n} sospesi | {n} suspended
+R <p class="muted small">{{ d.users.new_30d }} nouveau{{ d.users.new_30d > 1 ? 'x' : '' }} compte{{ d.users.new_30d > 1 ? 's' : '' }} sur 30 jours ·
+          {{ d.users.sessions }} session{{ d.users.sessions > 1 ? 's' : '' }} ouverte{{ d.users.sessions > 1 ? 's' : '' }} ·
+          {{ d.invitations }} invitation{{ d.invitations > 1 ? 's' : '' }} en cours</p> >>> <p class="muted small">{{ TX('ov.usersNote', { new: d.users.new_30d, sessions: d.users.sessions, invitations: d.invitations }) }}</p>
+K ov.usersNote | {new} nouveau(x) compte(s) sur 30 jours · {sessions} session(s) ouverte(s) · {invitations} invitation(s) en cours | {new} nuovi account in 30 giorni · {sessions} sessioni aperte · {invitations} inviti in corso | {new} new account(s) over 30 days · {sessions} open session(s) · {invitations} pending invitation(s)
+T ov.byState | Dons par état | Donazioni per stato | Donations by status
+R <p class="muted small">{{ d.stock.points }} points de retrait · {{ d.distributions.households }} foyers ·
+          {{ d.shifts.upcoming }} créneaux à venir dont {{ d.shifts.open }} libres</p> >>> <p class="muted small">{{ TX('ov.networkNote', { points: d.stock.points, households: d.distributions.households, upcoming: d.shifts.upcoming, open: d.shifts.open }) }}</p>
+K ov.networkNote | {points} points de retrait · {households} foyers · {upcoming} créneaux à venir dont {open} libres | {points} punti di ritiro · {households} nuclei · {upcoming} turni in arrivo di cui {open} liberi | {points} pickup points · {households} households · {upcoming} upcoming shifts, {open} open
+T ov.recent | Activité récente | Attività recente | Recent activity
+T ov.noAction | Aucune action enregistrée. | Nessuna azione registrata. | No action recorded.
+S au.system | Système | Sistema | System
+T ov.fullLog | Voir le journal complet | Vedi il registro completo | See the full log
+T ov.manage | Gérer | Gestisci | Manage
+T ov.database | Base de données → | Database → | Database →
+@ pages/overview/overview.component.ts
+R   IN_ATTESA: 'En attente', ACCETTATA: 'Acceptés', RIFIUTATA: 'Refusés',
+  RITIRATA_STOCCATA: 'En stock', DISTRIBUITA: 'Distribués', SCADUTA: 'Expirés', >>>   get IN_ATTESA() { return TX('ds.waiting'); }, get ACCETTATA() { return TX('ds.accepted'); }, get RIFIUTATA() { return TX('ds.refused'); },
+  get RITIRATA_STOCCATA() { return TX('ds.stored'); }, get DISTRIBUITA() { return TX('ds.given'); }, get SCADUTA() { return TX('ds.expired'); },
+K ds.waiting | En attente | In attesa | Pending
+K ds.accepted | Acceptés | Accettate | Accepted
+K ds.refused | Refusés | Rifiutate | Refused
+K ds.stored | En stock | In magazzino | In stock
+K ds.given | Distribués | Distribuite | Given out
+K ds.expired | Expirés | Scadute | Expired
+R   protected readonly states = Object.entries(STATES); >>>   protected get states() { return Object.entries(STATES); }
+R   protected readonly areas = Object.entries(AREAS).map(([key, a]) => ({ key, title: a.title })); >>>   protected readonly areas = Object.entries(AREAS).map(([key, a]) => ({ key, get title() { return a.title; } }));
+@ pages/roles/roles.component.html
+A title ro.title | Rôles et permissions | Ruoli e permessi | Roles and permissions
+A description ro.description | Cochez ce que chaque rôle peut faire. Le changement s’applique tout de suite à tous les comptes du rôle. | Spunta ciò che ogni ruolo può fare. La modifica si applica subito a tutti gli account del ruolo. | Tick what each role can do. The change applies at once to every account with that role.
+T ro.loadError | Impossible de charger les rôles. | Impossibile caricare i ruoli. | Could not load the roles.
+T common.retry | Réessayer | Riprova | Try again
+T ro.readOnly | Lecture seule : votre compte ne peut pas modifier les permissions. | Sola lettura: il tuo account non può modificare i permessi. | Read only: your account cannot edit permissions.
+T ro.caption | Permissions par rôle | Permessi per ruolo | Permissions by role
+T ro.permission | Permission | Permesso | Permission
+R <small>{{ r.accounts }} compte{{ r.accounts > 1 ? 's' : '' }}</small> >>> <small>{{ TX('ro.accounts', { n: r.accounts }) }}</small>
+K ro.accounts | {n} compte(s) | {n} account | {n} account(s)
+T ro.note | Les cases grisées et cochées sont indispensables au back-office et ne peuvent pas être retirées. | Le caselle grigie e spuntate sono indispensabili al back-office e non si possono togliere. | Greyed, ticked boxes are needed by the back office and cannot be removed.
+@ pages/roles/roles.component.ts
+R summary: granted ? 'Permission accordée' : 'Permission retirée', >>> summary: granted ? TX('ro.granted') : TX('ro.removed'),
+K ro.granted | Permission accordée | Permesso concesso | Permission granted
+K ro.removed | Permission retirée | Permesso revocato | Permission removed
+S ro.failed | Modification impossible | Modifica impossibile | Could not change
+S common.later | Réessayez dans un instant. | Riprova tra un momento. | Try again in a moment.
+@ pages/users/invitations-panel/invitations-panel.component.html
+T in.title | Inviter un coordinateur | Invita un coordinatore | Invite a coordinator
+T in.lead | Le lien ouvre l’inscription avec le rôle coordinateur. Il fonctionne une seule fois, pendant 7 jours. | Il link apre l’iscrizione con il ruolo di coordinatore. Funziona una sola volta, per 7 giorni. | The link opens sign-up with the coordinator role. It works once, for 7 days.
+T in.create | Créer un lien d’invitation | Crea un link di invito | Create an invitation link
+T in.copyNow | Copiez ce lien maintenant : il ne sera plus affiché. | Copia ora questo link: non sarà più mostrato. | Copy this link now: it will not be shown again.
+T in.link | Lien d’invitation | Link di invito | Invitation link
+S in.copied | Copié ✓ | Copiato ✓ | Copied ✓
+S in.copy | Copier le lien | Copia il link | Copy the link
+T in.pending | Invitations en cours | Inviti in corso | Pending invitations
+T in.loadError | Impossible de charger les invitations. | Impossibile caricare gli inviti. | Could not load the invitations.
+T in.none | Aucune invitation en attente. | Nessun invito in attesa. | No pending invitation.
+R <span>Invitation nº {{ i.id }}<small>{{ i.expired ? 'Expirée' : 'Expire le ' + expiry(i.expires) }}</small></span> >>> <span>{{ TX('in.no', { n: i.id }) }}<small>{{ i.expired ? TX('in.expired') : TX('in.expires', { date: expiry(i.expires) }) }}</small></span>
+K in.no | Invitation nº {n} | Invito n. {n} | Invitation no. {n}
+K in.expired | Expirée | Scaduto | Expired
+K in.expires | Expire le {date} | Scade il {date} | Expires on {date}
+R [attr.aria-label]="'Annuler l’invitation nº ' + i.id">Annuler</button> >>> [attr.aria-label]="TX('in.cancelAria', { n: i.id })">{{ TX('common.cancel') }}</button>
+K in.cancelAria | Annuler l’invitation nº {n} | Annulla l’invito n. {n} | Cancel invitation no. {n}
+@ pages/users/invitations-panel/invitations-panel.component.ts
+S us.failed | Action impossible | Azione impossibile | Action not possible
+S common.later | Réessayez dans un instant. | Riprova tra un momento. | Try again in a moment.
+@ pages/users/user-detail/user-detail.component.html
+R [options]="roles" >>> [options]="roles()"
+T ud.loadError | Impossible de charger ce compte. | Impossibile caricare questo account. | Could not load this account.
+R [facts]="[{ icon: 'mail', text: u.email + ' · nº ' + u.id }]" >>> [facts]="[{ icon: 'mail', text: u.email + ' · ' + TX('au.no', { n: u.id }) }]"
+T ud.joined | Inscription | Iscrizione | Sign-up
+T ud.sessions | Sessions ouvertes | Sessioni aperte | Open sessions
+T ud.donations | Dons proposés | Donazioni proposte | Donations offered
+T ud.shifts | Créneaux | Turni | Shifts
+T ud.company | Entreprise | Azienda | Company
+T ud.contact | Contact | Contatto | Contact
+T ud.name | Nom affiché | Nome visualizzato | Display name
+T common.save | Enregistrer | Salva | Save
+T ud.role | Rôle | Ruolo | Role
+T ud.change | Changer | Cambia | Change
+T ud.ownRole | Vous ne pouvez pas modifier votre propre rôle. | Non puoi modificare il tuo ruolo. | You cannot change your own role.
+T ud.points | Points de retrait suivis | Punti di ritiro seguiti | Pickup points followed
+A placeholder ud.noPoint | Aucun point | Nessun punto | No point
+T ud.pointsNote | Ses alertes et notifications concernent ces points. Sans point, il reçoit celles de tout le réseau. | Avvisi e notifiche riguardano questi punti. Senza punti, riceve quelli di tutta la rete. | Alerts and notifications cover these points. With no point, they cover the whole network.
+T ud.access | Accès | Accesso | Access
+R Fermer ses sessions ({{ u.sessions }}) >>> {{ TX('ud.close', { n: u.sessions }) }}
+K ud.close | Fermer ses sessions ({n}) | Chiudi le sue sessioni ({n}) | Close their sessions ({n})
+S ud.suspend | Suspendre le compte | Sospendi l’account | Suspend the account
+S ud.reactivate | Réactiver le compte | Riattiva l’account | Reactivate the account
+T ud.recent | Dernières actions | Ultime azioni | Latest actions
+T ov.noAction | Aucune action enregistrée. | Nessuna azione registrata. | No action recorded.
+R <small>nº {{ e.target_id }} · {{ stamp(e.occurred_at) }}</small> >>> <small>{{ TX('au.no', { n: e.target_id }) }} · {{ stamp(e.occurred_at) }}</small>
+R Tout son historique ({{ u.activity.actions }}) → >>> {{ TX('ud.history', { n: u.activity.actions }) }}
+K ud.history | Tout son historique ({n}) → | Tutto lo storico ({n}) → | Full history ({n}) →
+@ pages/users/user-detail/user-detail.component.ts
+R   protected readonly roles = Object.entries(roleLabels).map(([value, label]) => ({ label, value })); >>>   protected readonly roles = computed(() => Object.entries(roleLabels).map(([value, label]) => ({ label, value })));
+S ud.nameSaved | Nom mis à jour | Nome aggiornato | Name updated
+S ud.changeRole | Changer le rôle | Cambia il ruolo | Change the role
+R message: `${u.display_name} passera de « ${roleLabels[u.role]} » à « ${roleLabels[role]} ». Ses accès changent immédiatement.`, >>> message: TX('ud.roleMsg', { name: u.display_name, from: roleLabels[u.role], to: roleLabels[role] }),
+K ud.roleMsg | {name} passera de « {from} » à « {to} ». Ses accès changent immédiatement. | {name} passerà da «{from}» a «{to}». I suoi accessi cambiano subito. | {name} will move from “{from}” to “{to}”. Their access changes at once.
+S common.cancel | Annuler | Annulla | Cancel
+S ud.roleChanged | Rôle modifié | Ruolo modificato | Role changed
+R ? `${u.display_name} sera déconnecté partout et ne pourra plus se connecter. Ses données sont conservées.`
+        : `${u.display_name} pourra de nouveau se connecter.`, >>> ? TX('ud.suspendMsg', { name: u.display_name })
+        : TX('ud.reactivateMsg', { name: u.display_name }),
+K ud.suspendMsg | {name} sera déconnecté partout et ne pourra plus se connecter. Ses données sont conservées. | {name} sarà disconnesso ovunque e non potrà più accedere. I dati sono conservati. | {name} will be signed out everywhere and can no longer sign in. Their data is kept.
+K ud.reactivateMsg | {name} pourra de nouveau se connecter. | {name} potrà di nuovo accedere. | {name} will be able to sign in again.
+S ud.suspendShort | Suspendre | Sospendi | Suspend
+S ud.reactivateShort | Réactiver | Riattiva | Reactivate
+S ud.suspended | Compte suspendu | Account sospeso | Account suspended
+S ud.reactivated | Compte réactivé | Account riattivato | Account reactivated
+S ud.sessionsClosed | Sessions fermées | Sessioni chiuse | Sessions closed
+R (r) => `${r.closed} session${r.closed > 1 ? 's' : ''} fermée${r.closed > 1 ? 's' : ''}.` >>> (r) => TX('ud.closedN', { n: r.closed })
+K ud.closedN | {n} session(s) fermée(s). | {n} sessioni chiuse. | {n} session(s) closed.
+S ud.pointsSaved | Points suivis enregistrés | Punti seguiti salvati | Followed points saved
+S us.failed | Action impossible | Azione impossibile | Action not possible
+S common.later | Réessayez dans un instant. | Riprova tra un momento. | Try again in a moment.
+R return [active ? 'Actif' : 'Suspendu', ...(self ? ['Vous'] : [])]; >>> return [active ? TX('us.active') : TX('us.suspended'), ...(self ? [TX('us.you')] : [])];
+K us.active | Actif | Attivo | Active
+K us.suspended | Suspendu | Sospeso | Suspended
+K us.you | Vous | Tu | You
+@ pages/users/users.component.html
+R [options]="roleOptions" >>> [options]="roleOptions()"
+R [options]="statusOptions" >>> [options]="statusOptions()"
+A title us.title | Utilisateurs | Utenti | Users
+A description us.description | Recherchez un compte, changez son rôle, suspendez-le ou invitez un nouveau coordinateur. | Cerca un account, cambiane il ruolo, sospendilo o invita un nuovo coordinatore. | Find an account, change its role, suspend it or invite a new coordinator.
+T us.search | Rechercher | Cerca | Search
+A placeholder us.searchPh | Nom, e-mail ou numéro | Nome, e-mail o numero | Name, email or number
+A ariaLabel us.byRole | Filtrer par rôle | Filtra per ruolo | Filter by role
+A ariaLabel us.byStatus | Filtrer par statut | Filtra per stato | Filter by status
+T us.loadError | Impossible de charger les comptes. | Impossibile caricare gli account. | Could not load the accounts.
+T common.retry | Réessayer | Riprova | Try again
+R {{ shown()?.total ?? 0 }} compte{{ (shown()?.total ?? 0) > 1 ? 's' : '' }} >>> {{ TX('ro.accounts', { n: shown()?.total ?? 0 }) }}
+T us.account | Compte | Account | Account
+T ud.role | Rôle | Ruolo | Role
+T us.status | Statut | Stato | Status
+T us.since | Inscrit le | Iscritto il | Signed up on
+R [attr.aria-label]="'Gérer le compte de ' + u.display_name" >>> [attr.aria-label]="TX('us.manageAria', { name: u.display_name })"
+K us.manageAria | Gérer le compte de {name} | Gestisci l’account di {name} | Manage {name}’s account
+R <small>{{ u.email }} · nº {{ u.id }}</small> >>> <small>{{ u.email }} · {{ TX('au.no', { n: u.id }) }}</small>
+A value us.active | Actif | Attivo | Active
+A value us.suspended | Suspendu | Sospeso | Suspended
+A title us.noMatch | Aucun compte ne correspond | Nessun account corrisponde | No account matches
+A text us.noMatchText | Modifiez la recherche ou les filtres. | Modifica la ricerca o i filtri. | Change the search or the filters.
+A header us.manage | Gérer le compte | Gestisci l’account | Manage the account
+@ pages/users/users.component.ts
+R   protected readonly roleOptions = [{ label: 'Tous les rôles', value: '' },
+    ...Object.entries(roleLabels).map(([value, label]) => ({ label, value }))];
+  protected readonly statusOptions = [{ label: 'Tous les statuts', value: '' }, { label: 'Actifs', value: 'actif' }, { label: 'Suspendus', value: 'suspendu' }]; >>>   protected readonly roleOptions = computed(() =>
+    [{ label: TX('us.allRoles'), value: '' }, ...Object.entries(roleLabels).map(([value, label]) => ({ label, value }))]);
+  protected readonly statusOptions = computed(() =>
+    [{ label: TX('us.allStatuses'), value: '' }, { label: TX('us.actives'), value: 'actif' }, { label: TX('us.suspendeds'), value: 'suspendu' }]);
+K us.allRoles | Tous les rôles | Tutti i ruoli | All roles
+K us.allStatuses | Tous les statuts | Tutti gli stati | All statuses
+K us.actives | Actifs | Attivi | Active
+K us.suspendeds | Suspendus | Sospesi | Suspended
+R   protected readonly report = PAGE_REPORT; >>>   protected get report() { return pageReport(); }

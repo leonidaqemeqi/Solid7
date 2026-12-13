@@ -2,8 +2,8 @@
   <header>
     <app-icon name="sustainability" size="lg" />
     <div>
-      <h2>Activité récente</h2>
-      <p>Les dernières nouvelles de votre engagement.</p>
+      <h2>{{ tx('ac.title') }}</h2>
+      <p>{{ tx('ac.lead') }}</p>
     </div>
   </header>
   <ol>
@@ -13,10 +13,10 @@
         ><small>{{ e.point }} · {{ date(e.occurred_at) }}</small>
       </li>
     } @empty {
-      <li>Aucune activité enregistrée.</li>
+      <li>{{ tx('ac.none') }}</li>
     }
   </ol>
   @if (events().length > 3) {
-    <button (click)="all.set(!all())">{{ all() ? 'Réduire' : 'Voir plus d’activité' }}</button>
+    <button (click)="all.set(!all())">{{ all() ? tx('ac.less') : tx('ac.more') }}</button>
   }
 </section>

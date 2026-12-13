@@ -1,12 +1,12 @@
-<h3>Corrections récentes</h3>
+<h3>{{ tx('sa.recent') }}</h3>
 @if (records.isLoading() && !records.hasValue()) {
   <p-skeleton height="3rem" borderRadius=".7rem" />
 } @else if (records.error()) {
-  <p-message severity="warn" size="small">Impossible de charger l’historique des corrections.</p-message>
+  <p-message severity="warn" size="small">{{ tx('sa.historyError') }}</p-message>
 } @else {
   @let rows = records.value() ?? [];
   @if (!rows.length) {
-    <p class="muted">Aucune correction sur les 90 derniers jours.</p>
+    <p class="muted">{{ tx('sa.none90') }}</p>
   } @else {
     <ul>
       @for (r of rows.slice(0, 8); track r.id_rettifica) {

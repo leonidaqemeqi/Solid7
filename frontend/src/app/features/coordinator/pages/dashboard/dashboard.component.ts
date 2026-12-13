@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tCoordinator } from '../../coordinator.i18n';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
@@ -33,6 +35,7 @@ type Load<T> = { state: 'loading' | 'error' | 'denied' } | { state: 'ready'; dat
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
+  protected readonly tx = tCoordinator;
   protected readonly accounts = inject(AccountService);
   private readonly http = inject(HttpClient);
   private readonly reports = inject(ReportsService);
@@ -64,7 +67,7 @@ export class DashboardComponent {
   protected readonly cards = computed(() => { const d = this.data(); return d ? dashboardCards(d, this.point()) : []; });
   protected readonly stock = computed(() => splitAlerts(this.data()?.alert_scorte ?? [], this.point()));
   protected readonly visible = computed(() => (this.expiry() ? this.stock().expiring : this.stock().low));
-  protected readonly periodNote = computed(() => (this.days() === 1 ? 'par rapport à hier' : `par rapport aux ${this.days()} jours précédents`));
+  protected readonly periodNote = computed(() => (this.days() === 1 ? tCoordinator('db.vsYesterday') : tCoordinator('db.vsPrevious', { n: this.days() })));
 
   protected readonly donations = toSignal(
     this.reload.pipe(
@@ -85,7 +88,7 @@ export class DashboardComponent {
   }
 
   protected num(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v);
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v);
   }
 
   protected jump(id: string) {

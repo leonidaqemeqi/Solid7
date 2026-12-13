@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
@@ -20,6 +22,7 @@ import { AdjustHistoryComponent } from '../adjust-history/adjust-history.compone
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PointStockComponent {
+  protected readonly tx = tCoordinator;
   readonly points = input.required<readonly PickupPoint[]>();
   readonly canAdjust = input(false);
   /** Bumped by the page after a correction, to reload the history. */
@@ -38,7 +41,7 @@ export class PointStockComponent {
   protected readonly options = computed(() =>
     this.points().map((p) => {
       const n = alerts(p);
-      return { label: p.nome, value: p.id_punto, note: n ? `${n} alerte${n > 1 ? 's' : ''}` : 'OK' };
+      return { label: p.nome, value: p.id_punto, note: n ? tCoordinator('sk.alerts', { n }) : 'OK' };
     }),
   );
   protected readonly point = computed(() => this.points().find((p) => p.id_punto === this.selectedId()) ?? null);
@@ -62,6 +65,6 @@ export class PointStockComponent {
   });
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

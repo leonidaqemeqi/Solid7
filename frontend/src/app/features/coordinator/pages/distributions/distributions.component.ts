@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tCoordinator } from '../../coordinator.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
@@ -26,6 +28,7 @@ import { DistributionFormComponent } from './distribution-form/distribution-form
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DistributionsComponent {
+  protected readonly tx = tCoordinator;
   private readonly donations = inject(CoordinatorDonationsService);
   private readonly api = inject(DistributionsService);
   private readonly toast = inject(MessageService);
@@ -74,32 +77,32 @@ export class DistributionsComponent {
     this.api.collect(o.id_donazione).subscribe({
       next: () => {
         this.receiving.set(null);
-        this.toast.add({ severity: 'success', summary: 'Don réceptionné', detail: this.kg(o.quantita_kg) + ' ajoutés au stock.' });
+        this.toast.add({ severity: 'success', summary: tCoordinator('ds.received'), detail: tCoordinator('ds.addedToStock', { kg: this.kg(o.quantita_kg) }) });
         this.load(true);
       },
       error: (e: { error?: { detail?: unknown } }) => {
         this.receiving.set(null);
         const detail = e.error?.detail;
-        this.receiveError.set(typeof detail === 'string' ? detail : 'Réception non enregistrée. Réessayez.');
+        this.receiveError.set(typeof detail === 'string' ? detail : tCoordinator('ds.receiveError'));
       },
     });
   }
 
   protected saved(r: DistributionResult) {
-    this.toast.add({ severity: 'success', summary: 'Distribution enregistrée',
-      detail: `Foyer nº ${r.id_beneficiario_anonimo} · ${this.kg(r.kg_distribuiti)} · ≈ ${r.pasti_equivalenti} repas.` });
+    this.toast.add({ severity: 'success', summary: tCoordinator('ds.saved'),
+      detail: tCoordinator('ds.savedDetail', { n: r.id_beneficiario_anonimo, kg: this.kg(r.kg_distribuiti), meals: r.pasti_equivalenti }) });
     this.load(true);
   }
 
   protected date(d: string) {
-    return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00'));
+    return new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00'));
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 
   protected num(v: number) {
-    return new Intl.NumberFormat('fr-FR').format(v);
+    return new Intl.NumberFormat(locale()).format(v);
   }
 }

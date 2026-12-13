@@ -1,0 +1,84 @@
+# feature: about
+@ components/about-impact/about-impact.component.html
+A aria-label ai.label | Buby Solidale en chiffres | Buby Solidale in cifre | Buby Solidale in figures
+@ components/about-impact/about-impact.component.ts
+R   protected readonly metrics = communityImpact.map((metric) => ({
+    ...metric,
+    suffix: 'suffix' in metric ? metric.suffix : '',
+  })); >>>   protected readonly metrics = communityImpact.map((metric) => ({
+    icon: metric.icon,
+    value: metric.value,
+    get label() { return metric.label; },
+    suffix: 'suffix' in metric ? metric.suffix : '',
+  }));
+@ components/about-intro/about-intro.component.html
+A aria-label au.crumb | Fil d’Ariane | Percorso | Breadcrumb
+T au.home | Accueil | Home | Home
+T au.about | À propos | Chi siamo | About
+R         À propos de<br /> >>>         {{ TX('au.aboutOf') }}<br />
+K au.aboutOf | À propos de | Chi è | About
+R         Une communauté engagée pour lutter contre le gaspillage alimentaire et soutenir les
+        personnes dans le besoin. >>>         {{ TX('au.lead') }}
+K au.lead | Une communauté engagée pour lutter contre le gaspillage alimentaire et soutenir les personnes dans le besoin. | Una comunità impegnata a combattere lo spreco alimentare e a sostenere chi è in difficoltà. | A committed community fighting food waste and supporting people in need.
+A alt au.alt | Une bénévole porte une caisse de légumes frais | Una volontaria porta una cassetta di verdure fresche | A volunteer carries a crate of fresh vegetables
+@ components/about-mission/about-mission.component.html
+A alt am.alt | Des mains protègent une jeune plante | Mani che proteggono una giovane pianta | Hands protecting a young plant
+A aria-label am.video | Regarder la vidéo sur notre mission | Guarda il video sulla nostra missione | Watch the video about our mission
+T am.badge | Notre mission | La nostra missione | Our mission
+T am.title | Donner une seconde vie aux excédents alimentaires | Dare una seconda vita alle eccedenze alimentari | Giving food surplus a second life
+R       Buby Solidale collecte les surplus alimentaires auprès des entreprises, les valorise et les
+      redistribue aux personnes en situation de précarité, grâce à un réseau de partenaires et de
+      volontaires. >>>       {{ TX('am.lead') }}
+K am.lead | Buby Solidale collecte les surplus alimentaires auprès des entreprises, les valorise et les redistribue aux personnes en situation de précarité, grâce à un réseau de partenaires et de volontaires. | Buby Solidale raccoglie le eccedenze alimentari dalle aziende, le valorizza e le ridistribuisce alle persone in difficoltà, grazie a una rete di partner e volontari. | Buby Solidale collects food surplus from businesses, makes good use of it and passes it on to people in hardship, thanks to a network of partners and volunteers.
+@ components/about-mission/about-mission.component.ts
+S am.dlgTitle | Notre mission en images | La nostra missione in immagini | Our mission in pictures
+S am.dlgText | Découvrez comment Buby Solidale récupère et redistribue les excédents alimentaires à Torino. | Scopri come Buby Solidale recupera e ridistribuisce le eccedenze alimentari a Torino. | See how Buby Solidale recovers and passes on food surplus in Turin.
+L am.results | Voir nos résultats | Vedi i nostri risultati | See our results
+@ components/about-team/about-team.component.html
+T at.badge | Notre équipe | Il nostro team | Our team
+T at.title | Une équipe engagée et passionnée | Un team impegnato e appassionato | A committed, passionate team
+R         Des professionnels, des volontaires et des partenaires unis autour d’une même cause : une
+        alimentation plus juste et solidaire. >>>         {{ TX('at.lead') }}
+K at.lead | Des professionnels, des volontaires et des partenaires unis autour d’une même cause : une alimentation plus juste et solidaire. | Professionisti, volontari e partner uniti da una stessa causa: un’alimentazione più giusta e solidale. | Professionals, volunteers and partners united by one cause: fairer, more caring food.
+T at.meet | Rencontrer notre équipe | Incontra il nostro team | Meet our team
+A alt at.alt | L’équipe de volontaires de Buby Solidale | Il team di volontari di Buby Solidale | The Buby Solidale volunteer team
+@ components/about-team/about-team.component.ts
+S at.meet | Rencontrer notre équipe | Incontra il nostro team | Meet our team
+S at.dlgText | Notre équipe réunit les volontaires, les partenaires et les professionnels qui font vivre les collectes à Torino. Écrivez-nous pour faire connaissance. | Il nostro team riunisce i volontari, i partner e i professionisti che animano le raccolte a Torino. Scrivici per conoscerci. | Our team brings together the volunteers, partners and professionals who run the collections in Turin. Write to us to get acquainted.
+L at.write | Écrire à notre équipe | Scrivi al nostro team | Write to our team
+@ components/about-values/about-values.component.html
+T av.badge | Nos valeurs | I nostri valori | Our values
+T av.title | Les principes qui nous guident | I principi che ci guidano | The principles that guide us
+A aria-label av.highlight | Mettre en avant une valeur | Metti in evidenza un valore | Highlight a value
+A aria-label av.prev | Valeur précédente | Valore precedente | Previous value
+A aria-label av.next | Valeur suivante | Valore successivo | Next value
+@ data/about.data.ts
+R     title: 'Solidarité',
+    detail: 'Être aux côtés de ceux qui en ont le plus besoin.', >>>     get title() { return TX('vl.t1'); },
+    get detail() { return TX('vl.d1'); },
+K vl.t1 | Solidarité | Solidarietà | Solidarity
+K vl.d1 | Être aux côtés de ceux qui en ont le plus besoin. | Stare accanto a chi ne ha più bisogno. | Standing by those who need it most.
+R     title: 'Responsabilité',
+    detail: 'Agir pour une alimentation plus durable.', >>>     get title() { return TX('vl.t2'); },
+    get detail() { return TX('vl.d2'); },
+K vl.t2 | Responsabilité | Responsabilità | Responsibility
+K vl.d2 | Agir pour une alimentation plus durable. | Agire per un’alimentazione più sostenibile. | Acting for more sustainable food.
+R     title: 'Engagement',
+    detail: 'Mobiliser citoyens, entreprises et volontaires.', >>>     get title() { return TX('vl.t3'); },
+    get detail() { return TX('vl.d3'); },
+K vl.t3 | Engagement | Impegno | Commitment
+K vl.d3 | Mobiliser citoyens, entreprises et volontaires. | Mobilitare cittadini, aziende e volontari. | Bringing together citizens, businesses and volunteers.
+R   { title: 'Impact', detail: 'Mesurer et amplifier notre utilité sociale.', icon: 'environment' }, >>>   { get title() { return TX('vl.t4'); }, get detail() { return TX('vl.d4'); }, icon: 'environment' },
+K vl.t4 | Impact | Impatto | Impact
+K vl.d4 | Mesurer et amplifier notre utilité sociale. | Misurare e amplificare la nostra utilità sociale. | Measuring and growing our social value.
+R   { title: 'Réduire', detail: 'le gaspillage', icon: 'recycling' },
+  { title: 'Soutenir', detail: 'les plus vulnérables', icon: 'solidarity' },
+  { title: 'Construire', detail: 'une solidarité durable', icon: 'sustainability' }, >>>   { get title() { return TX('gl.t1'); }, get detail() { return TX('gl.d1'); }, icon: 'recycling' },
+  { get title() { return TX('gl.t2'); }, get detail() { return TX('gl.d2'); }, icon: 'solidarity' },
+  { get title() { return TX('gl.t3'); }, get detail() { return TX('gl.d3'); }, icon: 'sustainability' },
+K gl.t1 | Réduire | Ridurre | Reduce
+K gl.d1 | le gaspillage | lo spreco | waste
+K gl.t2 | Soutenir | Sostenere | Support
+K gl.d2 | les plus vulnérables | i più vulnerabili | the most vulnerable
+K gl.t3 | Construire | Costruire | Build
+K gl.d3 | une solidarité durable | una solidarietà duratura | lasting solidarity

@@ -1,0 +1,148 @@
+<main>
+  <app-page-header [title]="t('staff.title')" [description]="t('staff.description')" />
+
+  @switch (state()) {
+    @case ('denied') { <p-message severity="warn">{{ t('denied') }}</p-message> }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>{{ t('loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="retry()">{{ t('retry') }}</button>
+      </p-message>
+    }
+    @default {
+      <div class="shell" [class.has-thread]="selected()" [class.info-open]="infoOpen()">
+        <!-- Conversations -->
+        <section class="list">
+          <header>
+            <h2>{{ t('staff.listTitle') }}
+              @if (unreadTotal()) { <p-badge [value]="unreadTotal()" severity="success" /> }
+            </h2>
+          </header>
+          <div class="tools">
+            <p-iconfield>
+              <p-inputicon><app-icon name="search" /></p-inputicon>
+              <input pInputText type="search" [placeholder]="t('staff.search')" [attr.aria-label]="t('staff.search')"
+                [ngModel]="query()" (ngModelChange)="query.set($event)" />
+            </p-iconfield>
+            <p-selectbutton [options]="filterOptions()" optionLabel="label" optionValue="value" [allowEmpty]="false"
+              [ngModel]="filter()" (ngModelChange)="filter.set($event)" styleClass="filter" />
+          </div>
+          <ul [attr.aria-busy]="state() === 'loading'">
+            @if (state() === 'loading') {
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <li class="ghost"><p-skeleton shape="circle" size="2.7rem" /><div><p-skeleton width="60%" /><p-skeleton width="85%" /></div></li>
+              }
+            } @else if (!visible().length) {
+              <li class="none">{{ conversations().length ? t('staff.emptyFiltered') : t('staff.empty') }}</li>
+            }
+            @for (c of visible(); track c.id) {
+              <li>
+                <button type="button" class="conv" [class.active]="c.id === selectedId()" [class.unread]="c.non_letti"
+                  [attr.aria-current]="c.id === selectedId()" (click)="open(c.id)">
+                  <span class="who">
+                    @if (c.utente.avatar_url) { <p-avatar [image]="c.utente.avatar_url" shape="circle" size="large" /> }
+                    @else { <p-avatar [label]="initials(c.utente.nome)" shape="circle" size="large" /> }
+                    <i class="role" [attr.data-role]="c.utente.ruolo" [attr.title]="t('role.' + c.utente.ruolo)"></i>
+                  </span>
+                  <span class="text">
+                    <span class="line"><strong>{{ c.utente.nome }}</strong><small>{{ c.ultimo ? stamp(c.ultimo.inviato_il) : '' }}</small></span>
+                    <span class="line">
+                      <span class="last">@if (c.ultimo?.lato === 'COORDINAMENTO') {{{ t('youWrote') }}}{{ c.ultimo?.testo }}</span>
+                      @if (c.non_letti) { <p-badge [value]="c.non_letti" /> }
+                    </span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <!-- Thread -->
+        <section class="thread">
+          @if (selected(); as c) {
+            <header>
+              <button pButton type="button" [text]="true" class="icon-btn back" (click)="close()" [attr.aria-label]="t('staff.back')">
+                <app-icon name="chevron-left" />
+              </button>
+              @if (c.utente.avatar_url) { <p-avatar [image]="c.utente.avatar_url" shape="circle" /> }
+              @else { <p-avatar [label]="initials(c.utente.nome)" shape="circle" /> }
+              <div class="title">
+                <h2>{{ c.utente.nome }}</h2>
+                <small>{{ t('role.' + c.utente.ruolo) }}</small>
+              </div>
+              <a pButton [text]="true" class="icon-btn" [routerLink]="review" [pTooltip]="t('staff.openReview')" tooltipPosition="bottom"
+                [attr.aria-label]="t('staff.openReview')"><app-icon name="eye" /></a>
+              <button pButton type="button" [text]="true" class="icon-btn" [class.on]="infoOpen()" (click)="infoOpen.set(!infoOpen())"
+                [pTooltip]="infoOpen() ? t('staff.closeInfo') : t('staff.info')" tooltipPosition="bottom"
+                [attr.aria-label]="t('staff.info')" [attr.aria-expanded]="infoOpen()"><app-icon name="more" /></button>
+            </header>
+            <app-chat-thread [messages]="messages()" me="COORDINAMENTO" [staff]="true" [loading]="threadLoading()"
+              [peerName]="c.utente.nome" [peerAvatar]="c.utente.avatar_url" [sending]="sending()"
+              [draft]="draft()" (draftChange)="draft.set($event)" (send)="send($event)"
+              [analysing]="analysing()" (analyse)="analyse($event)">
+              @if (sendError() || analyseError()) {
+                <p-message above-composer severity="error" size="small">{{ sendError() ? t('sendError') : t('staff.analyseError') }}</p-message>
+              }
+            </app-chat-thread>
+          } @else {
+            <div class="placeholder">
+              <span class="bubble-icon"><app-icon name="chat" /></span>
+              <h3>{{ t('staff.selectTitle') }}</h3>
+              <p>{{ t('staff.selectText') }}</p>
+            </div>
+          }
+        </section>
+
+        <!-- Details -->
+        @if (infoOpen() && selected(); as c) {
+          <aside class="info" [attr.aria-label]="t('staff.info')">
+            <div class="profile">
+              @if (c.utente.avatar_url) { <p-avatar [image]="c.utente.avatar_url" shape="circle" size="xlarge" /> }
+              @else { <p-avatar [label]="initials(c.utente.nome)" shape="circle" size="xlarge" /> }
+              <h3>{{ c.utente.nome }}</h3>
+              <p-tag [value]="t('role.' + c.utente.ruolo)" [severity]="c.utente.ruolo === 'donor' ? 'info' : 'success'" [rounded]="true" />
+            </div>
+
+            <div class="block">
+              <h4>{{ t('staff.notifications') }}</h4>
+              <label class="switch"><app-icon name="bell" /><span>{{ t('staff.inApp') }}</span>
+                <p-toggleswitch [ngModel]="true" [disabled]="true" /></label>
+              <label class="switch"><app-icon name="mail" /><span>{{ t('staff.email') }}</span>
+                <p-toggleswitch [ngModel]="emailOn()" [disabled]="true" /></label>
+              <small class="note">{{ emailOn() ? t('staff.emailOn') : t('staff.emailOff') }}</small>
+            </div>
+
+            <p-tabs value="analyses" class="block">
+              <p-tablist>
+                <p-tab value="analyses">{{ t('staff.tabs.analyses') }}</p-tab>
+                <p-tab value="info">{{ t('staff.tabs.info') }}</p-tab>
+              </p-tablist>
+              <p-tabpanels>
+                <p-tabpanel value="analyses">
+                  @for (m of analyses(); track m.id) {
+                    <a class="analysis" [routerLink]="review" [queryParams]="{ tipo: m.analisi!.tipo, id: m.analisi!.id }">
+                      <span class="intent">{{ m.analisi!.intento ? tAi('intent.' + m.analisi!.intento) : 'AI' }}</span>
+                      <p-tag [value]="tAi('state.' + (m.analisi!.stato ?? 'DA_VALIDARE'))" [severity]="stateSeverity(m.analisi!.stato)" [rounded]="true" />
+                      <small>{{ stamp(m.inviato_il) }}</small>
+                      <app-icon name="chevron-right" />
+                    </a>
+                  } @empty { <p class="muted">{{ t('staff.noAnalyses') }}</p> }
+                  <p class="muted small">{{ t('staff.aiRule') }}</p>
+                </p-tabpanel>
+                <p-tabpanel value="info">
+                  <dl>
+                    <div><dt>{{ t('staff.since') }}</dt><dd>{{ longDate(stats().first) }}</dd></div>
+                    <div><dt>{{ t('staff.messages') }}</dt><dd>{{ stats().total }}</dd></div>
+                    <div><dt>{{ t('staff.unread') }}</dt><dd>{{ c.non_letti }}</dd></div>
+                  </dl>
+                </p-tabpanel>
+              </p-tabpanels>
+            </p-tabs>
+
+            <a pButton [outlined]="true" class="wide" [routerLink]="review">{{ t('staff.openReview') }} <app-icon name="arrow" /></a>
+          </aside>
+        }
+      </div>
+    }
+  }
+</main>

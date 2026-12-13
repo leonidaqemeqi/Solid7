@@ -29,8 +29,9 @@
 **/dist
 **/.angular
 
-# non necessari a runtime
-data-ai-engine
+# non necessari a runtime (dei dati del team serve solo processed_data, per scripts.import_clean_data)
+data-ai-engine/*
+!data-ai-engine/processed_data
 docs
 frontend/design-references
 **/*.log

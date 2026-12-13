@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import { figures, missionCards, type VolunteeringStats } from './volunteering.logic';
 
 const stats: VolunteeringStats = {
@@ -21,3 +22,7 @@ describe('volunteering page', () => {
     expect(cards[2]).toMatchObject({ hours: 'Durée variable', open: 'Aucun créneau libre cette quinzaine' });
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

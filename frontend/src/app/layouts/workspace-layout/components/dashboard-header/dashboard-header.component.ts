@@ -23,10 +23,12 @@ import {
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import { UserAvatarComponent } from '../../../../shared/ui/user-avatar/user-avatar.component';
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
+import { LanguageSwitcherComponent } from '../../../../shared/ui/language-switcher/language-switcher.component';
+import { tCore } from '../../../../core/i18n';
 
 @Component({
   selector: 'b-dashboard-header',
-  imports: [RouterLink, AppIconComponent, UserAvatarComponent, NotificationBellComponent],
+  imports: [RouterLink, AppIconComponent, UserAvatarComponent, NotificationBellComponent, LanguageSwitcherComponent],
   templateUrl: './dashboard-header.component.html',
   styleUrl: './dashboard-header.component.scss',
   host: {
@@ -40,6 +42,7 @@ export class DashboardHeaderComponent {
   readonly navOpen = input(false);
   readonly navToggle = output<void>();
 
+  protected readonly t = tCore;
   private readonly accounts = inject(AccountService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -109,7 +112,7 @@ export class DashboardHeaderComponent {
       },
       error: () => {
         this.busy.set(false);
-        this.error.set('Déconnexion impossible. Réessayez.');
+        this.error.set(tCore('header.logoutError'));
       },
     });
   }

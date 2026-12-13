@@ -1,3 +1,4 @@
+import { tCore } from '../i18n';
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
@@ -19,12 +20,13 @@ export const homes: Record<Role, string> = {
   volunteer: accountPaths.volunteer,
   coordinator: accountPaths.coordinator,
 };
-export const roleLabels: Record<Role, string> = {
-  administrator: 'Administrateur',
-  donor: 'Donateur',
-  volunteer: 'Bénévole',
-  coordinator: 'Coordinateur',
-};
+/** Role names in the active language (getters: read when displayed). */
+export const roleLabels: Record<Role, string> = Object.defineProperties({} as Record<Role, string>, {
+  administrator: { get: () => tCore('roles.administrator'), enumerable: true },
+  coordinator: { get: () => tCore('roles.coordinator'), enumerable: true },
+  donor: { get: () => tCore('roles.donor'), enumerable: true },
+  volunteer: { get: () => tCore('roles.volunteer'), enumerable: true },
+});
 @Injectable({ providedIn: 'root' })
 export class AccountService {
   readonly user = signal<Account | null>(null);

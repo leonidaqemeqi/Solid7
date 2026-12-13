@@ -1,3 +1,4 @@
+import { tNews } from '../../news.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
@@ -17,11 +18,12 @@ import { categoryLabel, eventTiming, frenchDate, related } from '../../data-acce
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewsArticleComponent {
+  protected readonly tx = tNews;
   private readonly title = inject(Title);
   private readonly slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug'))));
   protected readonly item = computed(() => {
     const found = newsItems.find((n) => n.slug === this.slug()) ?? null;
-    this.title.setTitle((found ? found.title + ' | ' : '') + 'Actualités | Buby Solidale');
+    this.title.setTitle((found ? found.title + ' | ' : '') + tNews('nw.news') + ' | Buby Solidale');
     return found;
   });
   protected readonly more = computed(() => (this.item() ? related(newsItems, this.item()!) : []));

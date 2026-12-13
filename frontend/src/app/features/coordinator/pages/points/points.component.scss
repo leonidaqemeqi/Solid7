@@ -1,6 +1,6 @@
-main{max-width:1450px;margin:auto;padding:0 clamp(1rem,1.7vw,1.8rem) 2rem;display:flex;flex-direction:column;gap:var(--grid-gap)}
+main{container-type:inline-size;max-width:1450px;margin:auto;padding:0 clamp(1rem,1.7vw,1.8rem) 2rem;display:flex;flex-direction:column;gap:var(--grid-gap)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap)}
-.kpis article{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;border-radius:1rem;--app-icon-size:3.2rem}
+.kpis article{display:flex;align-items:center;gap:clamp(.5rem,1.2cqw,.9rem);padding:1rem clamp(.8rem,1.4cqw,1.1rem);border-radius:1rem;--app-icon-size:clamp(2.4rem,4cqw,3.2rem);min-width:0}
 .kpis span{display:grid;font-size:.88rem}
 .kpis strong{font-size:clamp(1.4rem,2vw,1.85rem);line-height:1.15;color:var(--dark)}
 .green{background:var(--pale)}.yellow{background:var(--warning-soft)}.red{background:var(--danger-soft)}.red strong{color:var(--danger-strong)}
@@ -12,5 +12,7 @@ main{max-width:1450px;margin:auto;padding:0 clamp(1rem,1.7vw,1.8rem) 2rem;displa
 .tip{display:flex;gap:.8rem;align-items:center;background:var(--pale);color:var(--green);border-radius:1rem;padding:.9rem 1.1rem;margin:0;font-size:.9rem;--app-icon-size:2rem}
 .tip b{display:block}
 :host ::ng-deep .notice .p-message-text{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.card{position:static}}
-@media(max-width:640px){.kpis article{flex-direction:column;align-items:flex-start;gap:.4rem;--app-icon-size:2.4rem}.filters>*{flex:1 1 100%}}
+/* Sized on the page's own width, not the viewport: the workspace side menu takes ~200px. */
+@container (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:860px){.layout{grid-template-columns:1fr}.card{position:static}}
+@container (max-width:520px){.kpis article{flex-direction:column;align-items:flex-start;gap:.4rem;--app-icon-size:2.4rem}.filters>*{flex:1 1 100%}}

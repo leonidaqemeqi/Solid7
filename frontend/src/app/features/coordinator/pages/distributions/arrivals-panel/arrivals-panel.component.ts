@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { AppIconComponent } from '../../../../../shared/ui/app-icon/app-icon.component';
@@ -13,6 +15,7 @@ import { categoryImage, categoryLabel } from '../../../../donations/data-access/
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArrivalsPanelComponent {
+  protected readonly tx = tCoordinator;
   readonly offers = input.required<readonly CoordinatorOffer[]>();
   readonly points = input.required<readonly PickupPoint[]>();
   readonly busyId = input<number | null>(null);
@@ -22,10 +25,10 @@ export class ArrivalsPanelComponent {
   protected readonly categoryLabel = categoryLabel;
 
   protected pointName(o: CoordinatorOffer) {
-    return this.points().find((p) => p.id_punto === o.id_punto_destinazione)?.nome ?? 'Point inconnu';
+    return this.points().find((p) => p.id_punto === o.id_punto_destinazione)?.nome ?? tCoordinator('ar.unknownPoint');
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

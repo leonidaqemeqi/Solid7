@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Buby Solidale · Video promo (40 s)</title>
+<!--
+  40-second promo, 1920×1080, built from the app's own photos, icons and colours.
+  Open /promo/video.html (or /promo/video.html?rec for a clean frame without controls) and record it with
+  Win+Alt+R or OBS. Space = play/pause, R = restart, F = full screen.
+  Optional music: put a royalty-free track at promo/music.mp3; it starts with the video.
+-->
+<style>
+@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-weight:200 800;font-display:block}
+:root{--green:#00573e;--dark:#003e2c;--ink:#0b2725;--cream:#fffdf6;--pale:#e4f1dc;--yellow:#ffca08;--danger:#c0392b;--ease:cubic-bezier(.2,.8,.2,1);--pop:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:Manrope,Arial,sans-serif}
+.viewport{position:fixed;inset:0;overflow:hidden}
+.stage{width:1920px;height:1080px;overflow:hidden;background:var(--cream);position:absolute;left:50%;top:50%;transform-origin:center}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+.scene.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+.paused *{animation-play-state:paused!important}
+
+/* shared pieces */
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.on .kb{animation:kb 4.5s linear both}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#0b2725cc)}
+.shade.full{background:#0b272566}
+.line{display:block;overflow:hidden;padding-bottom:.08em}
+.line>span{display:inline-block;transform:translateY(110%)}
+.on .line>span{animation:rise .7s var(--ease) both}
+@keyframes rise{to{transform:none}}
+.on .fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(24px)}}
+.on .pop{animation:pop .6s var(--pop) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.d1{animation-delay:.15s!important}.d2{animation-delay:.3s!important}.d3{animation-delay:.45s!important}.d4{animation-delay:.6s!important}
+.d5{animation-delay:.9s!important}.d6{animation-delay:1.2s!important}.d7{animation-delay:1.6s!important}.d8{animation-delay:2s!important}.d9{animation-delay:2.4s!important}
+
+/* 1 · blur-in opening */
+.s-open .photo{filter:blur(40px);transform:scale(1.15)}
+.s-open.on .photo{animation:focus 2.6s var(--ease) both}
+@keyframes focus{to{filter:blur(0);transform:scale(1)}}
+.s-open .mark{position:absolute;left:96px;bottom:84px;display:flex;align-items:center;gap:20px;color:var(--cream);font-weight:800;font-size:46px;letter-spacing:-.02em}
+.s-open .mark img{width:84px;height:84px;background:var(--cream);border-radius:50%;padding:12px}
+
+/* 2-3 · kinetic title on brand green */
+.s-title{background:var(--green);color:var(--cream)}
+.s-title::before{content:'';position:absolute;inset:auto 0 0 0;height:260px;background:repeating-linear-gradient(90deg,#ffffff10 0 40px,#0000 40px 80px),linear-gradient(0deg,#ffffff14,#0000)}
+.kicker{position:absolute;top:300px;left:0;right:0;text-align:center;font-size:44px;font-weight:600;letter-spacing:.34em}
+.big{position:absolute;top:380px;left:0;right:0;text-align:center;font-size:220px;line-height:.95;font-weight:800;letter-spacing:-.045em;color:var(--yellow)}
+.card{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px #0004}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.sticker{position:absolute;width:130px;height:130px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 18px 40px #0003}
+.sticker svg{width:84px;height:84px}
+.s-title .card.a{left:170px;top:120px;width:300px;height:220px}
+.s-title .card.b{right:150px;bottom:110px;width:380px;height:260px}
+.s-title .sticker.a{right:330px;top:150px}
+.s-title .sticker.b{left:300px;bottom:150px;background:var(--cream)}
+
+/* 4, 6 · statement over footage */
+.statement{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:var(--yellow);font-size:124px;line-height:1.02;font-weight:800;letter-spacing:-.04em;text-shadow:0 6px 40px #0006}
+
+/* 5 · big number behind a phone */
+.s-number{background:var(--cream)}
+.s-number .num{position:absolute;left:120px;top:330px;font-size:300px;font-weight:800;letter-spacing:-.06em;color:var(--green);line-height:1}
+.s-number .num small{font-size:140px;letter-spacing:-.03em}
+.s-number .cap{position:absolute;left:132px;top:680px;font-size:52px;font-weight:700;color:var(--ink)}
+.s-number .cap em{font-style:normal;color:var(--green)}
+.phone{position:absolute;left:1340px;top:110px;width:420px;height:860px;border-radius:60px;background:var(--ink);padding:18px;box-shadow:0 50px 90px #0b272555}
+.s-number.on .phone{animation:phoneUp 1s var(--ease) .35s both}
+@keyframes phoneUp{from{transform:translateY(700px) rotate(6deg)}}
+.screen{width:100%;height:100%;border-radius:44px;background:var(--cream);overflow:hidden;position:relative}
+.app-top{display:flex;align-items:center;gap:10px;padding:34px 24px 14px;font-weight:800;font-size:22px;color:var(--green)}
+.app-top img{width:34px}
+.app-top b{margin-left:auto;background:var(--yellow);color:var(--ink);font-size:14px;padding:8px 12px;border-radius:20px}
+.app-hero{padding:6px 24px 0;font-size:34px;line-height:1.05;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+.app-hero span{color:var(--green)}
+.app-img{margin:18px 24px 0;height:200px;border-radius:24px;overflow:hidden}
+.app-img img{width:100%;height:100%;object-fit:cover}
+.app-need{margin:18px 24px 0;background:#fff;border:1px solid #e6ece1;border-radius:20px;padding:16px}
+.app-need b{display:block;font-size:19px;color:var(--ink)}
+.app-need small{font-size:15px;color:#5d6b63}
+.bar{height:12px;border-radius:12px;background:#eef6e7;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:12px}
+.on .bar i{animation:fill 1.6s var(--ease) 1.2s both}
+@keyframes fill{to{width:var(--w)}}
+
+/* 7-10 · features: footage + floating UI chips */
+.label{position:absolute;left:84px;top:72px;font-size:40px;font-weight:800;color:var(--cream);display:flex;gap:16px;align-items:center;text-shadow:0 2px 16px #0008}
+.label i{width:18px;height:18px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 8px #ffca0844}
+.headline{position:absolute;left:84px;bottom:84px;font-size:92px;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--cream);max-width:1000px}
+.headline .line>span>span{color:var(--yellow)}
+.chip{position:absolute;display:flex;align-items:center;gap:20px;background:var(--cream);color:var(--ink);border-radius:26px;padding:22px 30px 22px 22px;box-shadow:0 24px 60px #0b272566;font-size:28px;font-weight:700;white-space:nowrap}
+.chip .ic{width:72px;height:72px;border-radius:20px;background:var(--pale);display:grid;place-items:center;flex:none}
+.chip .ic svg{width:52px;height:52px}
+.chip small{display:block;font-size:21px;font-weight:600;color:#5d6b63;margin-top:2px}
+.chip.cta{background:var(--yellow);font-size:30px;padding:24px 34px}
+.chip.warn .ic{background:#fde2dc}
+.chip.warn b{color:var(--danger)}
+.dot{width:40px;height:40px;border-radius:50%;background:var(--green);color:var(--cream);display:grid;place-items:center;font-size:24px;flex:none}
+.avatars{display:flex}
+.avatars span{width:60px;height:60px;border-radius:50%;border:4px solid var(--cream);margin-left:-16px;display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--cream)}
+.avatars span:first-child{margin-left:0}
+.spark{display:flex;align-items:flex-end;gap:8px;height:90px}
+.spark i{width:22px;border-radius:6px 6px 2px 2px;background:var(--green);height:0}
+.spark i.f{background:repeating-linear-gradient(45deg,var(--yellow) 0 6px,#ffe27a 6px 12px)}
+.on .spark i{animation:grow .7s var(--ease) both}
+@keyframes grow{to{height:var(--h)}}
+
+/* 11 · availability */
+.s-city{background:var(--green);color:var(--cream);text-align:center}
+.s-city .where{position:absolute;top:290px;left:0;right:0;font-size:150px;font-weight:800;letter-spacing:-.05em}
+.s-city .where span{color:var(--yellow)}
+.s-city .pin{position:absolute;top:150px;left:50%;margin-left:-60px;width:120px;height:120px}
+.langs{position:absolute;top:560px;left:0;right:0;display:flex;justify-content:center;gap:28px}
+.langs b{font-size:46px;padding:22px 44px;border-radius:60px;border:3px solid #ffffff55}
+.langs b.it{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.s-city .sub{position:absolute;top:760px;left:0;right:0;font-size:40px;font-weight:600;opacity:.85}
+
+/* 12 · end card */
+.s-end{background:var(--cream);text-align:center}
+.s-end .logo{position:absolute;top:180px;left:50%;margin-left:-130px;width:260px}
+.s-end .name{position:absolute;top:470px;left:0;right:0;font-size:120px;font-weight:800;letter-spacing:-.05em;color:var(--green)}
+.s-end .tag{position:absolute;top:620px;left:0;right:0;font-size:50px;font-weight:700;color:var(--ink)}
+.s-end .tag span{color:var(--green)}
+.s-end .go{position:absolute;top:760px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--cream);font-size:40px;font-weight:800;padding:30px 56px;border-radius:80px}
+.s-end.on .go{animation:pulse 1.6s ease-in-out 1.4s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.05)}}
+
+/* controls (hidden with ?rec) */
+.hud{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;padding:10px 16px;background:#000c;color:#fff;font:14px system-ui;z-index:9}
+.hud button{background:#fff2;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.hud .track{flex:1;height:6px;background:#fff3;border-radius:6px;overflow:hidden}
+.hud .track i{display:block;height:100%;width:0;background:var(--yellow)}
+.rec .hud{display:none}.rec{cursor:none}
+.start{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:#0b2725e6;color:#fff;font:600 22px system-ui;cursor:pointer;text-align:center}
+.start b{display:block;font-size:42px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage" id="stage">
+
+  <!-- 1 · 0–3 s: blur-in opening -->
+  <section class="scene s-open" data-from="0" data-to="3">
+    <img class="photo" src="../images/distribution.webp" alt="" />
+    <div class="shade"></div>
+    <div class="mark fade d7"><img src="../brand.svg" alt="" />Buby Solidale</div>
+  </section>
+
+  <!-- 2 · 3–5.5 s -->
+  <section class="scene s-title" data-from="3" data-to="5.6">
+    <div class="card a pop d2"><img src="../images/team.webp" alt="" /></div>
+    <div class="card b pop d3"><img src="../images/produce.webp" alt="" /></div>
+    <div class="sticker a pop d4"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/heart-hands.svg#icon"/></svg></div>
+    <div class="sticker b pop d5"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/seedling.svg#icon"/></svg></div>
+    <p class="kicker fade">IL FUTURO DELLA</p>
+    <p class="big"><span class="line"><span class="d1">SOLIDARIETÀ</span></span></p>
+  </section>
+
+  <!-- 3 · 5.5–8 s -->
+  <section class="scene s-title" data-from="5.6" data-to="8">
+    <div class="card a pop d2"><img src="../images/pair.jpg" alt="" /></div>
+    <div class="card b pop d3"><img src="../images/van.jpg" alt="" /></div>
+    <div class="sticker a pop d4"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/basket.svg#icon"/></svg></div>
+    <div class="sticker b pop d5"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/delivery-truck.svg#icon"/></svg></div>
+    <p class="kicker">IL FUTURO DEL</p>
+    <p class="big"><span class="line"><span class="d1">CIBO SALVATO</span></span></p>
+  </section>
+
+  <!-- 4 · 8–11 s -->
+  <section class="scene" data-from="8" data-to="11">
+    <img class="photo kb" src="../images/sunset-hero.webp" alt="" />
+    <div class="shade full"></div>
+    <p class="statement"><span class="line"><span>colleghiamo chi dona</span></span><span class="line"><span class="d3">e chi ha bisogno</span></span></p>
+  </section>
+
+  <!-- 5 · 11–14 s: big number behind the phone -->
+  <section class="scene s-number" data-from="11" data-to="14">
+    <p class="num fade">12.480<small> kg</small></p>
+    <div class="phone"><div class="screen">
+      <div class="app-top"><img src="../brand.svg" alt="" />Buby Solidale<b>Dona</b></div>
+      <p class="app-hero">Solidarietà per una comunità <span>più forte</span></p>
+      <div class="app-img"><img src="../images/about-hero.webp" alt="" /></div>
+      <div class="app-need"><b>Frutta e verdura</b><small>Torino Nord · 350 / 500 kg</small><div class="bar"><i style="--w:70%"></i></div></div>
+      <div class="app-need"><b>Pasta, riso e legumi</b><small>Torino Centro · 210 / 400 kg</small><div class="bar"><i style="--w:52%"></i></div></div>
+    </div></div>
+    <p class="cap fade d6">di cibo recuperato <em>a Torino</em></p>
+  </section>
+
+  <!-- 6 · 14–16.5 s -->
+  <section class="scene" data-from="14" data-to="16.5">
+    <img class="photo kb" src="../images/packing-hero.webp" alt="" />
+    <div class="shade full"></div>
+    <p class="statement"><span class="line"><span>Cambiamo il modo</span></span><span class="line"><span class="d3">di donare</span></span></p>
+  </section>
+
+  <!-- 7 · 16.5–20 s: Dona -->
+  <section class="scene" data-from="16.5" data-to="20">
+    <img class="photo kb" src="../images/produce.webp" alt="" />
+    <div class="shade"></div>
+    <p class="label fade"><i></i>Dona</p>
+    <div class="chip pop d4" style="left:980px;top:230px"><span class="ic"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/red-apple.svg#icon"/></svg></span><span>Frutta e verdura · 12 kg<small>Scade il 14/12 · Conservare al fresco</small></span></div>
+    <div class="chip pop d6" style="left:1160px;top:420px"><span class="ic"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/bread.svg#icon"/></svg></span><span>Pane · 5 kg<small>Scade domani</small></span></div>
+    <div class="chip cta pop d8" style="left:1060px;top:610px">Proponi la donazione →</div>
+    <p class="headline"><span class="line"><span class="d2">Offri il cibo</span></span><span class="line"><span class="d3"><span>prima che scada</span></span></span></p>
+  </section>
+
+  <!-- 8 · 20–24 s: Segui il tuo dono -->
+  <section class="scene" data-from="20" data-to="24">
+    <img class="photo kb" src="../images/distribution.jpg" alt="" />
+    <div class="shade"></div>
+    <p class="label fade"><i></i>Segui il tuo dono</p>
+    <div class="chip pop d3" style="left:1150px;top:180px"><span class="dot">✓</span><span>Offerta accettata<small>Lun 9:12</small></span></div>
+    <div class="chip pop d6" style="left:1210px;top:350px"><span class="dot">✓</span><span>Al punto Hub San Paolo<small>Mar 15:40</small></span></div>
+    <div class="chip pop d8" style="left:1150px;top:520px"><span class="ic"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/family-man-woman-girl-boy.svg#icon"/></svg></span><span>Consegnato a 6 famiglie<small>24 pasti · 30 kg di CO2e evitati</small></span></div>
+    <p class="headline"><span class="line"><span class="d2">Dal tuo dono</span></span><span class="line"><span class="d3"><span>alle famiglie</span></span></span></p>
+  </section>
+
+  <!-- 9 · 24–28 s: Volontari -->
+  <section class="scene" data-from="24" data-to="28">
+    <img class="photo kb" src="../images/team.webp" alt="" />
+    <div class="shade"></div>
+    <p class="label fade"><i></i>Volontari</p>
+    <div class="chip pop d3" style="left:1080px;top:200px"><span class="ic"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/raising-hands.svg#icon"/></svg></span><span>Turno prenotato<small>Hub San Paolo · sab 9:00–12:00</small></span></div>
+    <div class="chip pop d6" style="left:1180px;top:400px"><span class="avatars"><span style="background:#00573e">CB</span><span style="background:#d98e04">MR</span><span style="background:#2c7a5b">LF</span></span><span>3 volontari già sul posto</span></div>
+    <p class="headline"><span class="line"><span class="d2">Un turno,</span></span><span class="line"><span class="d3"><span>tre clic</span></span></span></p>
+  </section>
+
+  <!-- 10 · 28–32 s: Anti-spreco -->
+  <section class="scene" data-from="28" data-to="32">
+    <img class="photo kb" src="../images/warehouse.jpg" alt="" />
+    <div class="shade"></div>
+    <p class="label fade"><i></i>Anti-spreco</p>
+    <div class="chip pop d3" style="left:1040px;top:170px;flex-direction:column;align-items:flex-start;gap:12px">
+      <span>Fabbisogno previsto · 7 giorni</span>
+      <span class="spark"><i style="--h:40px"></i><i style="--h:55px;animation-delay:.6s"></i><i style="--h:48px;animation-delay:.7s"></i><i style="--h:70px;animation-delay:.8s"></i><i class="f" style="--h:64px;animation-delay:.9s"></i><i class="f" style="--h:78px;animation-delay:1s"></i><i class="f" style="--h:86px;animation-delay:1.1s"></i></span>
+    </div>
+    <div class="chip warn pop d6" style="left:1220px;top:450px"><span class="ic"><svg viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/package.svg#icon"/></svg></span><span><b>18 kg a rischio</b><small>Latticini · scadono entro 3 giorni</small></span></div>
+    <div class="chip cta pop d8" style="left:1120px;top:640px">Trasferisci a Lingotto →</div>
+    <p class="headline"><span class="line"><span class="d2">Prevedere</span></span><span class="line"><span class="d3"><span>per non sprecare</span></span></span></p>
+  </section>
+
+  <!-- 11 · 32–36 s -->
+  <section class="scene s-city" data-from="32" data-to="36">
+    <svg class="pin pop" viewBox="0 0 72 72" aria-hidden="true"><use href="../icons/openmoji/location-indicator.svg#icon"/></svg>
+    <p class="where"><span class="line"><span class="d1">Disponibile a <span>Torino</span></span></span></p>
+    <div class="langs"><b class="it pop d5">Italiano</b><b class="pop d6">English</b><b class="pop d7">Français</b></div>
+    <p class="sub fade d8">Donatori · Volontari · Coordinatori</p>
+  </section>
+
+  <!-- 12 · 36–40 s: end card -->
+  <section class="scene s-end" data-from="36" data-to="40.5">
+    <img class="logo pop" src="../brand.svg" alt="" />
+    <p class="name fade d3">Buby Solidale</p>
+    <p class="tag fade d5">Meno spreco. <span>Più solidarietà.</span></p>
+    <p class="go fade d7">Entra nello spazio demo →</p>
+  </section>
+
+</div></div>
+
+<div class="hud"><button id="play">⏸</button><button id="restart">↺ Ricomincia</button><span id="time">0.0 s</span><span class="track"><i id="bar"></i></span><span>Spazio · R · F · ?rec per registrare</span></div>
+<div class="start" id="start"><div><b>Buby Solidale · promo 40 s</b>Clicca per iniziare</div></div>
+<audio id="music" src="music.mp3" preload="auto"></audio>
+
+<script>
+const DURATION = 40;
+const stage = document.getElementById('stage');
+const scenes = [...document.querySelectorAll('.scene')];
+const music = document.getElementById('music');
+const params = new URLSearchParams(location.search);
+if (params.has('rec')) document.body.classList.add('rec');
+
+// Fit the 1920×1080 stage to the window.
+const fit = () => stage.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+addEventListener('resize', fit); fit();
+
+let t = Number(params.get('t')) || 0, playing = false, last = 0;
+function render() {
+  for (const s of scenes) {
+    const on = t >= +s.dataset.from && t < +s.dataset.to;
+    if (on !== s.classList.contains('on')) s.classList.toggle('on', on);
+  }
+  document.getElementById('time').textContent = t.toFixed(1) + ' s';
+  document.getElementById('bar').style.width = (t / DURATION * 100) + '%';
+}
+function frame(now) {
+  if (playing) {
+    t += (now - last) / 1000;
+    if (t >= DURATION) { t = DURATION; playing = false; music.pause(); }
+  }
+  last = now; render(); requestAnimationFrame(frame);
+}
+function setPlaying(p) {
+  playing = p; stage.classList.toggle('paused', !p);
+  document.getElementById('play').textContent = p ? '⏸' : '▶';
+  if (p) { music.currentTime = t; music.play().catch(() => {}); } else music.pause();
+}
+function restart() { t = 0; scenes.forEach(s => s.classList.remove('on')); render(); setPlaying(true); }
+document.getElementById('play').onclick = () => setPlaying(!playing);
+document.getElementById('restart').onclick = restart;
+document.getElementById('start').onclick = e => { e.currentTarget.remove(); document.fonts.ready.then(() => setPlaying(true)); };
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'r' || e.key === 'R') restart();
+  if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+});
+requestAnimationFrame(n => { last = n; frame(n); });
+</script>
+</body>
+</html>

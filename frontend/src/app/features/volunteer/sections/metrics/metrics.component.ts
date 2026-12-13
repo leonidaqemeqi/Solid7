@@ -1,3 +1,4 @@
+import { tVolunteer } from '../../volunteer.i18n';
 import { ChangeDetectionStrategy, Component, input, signal, inject, computed } from '@angular/core';
 import type { Dashboard } from '../../data-access/volunteer-dashboard.service';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
@@ -9,13 +10,14 @@ import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.compon
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MetricsComponent {
+  protected readonly tx = tVolunteer;
   readonly data = input.required<Dashboard>();
   protected readonly items = computed(
     () =>
       [
-        { label: 'Missions accomplies', value: this.data().completed, icon: 'food-collection' },
-        { label: 'Heures vérifiées', value: this.data().verified_hours + ' h', icon: 'charity' },
-        { label: 'Créneaux à venir', value: this.data().upcoming, icon: 'volunteers' },
+        { get label() { return tVolunteer('vh.done'); }, value: this.data().completed, icon: 'food-collection' },
+        { get label() { return tVolunteer('vh.verified'); }, value: this.data().verified_hours + ' h', icon: 'charity' },
+        { get label() { return tVolunteer('vm.upcoming'); }, value: this.data().upcoming, icon: 'volunteers' },
       ] as const,
   );
 }

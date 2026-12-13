@@ -1,0 +1,114 @@
+# feature: coordinator
+@ pages/settings/point-settings/point-settings.component.html
+A aria-label nav.points | Points de retrait | Punti di ritiro | Pickup points
+T st.addPoint | + Ajouter un point | + Aggiungi un punto | + Add a point
+S st.newPoint | Nouveau point de retrait | Nuovo punto di ritiro | New pickup point
+S st.editPoint | Modifier le point | Modifica il punto | Edit the point
+T st.name | Nom | Nome | Name
+T df.district | Quartier | Quartiere | District
+T st.maxCapacity | Capacité maximale | Capacità massima | Maximum capacity
+R <small>{{ kg(p.stock_kg) }} en stock · {{ kg(p.in_arrivo_kg) }} en route : la capacité ne peut pas descendre sous {{ kg(floor()) }}.</small> >>> <small>{{ TX('st.floor', { stock: kg(p.stock_kg), route: kg(p.in_arrivo_kg), floor: kg(floor()) }) }}</small>
+K st.floor | {stock} en stock · {route} en route : la capacité ne peut pas descendre sous {floor}. | {stock} in magazzino · {route} in arrivo: la capacità non può scendere sotto {floor}. | {stock} in stock · {route} on the way: capacity cannot go below {floor}.
+S st.addThePoint | Ajouter le point | Aggiungi il punto | Add the point
+S df.save | Enregistrer | Registra | Save
+@ pages/settings/point-settings/point-settings.component.ts
+R this.saved.emit(id === null ? `Point « ${p.nome} » ajouté.` : `Point « ${p.nome} » enregistré.`); >>> this.saved.emit(id === null ? TX('st.pointAdded', { name: p.nome }) : TX('st.pointSaved', { name: p.nome }));
+K st.pointAdded | Point « {name} » ajouté. | Punto «{name}» aggiunto. | Point “{name}” added.
+K st.pointSaved | Point « {name} » enregistré. | Punto «{name}» salvato. | Point “{name}” saved.
+S st.checkFields | Vérifiez les champs. | Controlla i campi. | Check the fields.
+S st.notSaved | Non enregistré. Réessayez. | Non salvato. Riprova. | Not saved. Try again.
+@ data-access/settings.logic.ts
+S st.twoChars | Deux caractères au moins. | Almeno due caratteri. | At least two characters.
+S st.nameTaken | Un point porte déjà ce nom. | Un punto ha già questo nome. | A point already has this name.
+S st.enterCapacity | Indiquez une capacité. | Indica una capacità. | Enter a capacity.
+R `Au moins ${floor} kg : stock et dons en route.` >>> TX('st.atLeast', { kg: floor })
+K st.atLeast | Au moins {kg} kg : stock et dons en route. | Almeno {kg} kg: scorte e donazioni in arrivo. | At least {kg} kg: stock and donations on the way.
+S st.currentPw | Saisissez votre mot de passe actuel. | Inserisci la password attuale. | Enter your current password.
+S st.min12 | 12 caractères au moins. | Almeno 12 caratteri. | At least 12 characters.
+S st.differentPw | Choisissez un mot de passe différent. | Scegli una password diversa. | Choose a different password.
+S st.noMatch | Les deux mots de passe ne correspondent pas. | Le due password non coincidono. | The two passwords do not match.
+@ pages/settings/security-settings/security-settings.component.html
+T st.changePw | Changer le mot de passe | Cambia la password | Change the password
+T st.currentPwLabel | Mot de passe actuel | Password attuale | Current password
+T st.newPw | Nouveau mot de passe | Nuova password | New password
+S st.pwHint | 12 caractères au moins ; une phrase facile à retenir convient. | Almeno 12 caratteri; va bene una frase facile da ricordare. | At least 12 characters; an easy-to-remember phrase works.
+T st.confirm | Confirmer | Conferma | Confirm
+T st.changePwBtn | Modifier le mot de passe | Modifica la password | Change password
+T st.sessions | Sessions ouvertes | Sessioni aperte | Open sessions
+R <p><b>{{ s.sessioni_attive }}</b> session{{ s.sessioni_attive > 1 ? 's' : '' }} active{{ s.sessioni_attive > 1 ? 's' : '' }}, dont celle-ci.</p> >>> <p><b>{{ s.sessioni_attive }}</b> {{ TX('st.activeSessions') }}</p>
+K st.activeSessions | session(s) active(s), dont celle-ci. | sessioni attive, compresa questa. | active session(s), including this one.
+R {{ s.altre_sessioni ? 'Fermer les autres sessions (' + s.altre_sessioni + ')' : 'Aucune autre session' }} >>> {{ s.altre_sessioni ? TX('st.closeOthers', { n: s.altre_sessioni }) : TX('st.noOther') }}
+K st.closeOthers | Fermer les autres sessions ({n}) | Chiudi le altre sessioni ({n}) | Close the other sessions ({n})
+K st.noOther | Aucune autre session | Nessun’altra sessione | No other session
+T st.sessionsDown | Nombre de sessions indisponible. | Numero di sessioni non disponibile. | Number of sessions unavailable.
+T st.sessionNote | Une session dure 8 heures. Changer de mot de passe ferme toutes les autres. | Una sessione dura 8 ore. Cambiare password chiude tutte le altre. | A session lasts 8 hours. Changing the password closes all the others.
+@ pages/settings/security-settings/security-settings.component.ts
+R const LEVELS = ['Trop court', 'Faible', 'Correct', 'Bon', 'Excellent']; >>> const LEVELS = () => [TX('st.l0'), TX('st.l1'), TX('st.l2'), TX('st.l3'), TX('st.l4')];
+K st.l0 | Trop court | Troppo corta | Too short
+K st.l1 | Faible | Debole | Weak
+K st.l2 | Correct | Discreta | Fair
+K st.l3 | Bon | Buona | Good
+K st.l4 | Excellent | Ottima | Excellent
+R LEVELS[this.score()] >>> LEVELS()[this.score()]
+S st.pwChanged | Mot de passe modifié. Vos autres sessions ont été fermées. | Password modificata. Le altre sessioni sono state chiuse. | Password changed. Your other sessions were closed.
+S st.pwNotChanged | Mot de passe non modifié. Réessayez. | Password non modificata. Riprova. | Password not changed. Try again.
+R `${r.chiuse} session(s) fermée(s).` >>> TX('st.closed', { n: r.chiuse })
+K st.closed | {n} session(s) fermée(s). | {n} sessioni chiuse. | {n} session(s) closed.
+S st.noOtherOpen | Aucune autre session ouverte. | Nessun’altra sessione aperta. | No other open session.
+S st.notClosed | Sessions non fermées. Réessayez. | Sessioni non chiuse. Riprova. | Sessions not closed. Try again.
+@ pages/settings/settings.component.html
+A title nav.settings | Paramètres | Impostazioni | Settings
+A description st.description | Réglez le réseau de points, les seuils de stock et la sécurité de votre compte. | Regola la rete di punti, le soglie di scorta e la sicurezza del tuo account. | Set up the point network, stock thresholds and your account security.
+T st.loadError | Impossible de charger les paramètres. | Impossibile caricare le impostazioni. | Could not load the settings.
+T common.retry | Réessayer | Riprova | Try again
+T st.denied | Votre compte ne peut pas consulter ces paramètres. | Il tuo account non può consultare queste impostazioni. | Your account cannot view these settings.
+A aria-label st.sectionsLabel | Sections des paramètres | Sezioni delle impostazioni | Settings sections
+T st.myProfile | Mon profil | Il mio profilo | My profile
+T st.profileHint | Nom, photo, coordonnées | Nome, foto, contatti | Name, photo, contact details
+T st.mineLead | Les points cochés affichent votre nom comme référent sur la page « Points de retrait ». | I punti selezionati mostrano il tuo nome come referente nella pagina «Punti di ritiro». | Ticked points show your name as contact on the “Pickup points” page.
+T st.noPoints | Aucun point de retrait enregistré. | Nessun punto di ritiro registrato. | No pickup point recorded.
+T df.save | Enregistrer | Registra | Save
+@ pages/settings/settings.component.ts
+R     { id: 'points', label: 'Points de retrait', hint: 'Nom, quartier, capacité', icon: 'location' },
+    { id: 'thresholds', label: 'Seuils de stock', hint: 'Minimum par catégorie', icon: 'warehouses' },
+    { id: 'mine', label: 'Mes points', hint: 'Points dont je suis référent', icon: 'community' },
+    { id: 'security', label: 'Sécurité', hint: 'Mot de passe et sessions', icon: 'lock' }, >>>     { id: 'points', get label() { return TX('nav.points'); }, get hint() { return TX('st.hPoints'); }, icon: 'location' },
+    { id: 'thresholds', get label() { return TX('st.thresholds'); }, get hint() { return TX('st.hThresholds'); }, icon: 'warehouses' },
+    { id: 'mine', get label() { return TX('st.mine'); }, get hint() { return TX('st.hMine'); }, icon: 'community' },
+    { id: 'security', get label() { return TX('st.security'); }, get hint() { return TX('st.hSecurity'); }, icon: 'lock' },
+K st.hPoints | Nom, quartier, capacité | Nome, quartiere, capacità | Name, district, capacity
+K st.thresholds | Seuils de stock | Soglie di scorta | Stock thresholds
+K st.hThresholds | Minimum par catégorie | Minimo per categoria | Minimum per category
+K st.mine | Mes points | I miei punti | My points
+K st.hMine | Points dont je suis référent | Punti di cui sono referente | Points I am in charge of
+K st.security | Sécurité | Sicurezza | Security
+K st.hSecurity | Mot de passe et sessions | Password e sessioni | Password and sessions
+S st.saved | Enregistré | Salvato | Saved
+S st.youAreContact | Vous apparaissez comme référent de ces points. | Appari come referente di questi punti. | You now appear as contact for these points.
+S st.noLongerContact | Vous n’êtes plus référent d’aucun point. | Non sei più referente di alcun punto. | You are no longer contact for any point.
+S st.notSavedShort | Non enregistré | Non salvato | Not saved
+S st.tryAgain | Réessayez. | Riprova. | Try again.
+@ pages/settings/threshold-settings/threshold-settings.component.html
+A ariaLabel aw.point | Point de retrait | Punto di ritiro | Pickup point
+R <small>Sous le seuil, la catégorie apparaît en « Manque » sur les stocks, les points, le rapport et la page d’accueil.
+    Valeur par défaut : {{ kg(fallback()) }}.</small> >>> <small>{{ TX('st.thresholdHint', { kg: kg(fallback()) }) }}</small>
+K st.thresholdHint | Sous le seuil, la catégorie apparaît en « Manque » sur les stocks, les points, le rapport et la page d’accueil. Valeur par défaut : {kg}. | Sotto la soglia la categoria appare come «Carenza» su scorte, punti, report e pagina iniziale. Valore predefinito: {kg}. | Below the threshold, the category shows as “Shortage” on stock, points, the report and the home page. Default value: {kg}.
+T aw.colCategory | Catégorie | Categoria | Category
+T pt.inStockCap | En stock | In magazzino | In stock
+T st.minThreshold | Seuil minimum | Soglia minima | Minimum threshold
+T db.state | État | Stato | Status
+T st.byDefault | · par défaut | · predefinita | · default
+R [ariaLabel]="'Seuil minimum ' + label(s.categoria)" >>> [ariaLabel]="TX('st.minFor', { cat: label(s.categoria) })"
+K st.minFor | Seuil minimum {cat} | Soglia minima {cat} | Minimum threshold {cat}
+T st.notTracked | Non suivi | Non monitorata | Not tracked
+R {{ changes().length ? changes().length + ' modification(s) à enregistrer' : 'Aucune modification' }} >>> {{ changes().length ? TX('st.changes', { n: changes().length }) : TX('st.noChange') }}
+K st.changes | {n} modification(s) à enregistrer | {n} modifiche da salvare | {n} change(s) to save
+K st.noChange | Aucune modification | Nessuna modifica | No change
+T st.saveThresholds | Enregistrer les seuils | Salva le soglie | Save the thresholds
+@ pages/settings/threshold-settings/threshold-settings.component.ts
+R { label: 'Manque', severity: 'danger' as const } : s === 'ok' ? { label: 'Suffisant', severity: 'success' as const } >>> { label: TX('st.short'), severity: 'danger' as const } : s === 'ok' ? { label: TX('st.enough'), severity: 'success' as const }
+K st.short | Manque | Carenza | Shortage
+K st.enough | Suffisant | Sufficiente | Enough
+R this.saved.emit(`Seuils de ${p.nome} enregistrés.`); >>> this.saved.emit(TX('st.thresholdsSaved', { name: p.nome }));
+K st.thresholdsSaved | Seuils de {name} enregistrés. | Soglie di {name} salvate. | Thresholds for {name} saved.
+S st.thresholdsNotSaved | Seuils non enregistrés. Réessayez. | Soglie non salvate. Riprova. | Thresholds not saved. Try again.

@@ -1,0 +1,101 @@
+# feature: coordinator
+@ data-access/volunteers.logic.ts
+L pt.open | À pourvoir | Da coprire | Open
+L vo.filled | Pourvu | Coperto | Filled
+L vo.validated | Validé | Convalidato | Confirmed
+L vo.cancelled | Annulé | Annullato | Cancelled
+R const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+export const weekdays = (days: readonly number[]) => days.map((d) => DAYS[d - 1]).filter(Boolean).join(', '); >>> const DAYS = () => TX('vo.days').split(',');
+export const weekdays = (days: readonly number[]) => days.map((d) => DAYS()[d - 1]).filter(Boolean).join(', ');
+K vo.days | Lun,Mar,Mer,Jeu,Ven,Sam,Dim | Lun,Mar,Mer,Gio,Ven,Sab,Dom | Mon,Tue,Wed,Thu,Fri,Sat,Sun
+@ pages/volunteers/shift-form/shift-form.component.html
+T aw.point | Point de retrait | Punto di ritiro | Pickup point
+A placeholder df.choosePoint | Choisir un point | Scegli un punto | Choose a point
+T vo.date | Date | Data | Date
+T vo.start | Début | Inizio | Start
+T vo.end | Fin | Fine | End
+T vo.task | Mission | Mansione | Task
+T vo.volunteer | Bénévole | Volontario | Volunteer
+T vo.volunteerHint | facultatif : sinon le créneau est proposé à tous | facoltativo: altrimenti il turno è proposto a tutti | optional: otherwise the shift is offered to everyone
+A placeholder vo.leaveOpen | Laisser ouvert | Lascia aperto | Leave open
+A emptyMessage vo.pickFirst | Choisissez d’abord une date et un horaire valides | Scegli prima una data e un orario validi | First choose a valid date and time
+T vo.close | Fermer | Chiudi | Close
+R Planifier {{ slotLabel() ? '· ' + slotLabel() : '' }} >>> {{ TX('vo.plan') }} {{ slotLabel() ? '· ' + slotLabel() : '' }}
+K vo.plan | Planifier | Pianifica | Schedule
+@ pages/volunteers/shift-form/shift-form.component.ts
+R const TASKS = ['Collecte alimentaire', 'Tri des produits', 'Aide à la distribution', 'Accueil des familles', 'Transport']; >>> const TASKS = () => TX('vo.tasks').split('|');
+K vo.tasks | Collecte alimentaire|Tri des produits|Aide à la distribution|Accueil des familles|Transport | Raccolta alimentare|Smistamento dei prodotti|Aiuto alla distribuzione|Accoglienza delle famiglie|Trasporto | Food collection|Sorting products|Distribution help|Welcoming families|Transport
+R   protected readonly tasks = TASKS; >>>   protected get tasks() { return TASKS(); }
+R new FormControl(TASKS[0], >>> new FormControl(TASKS()[0],
+R task: TASKS[0], volunteer: null >>> task: TASKS()[0], volunteer: null
+S vo.choosePoint | Choisissez un point. | Scegli un punto. | Choose a point.
+S vo.chooseDate | Choisissez une date. | Scegli una data. | Choose a date.
+S vo.past | La date est passée. | La data è passata. | The date has passed.
+S vo.endAfter | La fin doit suivre le début. | La fine deve seguire l’inizio. | The end must come after the start.
+S vo.enterTask | Indiquez la mission. | Indica la mansione. | Enter the task.
+S vo.checkFields | Vérifiez les champs du créneau. | Controlla i campi del turno. | Check the shift fields.
+S vo.notSaved | Créneau non enregistré. Réessayez. | Turno non registrato. Riprova. | Shift not saved. Try again.
+@ pages/volunteers/shift-row/shift-row.component.html
+R {{ s.volontario ?? 'Aucun bénévole' }}@if (s.ore_verificate) { · {{ hours(s.ore_verificate) }} validées} >>> {{ s.volontario ?? TX('vo.nobody') }}@if (s.ore_verificate) { · {{ TX('vo.hoursValidated', { h: hours(s.ore_verificate) }) }}}
+K vo.nobody | Aucun bénévole | Nessun volontario | No volunteer
+K vo.hoursValidated | {h} validées | {h} convalidate | {h} confirmed
+A placeholder vo.chooseVolunteer | Choisir un bénévole | Scegli un volontario | Choose a volunteer
+A emptyMessage vo.noneFree | Personne de libre sur ce créneau | Nessuno libero in questo turno | Nobody free for this shift
+R [ariaLabel]="'Bénévole pour ' + s.mansione + ' le ' + s.data_turno" >>> [ariaLabel]="TX('vo.volunteerFor', { task: s.mansione, day: s.data_turno })"
+K vo.volunteerFor | Bénévole pour {task} le {day} | Volontario per {task} il {day} | Volunteer for {task} on {day}
+T vo.assign | Affecter | Assegna | Assign
+T vo.validate | Valider la présence | Convalida la presenza | Confirm attendance
+T vo.confirmCancel | Confirmer l’annulation | Conferma l’annullamento | Confirm cancellation
+T vo.keep | Garder | Mantieni | Keep
+T sa.cancel | Annuler | Annulla | Cancel
+@ pages/volunteers/shift-row/shift-row.component.ts
+R label: v.nome + (v.giorni.includes(weekday) ? ' · disponible ce jour' : '') >>> label: v.nome + (v.giorni.includes(weekday) ? TX('vo.availableDay') : '')
+K vo.availableDay |  · disponible ce jour |  · disponibile quel giorno |  · available that day
+@ pages/volunteers/volunteers.component.html
+A title nav.volunteers | Bénévoles | Volontari | Volunteers
+A description vo.description | Planifiez les créneaux de chaque point, affectez l’équipe et validez les heures. | Pianifica i turni di ogni punto, assegna la squadra e convalida le ore. | Plan each point’s shifts, assign the team and confirm the hours.
+A aria-label common.loading | Chargement | Caricamento | Loading
+T vo.loadError | Impossible de charger les bénévoles. | Impossibile caricare i volontari. | Could not load the volunteers.
+T common.retry | Réessayer | Riprova | Try again
+T vo.denied | Votre compte ne peut pas consulter les bénévoles. | Il tuo account non può consultare i volontari. | Your account cannot view the volunteers.
+A aria-label aw.keyFigures | Chiffres clés | Cifre chiave | Key figures
+R Bénévole{{ s.volunteers > 1 ? 's' : '' }} actif{{ s.volunteers > 1 ? 's' : '' }} >>> {{ TX('vo.active') }}
+K vo.active | Bénévoles actifs | Volontari attivi | Active volunteers
+T vo.hoursOk | Heures validées | Ore convalidate | Confirmed hours
+R Créneau{{ s.open > 1 ? 'x' : '' }} à pourvoir · {{ s.coverage }} % couverts >>> {{ TX('vo.openCover', { pct: s.coverage }) }}
+K vo.openCover | Créneaux à pourvoir · {pct} % couverts | Turni da coprire · {pct} % coperti | Open shifts · {pct} % covered
+R Présence{{ s.toValidate > 1 ? 's' : '' }} à valider >>> {{ TX('vo.toValidate') }}
+K vo.toValidate | Présences à valider | Presenze da convalidare | Attendance to confirm
+T vo.planning | Planning des créneaux | Pianificazione dei turni | Shift planning
+T vo.newShift | + Nouveau créneau | + Nuovo turno | + New shift
+A ariaLabel vo.shown | Créneaux à afficher | Turni da mostrare | Shifts to show
+A placeholder aw.allPoints | Tous les points | Tutti i punti | All points
+A ariaLabel aw.point | Point de retrait | Punto di ritiro | Pickup point
+R @case ('open') { Tous les créneaux à venir sont pourvus. }
+                @case ('todo') { Aucune présence à valider. }
+                @default { Aucun créneau sur les deux dernières semaines ni les quatre prochaines. } >>> @case ('open') { {{ TX('vo.allFilled') }} }
+                @case ('todo') { {{ TX('vo.noneToValidate') }} }
+                @default { {{ TX('vo.noShifts') }} }
+K vo.allFilled | Tous les créneaux à venir sont pourvus. | Tutti i turni futuri sono coperti. | All upcoming shifts are filled.
+K vo.noneToValidate | Aucune présence à valider. | Nessuna presenza da convalidare. | No attendance to confirm.
+K vo.noShifts | Aucun créneau sur les deux dernières semaines ni les quatre prochaines. | Nessun turno nelle ultime due settimane né nelle prossime quattro. | No shift in the last two weeks or the next four.
+T vo.team | Équipe bénévole | Squadra di volontari | Volunteer team
+R {{ v.prossimo_turno ? 'Prochain créneau : ' + date(v.prossimo_turno) : 'Aucun créneau prévu' }} >>> {{ v.prossimo_turno ? TX('vo.next', { date: date(v.prossimo_turno) }) : TX('vo.noneNext') }}
+K vo.next | Prochain créneau : {date} | Prossimo turno: {date} | Next shift: {date}
+K vo.noneNext | Aucun créneau prévu | Nessun turno previsto | No shift planned
+R {{ v.turni_completati }} mission{{ v.turni_completati > 1 ? 's' : '' }} >>> {{ TX('vo.missions', { n: v.turni_completati }) }}
+K vo.missions | {n} mission(s) | {n} missioni | {n} task(s)
+T vo.noVolunteers | Aucun bénévole inscrit pour l’instant. | Nessun volontario iscritto per ora. | No volunteer signed up yet.
+A header vo.newShiftTitle | Nouveau créneau | Nuovo turno | New shift
+@ pages/volunteers/volunteers.component.ts
+L pt.open | À pourvoir | Da coprire | Open
+L db.toApprove | À valider | Da convalidare | To approve
+L vo.all | Tous | Tutti | All
+S vo.planned | Créneau planifié | Turno pianificato | Shift scheduled
+S vo.assigned | Bénévole affecté | Volontario assegnato | Volunteer assigned
+R `${r.volontario} · ${r.ore_verificate} h validées` >>> `${r.volontario} · ` + TX('vo.hoursValidated', { h: r.ore_verificate + ' h' })
+S vo.attended | Présence validée | Presenza convalidata | Attendance confirmed
+S vo.shiftCancelled | Créneau annulé | Turno annullato | Shift cancelled
+R new Intl.DateTimeFormat('fr-FR', { weekday >>> new Intl.DateTimeFormat(locale(), { weekday
+R return d === this.today ? "Aujourd’hui · " + label : label; >>> return d === this.today ? TX('vo.todayPrefix', { label }) : label;
+K vo.todayPrefix | Aujourd’hui · {label} | Oggi · {label} | Today · {label}

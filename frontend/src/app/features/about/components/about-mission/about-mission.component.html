@@ -4,25 +4,23 @@
       src="images/seedling.jpg"
       width="1672"
       height="941"
-      alt="Des mains protègent une jeune plante"
+      [alt]="tx('am.alt')"
       loading="lazy"
     />
     <button
       class="round mission-play"
       type="button"
-      aria-label="Regarder la vidéo sur notre mission"
+      [attr.aria-label]="tx('am.video')"
       (click)="play()"
     >
       <app-icon name="play" size="xl" />
     </button>
   </div>
   <div class="mission-copy">
-    <b-section-badge>Notre mission</b-section-badge>
-    <h2 id="about-mission-title">Donner une seconde vie aux excédents alimentaires</h2>
+    <b-section-badge>{{ tx('am.badge') }}</b-section-badge>
+    <h2 id="about-mission-title">{{ tx('am.title') }}</h2>
     <p>
-      Buby Solidale collecte les surplus alimentaires auprès des entreprises, les valorise et les
-      redistribue aux personnes en situation de précarité, grâce à un réseau de partenaires et de
-      volontaires.
+      {{ tx('am.lead') }}
     </p>
     <ul class="goals">
       @for (goal of goals; track goal.title) {

@@ -1,0 +1,89 @@
+# feature: coordinator
+@ pages/reports/category-chart/category-chart.component.html
+A aria-label fc.legend | Légende | Legenda | Legend
+T rp.collected | Collecté | Raccolto | Collected
+T rp.given | Distribué | Distribuito | Given out
+R [attr.aria-label]="label(r.categoria) + ' : ' + kg(r.kg_recuperati) + ' collectés, ' + kg(r.kg_distribuiti) + ' distribués'" >>> [attr.aria-label]="TX('rp.catAria', { cat: label(r.categoria), collected: kg(r.kg_recuperati), given: kg(r.kg_distribuiti) })"
+K rp.catAria | {cat} : {collected} collectés, {given} distribués | {cat}: {collected} raccolti, {given} distribuiti | {cat}: {collected} collected, {given} given out
+R [title]="kg(r.kg_recuperati) + ' collectés'" >>> [title]="TX('rp.kgCollected', { kg: kg(r.kg_recuperati) })"
+K rp.kgCollected | {kg} collectés | {kg} raccolti | {kg} collected
+R [title]="kg(r.kg_distribuiti) + ' distribués'" >>> [title]="TX('rp.kgGiven', { kg: kg(r.kg_distribuiti) })"
+K rp.kgGiven | {kg} distribués | {kg} distribuiti | {kg} given out
+T rp.noMovement | Aucun mouvement sur la période. | Nessun movimento nel periodo. | No movement in the period.
+@ pages/reports/reports.component.html
+A title nav.reports | Rapport et impact | Report e impatto | Report and impact
+A description rp.description | Ce que le réseau a collecté, redistribué et rendu possible, calculé à partir des données enregistrées. | Ciò che la rete ha raccolto, ridistribuito e reso possibile, calcolato dai dati registrati. | What the network collected, redistributed and made possible, computed from the recorded data.
+A ariaLabel db.periodLabel | Période | Periodo | Period
+R <span class="period">Du {{ date(r.periodo.dal) }} au {{ date(r.periodo.al) }}</span> >>> <span class="period">{{ TX('rp.fromTo', { from: date(r.periodo.dal), to: date(r.periodo.al) }) }}</span>
+K rp.fromTo | Du {from} au {to} | Dal {from} al {to} | From {from} to {to}
+T rp.export | Exporter (CSV) | Esporta (CSV) | Export (CSV)
+A aria-label common.loading | Chargement | Caricamento | Loading
+T rp.loadError | Impossible de charger le rapport. | Impossibile caricare il report. | Could not load the report.
+T common.retry | Réessayer | Riprova | Try again
+T rp.denied | Votre compte ne peut pas consulter les rapports. | Il tuo account non può consultare i report. | Your account cannot view the reports.
+A aria-label rp.periodKpis | Indicateurs de la période | Indicatori del periodo | Indicators for the period
+R {{ d.pct }} % vs période précédente</small> >>> {{ TX('rp.vsPrevious', { pct: d.pct }) }}</small>
+K rp.vsPrevious | {pct} % vs période précédente | {pct} % rispetto al periodo precedente | {pct} % vs previous period
+T rp.noCompare | Pas de comparaison | Nessun confronto | No comparison
+T rp.trendTitle | Collecté et distribué par semaine | Raccolto e distribuito per settimana | Collected and given out per week
+R <span class="share"><b>{{ share() }} %</b> du collecté a été redistribué</span> >>> <span class="share"><b>{{ share() }} %</b> {{ TX('rp.share') }}</span>
+K rp.share | du collecté a été redistribué | del raccolto è stato ridistribuito | of what was collected was given out
+T db.alerts | Alertes de stock | Avvisi di scorta | Stock alerts
+A value rp.shortTag | ⚠ Manque | ⚠ Carenza | ⚠ Shortage
+R <small>{{ value(a.quantita_disponibile_kg, 'kg') }} / seuil {{ value(a.soglia_minima_kg, 'kg') }}</small> >>> <small>{{ value(a.quantita_disponibile_kg, 'kg') }} / {{ TX('pt.threshold', { kg: value(a.soglia_minima_kg, 'kg') }) }}</small>
+A value rp.wasteTag | ⏱ Risque de gaspillage | ⏱ Rischio di spreco | ⏱ Waste risk
+R <small>{{ value(a.kg_in_scadenza_48h, 'kg') }} expirent sous 48 h</small> >>> <small>{{ TX('rp.expire48', { kg: value(a.kg_in_scadenza_48h, 'kg') }) }}</small>
+K rp.expire48 | {kg} expirent sous 48 h | {kg} scadono entro 48 h | {kg} expire within 48 h
+T rp.noAlerts | Aucune alerte : tous les stocks sont dans leurs seuils. | Nessun avviso: tutte le scorte sono nelle soglie. | No alerts: all stock is within its thresholds.
+T rp.byCategory | Par catégorie | Per categoria | By category
+T rp.byPoint | Par point de retrait | Per punto di ritiro | By pickup point
+T aw.colPoint | Point | Punto | Point
+T rp.collected | Collecté | Raccolto | Collected
+T rp.given | Distribué | Distribuito | Given out
+T rp.meals | Repas | Pasti | Meals
+T rp.households | Foyers | Nuclei | Households
+T rp.hours | Heures | Ore | Hours
+A title rp.noPoints | Aucun point de retrait enregistré | Nessun punto di ritiro registrato | No pickup point recorded
+R <p class="note">Collecté = dons acceptés pendant la période (les dons sans point affecté ne figurent pas dans ce tableau).
+              Repas : {{ r.fattori.pasti_per_kg }} par kg distribué. CO2e : {{ value(r.fattori.co2_per_kg, '') }} kg par kg collecté (FAO, 2013).</p> >>> <p class="note">{{ TX('rp.note', { meals: r.fattori.pasti_per_kg, co2: value(r.fattori.co2_per_kg, '') }) }}</p>
+K rp.note | Collecté = dons acceptés pendant la période (les dons sans point affecté ne figurent pas dans ce tableau). Repas : {meals} par kg distribué. CO2e : {co2} kg par kg collecté (FAO, 2013). | Raccolto = donazioni accettate nel periodo (quelle senza punto assegnato non compaiono in questa tabella). Pasti: {meals} per kg distribuito. CO2e: {co2} kg per kg raccolto (FAO, 2013). | Collected = donations accepted in the period (donations with no assigned point are not in this table). Meals: {meals} per kg given out. CO2e: {co2} kg per kg collected (FAO, 2013).
+@ pages/reports/reports.component.ts
+R PERIODS.map((p) => ({ label: p.label, value: p.days })) >>> PERIODS.map((p) => ({ get label() { return p.label; }, value: p.days }))
+L rp.tileCollected | Collectés | Raccolti | Collected
+L rp.tileGiven | Distribués | Distribuiti | Given out
+L db.cardMeals | Repas équivalents | Pasti equivalenti | Equivalent meals
+L ds.householdsHelped | Foyers aidés | Nuclei aiutati | Households helped
+L db.cardHours | Heures de bénévolat | Ore di volontariato | Volunteer hours
+L rp.tileCo2 | CO2e évité | CO2e evitata | CO2e avoided
+@ data-access/reports.logic.ts
+L aw.h7 | 7 jours | 7 giorni | 7 days
+L rp.p30 | 30 jours | 30 giorni | 30 days
+L rp.p90 | 90 jours | 90 giorni | 90 days
+L rp.p365 | 12 mois | 12 mesi | 12 months
+S rp.csvTitle | Rapport Buby Solidale | Report Buby Solidale | Buby Solidale report
+S rp.csvIndicator | Indicateur | Indicatore | Indicator
+S rp.csvValue | Valeur | Valore | Value
+S rp.csvKgCollected | Kg collectés | Kg raccolti | Kg collected
+S rp.csvKgGiven | Kg distribués | Kg distribuiti | Kg given out
+S db.cardMeals | Repas équivalents | Pasti equivalenti | Equivalent meals
+S ds.householdsHelped | Foyers aidés | Nuclei aiutati | Households helped
+S rp.csvHours | Heures de bénévolat validées | Ore di volontariato convalidate | Confirmed volunteer hours
+S rp.csvCo2 | CO2e évité (kg) | CO2e evitata (kg) | CO2e avoided (kg)
+S rp.csvDonors | Donateurs actifs | Donatori attivi | Active donors
+S aw.point | Point de retrait | Punto di ritiro | Pickup point
+S rp.meals | Repas | Pasti | Meals
+S rp.households | Foyers | Nuclei | Households
+S rp.hours | Heures | Ore | Hours
+S aw.colCategory | Catégorie | Categoria | Category
+S rp.weekOf | Semaine du | Settimana del | Week of
+@ pages/reports/trend-chart/trend-chart.component.html
+A aria-label fc.legend | Légende | Legenda | Legend
+T rp.collected | Collecté | Raccolto | Collected
+T rp.given | Distribué | Distribuito | Given out
+S common.showChart | Voir le graphique | Vedi il grafico | Show the chart
+S common.showData | Voir les données | Vedi i dati | Show the data
+T rp.trendCaption | Kg collectés et distribués par semaine | Kg raccolti e distribuiti per settimana | Kg collected and given out per week
+A aria-label rp.trendCaption | Kg collectés et distribués par semaine | Kg raccolti e distribuiti per settimana | Kg collected and given out per week
+T rp.weekOf | Semaine du | Settimana del | Week of
+R [attr.aria-label]="'Semaine du ' + day(b.week.settimana) + ' : ' + kg(b.week.kg_recuperati) + ' collectés, ' + kg(b.week.kg_distribuiti) + ' distribués'" >>> [attr.aria-label]="TX('rp.weekAria', { week: day(b.week.settimana), collected: kg(b.week.kg_recuperati), given: kg(b.week.kg_distribuiti) })"
+K rp.weekAria | Semaine du {week} : {collected} collectés, {given} distribués | Settimana del {week}: {collected} raccolti, {given} distribuiti | Week of {week}: {collected} collected, {given} given out

@@ -2,12 +2,12 @@
   <section class="hero" id="home" tabindex="-1" aria-labelledby="home-title">
     <div class="frame hero-grid">
       <div class="hero-copy">
-        <p class="hero-kicker">Ensemble contre le gaspillage</p>
+        <p class="hero-kicker">{{ tx('he.kicker') }}</p>
         <h1 id="home-title">
-          <span>De la solidarité</span>
-          <span>pour une communauté</span>
+          <span>{{ tx('he.l1') }}</span>
+          <span>{{ tx('he.l2') }}</span>
           <span class="hero-accent"
-            >plus forte
+            >{{ tx('he.l3') }}
             <svg viewBox="0 0 304 23" preserveAspectRatio="none" aria-hidden="true">
               <path
                 d="M3 19C55 12 172-1 282 3c16 1 22 5 19 10-2 4-10 5-23 4C174 11 89 19 3 22Z"
@@ -17,15 +17,14 @@
           </span>
         </h1>
         <p class="hero-description">
-          Nous récupérons les excédents alimentaires et les redistribuons aux familles dans le
-          besoin. Ensemble, nous construisons une communauté plus solidaire et responsable.
+          {{ tx('he.lead') }}
         </p>
         <div class="actions-row hero-actions">
           <button class="button" type="button" (click)="dialogs.donate()">
-            <app-icon name="heart" /> Contribuer maintenant <app-icon class="arrow" name="arrow" />
+            <app-icon name="heart" /> {{ tx('he.contribute') }} <app-icon class="arrow" name="arrow" />
           </button>
           <button class="button button--outline" type="button" (click)="dialogs.show('volunteer')">
-            <app-icon name="volunteers" /> Devenir bénévole
+            <app-icon name="volunteers" /> {{ tx('he.volunteer') }}
           </button>
         </div>
         <b-metrics [items]="highlights" variant="mini" />
@@ -38,7 +37,7 @@
               src="images/about-hero.webp"
               width="720"
               height="480"
-              alt="Une bénévole tient une caisse de légumes frais"
+              [alt]="tx('he.alt1')"
               fetchpriority="high"
             />
           </figure>
@@ -47,7 +46,7 @@
               src="images/news-hero.webp"
               width="720"
               height="480"
-              alt="Une bénévole prépare la collecte à Torino"
+              [alt]="tx('he.alt2')"
               loading="lazy"
             />
           </figure>
@@ -56,7 +55,7 @@
               src="images/sunset-hero.webp"
               width="720"
               height="405"
-              alt="Des bénévoles réunis au coucher du soleil"
+              [alt]="tx('he.alt3')"
               loading="lazy"
             />
           </figure>
@@ -65,7 +64,7 @@
               src="images/packing-hero.webp"
               width="720"
               height="369"
-              alt="Des produits sont préparés pour la distribution"
+              [alt]="tx('he.alt4')"
               loading="lazy"
             />
           </figure>
@@ -74,7 +73,7 @@
               src="images/distribution.webp"
               width="1000"
               height="563"
-              alt="Une bénévole remet un colis alimentaire"
+              [alt]="tx('he.alt5')"
               loading="lazy"
             />
           </figure>
@@ -82,11 +81,11 @@
         <i class="rays gallery-rays" aria-hidden="true"></i>
         <a class="gallery-cta" routerLink="/" fragment="mission">
           <span class="gallery-cta-leaf"><app-icon name="sustainability" /></span>
-          <span>Rejoignez notre action solidaire</span>
+          <span>{{ tx('he.join') }}</span>
           <span class="gallery-cta-arrow"><app-icon class="arrow" name="arrow" /></span>
         </a>
         <button class="gallery-play" type="button" (click)="playImpact()">
-          <app-icon name="play" /> Voir notre impact
+          <app-icon name="play" /> {{ tx('he.play') }}
         </button>
       </div>
     </div>

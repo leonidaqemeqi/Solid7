@@ -4,6 +4,7 @@ import { linksFor } from '../../core/config/workspace-navigation';
 import { AccountService } from '../../core/services/account.service';
 import { AppIconComponent } from '../../shared/ui/app-icon/app-icon.component';
 import { DashboardHeaderComponent } from './components/dashboard-header/dashboard-header.component';
+import { tCore } from '../../core/i18n';
 
 @Component({
   selector: 'b-workspace-layout',
@@ -13,6 +14,7 @@ import { DashboardHeaderComponent } from './components/dashboard-header/dashboar
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceLayoutComponent {
+  protected readonly t = tCore;
   protected readonly accounts = inject(AccountService);
   protected readonly navOpen = signal(false);
   protected readonly links = computed(() => {

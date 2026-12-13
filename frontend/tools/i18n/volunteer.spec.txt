@@ -1,0 +1,246 @@
+# feature: volunteer
+@ data-access/missions.service.ts
+R export const photos = { >>> /** Display name of a mission category (the codes stay French: they are filter values). */
+export const CATEGORY_NAMES: Record<string, string> = {
+  get Toutes() { return TX('cat.all'); },
+  get Collecte() { return TX('cat.collect'); },
+  get Tri() { return TX('cat.sort'); },
+  get Distribution() { return TX('cat.distribution'); },
+  get Autres() { return TX('cat.other'); },
+};
+export const categoryName = (c: string) => CATEGORY_NAMES[c] ?? c;
+export const photos = {
+K cat.all | Toutes | Tutte | All
+K cat.collect | Collecte | Raccolta | Collection
+K cat.sort | Tri | Smistamento | Sorting
+K cat.distribution | Distribution | Distribuzione | Distribution
+K cat.other | Autres | Altre | Other
+@ data-access/bookings.service.ts
+K bk.past | Passées | Passate | Past
+R   upcoming: 'À venir',
+  completed: 'Terminées',
+  cancelled: 'Annulées',
+  past: 'Passées', >>>   get upcoming() { return TX('bk.upcoming'); },
+  get completed() { return TX('bk.completed'); },
+  get cancelled() { return TX('bk.cancelled'); },
+  get past() { return TX('bk.past'); },
+@ data-access/impact.ts
+R       { title: 'Première mission', text: 'Une mission accomplie', earned: done.length >= 1 },
+      { title: 'Bénévole engagé', text: '10 missions accomplies', earned: done.length >= 10 },
+      { title: 'Pilier de l’équipe', text: '40 heures vérifiées', earned: totals(done)[1] >= 40 }, >>>       { get title() { return TX('ms.t1'); }, get text() { return TX('ms.x1'); }, earned: done.length >= 1 },
+      { get title() { return TX('ms.t2'); }, get text() { return TX('ms.x2'); }, earned: done.length >= 10 },
+      { get title() { return TX('ms.t3'); }, get text() { return TX('ms.x3'); }, earned: totals(done)[1] >= 40 },
+K ms.t1 | Première mission | Prima missione | First mission
+K ms.x1 | Une mission accomplie | Una missione completata | One mission completed
+K ms.t2 | Bénévole engagé | Volontario impegnato | Committed volunteer
+K ms.x2 | 10 missions accomplies | 10 missioni completate | 10 missions completed
+K ms.t3 | Pilier de l’équipe | Pilastro della squadra | Team pillar
+K ms.x3 | 40 heures vérifiées | 40 ore verificate | 40 verified hours
+@ pages/bookings/bookings.component.html
+T bo.title | Mes réservations | Le mie prenotazioni | My bookings
+T bo.lead | Retrouvez vos missions et gérez votre participation. | Ritrova le tue missioni e gestisci la tua partecipazione. | Find your missions and manage your participation.
+T bo.loading | Chargement de vos réservations… | Caricamento delle prenotazioni… | Loading your bookings…
+T bo.error | Impossible de charger vos réservations. | Impossibile caricare le prenotazioni. | Could not load your bookings.
+T common.retry | Réessayer | Riprova | Try again
+A aria-label bo.summary | Bilan des réservations | Riepilogo delle prenotazioni | Booking summary
+A aria-label bo.status | Statut des réservations | Stato delle prenotazioni | Booking status
+R <small>{{ category(b.title) }}</small >>> <small>{{ categoryName(category(b.title)) }}</small
+S bo.confirmed | Confirmée | Confermata | Confirmed
+T bo.noneHere | Aucune réservation dans cette catégorie | Nessuna prenotazione in questa categoria | No booking in this category
+T bo.discover | Découvrir les missions disponibles → | Scopri le missioni disponibili → | Discover available missions →
+@ pages/bookings/bookings.component.ts
+R import { category, photos } from '../../data-access/missions.service'; >>> import { category, categoryName, photos } from '../../data-access/missions.service';
+R   protected category = category; >>>   protected category = category;
+  protected categoryName = categoryName;
+L bk.upcoming | À venir | In arrivo | Upcoming
+L bk.completed | Terminées | Completate | Completed
+L bk.cancelled | Annulées | Annullate | Cancelled
+L vh.verified | Heures vérifiées | Ore verificate | Verified hours
+S bo.cancelled | Réservation annulée. La place est de nouveau disponible. | Prenotazione annullata. Il posto è di nuovo disponibile. | Booking cancelled. The place is free again.
+S bo.cancelFailed | Annulation impossible. | Annullamento impossibile. | Could not cancel.
+@ pages/impact/impact.component.html
+T vi.title | Mon impact | Il mio impatto | My impact
+T vi.lead | Votre contribution à la solidarité à Torino. | Il tuo contributo alla solidarietà a Torino. | Your contribution to solidarity in Turin.
+A aria-label vi.period | Période de mon impact | Periodo del mio impatto | Period of my impact
+T vi.m3 | 3 derniers mois | Ultimi 3 mesi | Last 3 months
+T vi.m6 | 6 derniers mois | Ultimi 6 mesi | Last 6 months
+T vi.m12 | 12 derniers mois | Ultimi 12 mesi | Last 12 months
+T vi.loading | Chargement de votre bilan… | Caricamento del tuo riepilogo… | Loading your summary…
+T vi.error | Impossible de charger votre bilan. | Impossibile caricare il tuo riepilogo. | Could not load your summary.
+T common.retry | Réessayer | Riprova | Try again
+A aria-label vi.summary | Votre bilan | Il tuo riepilogo | Your summary
+A title vi.vsPrev | Par rapport à la période précédente | Rispetto al periodo precedente | Compared with the previous period
+T vi.overTime | Mon activité au fil du temps | La mia attività nel tempo | My activity over time
+T vi.perMonth | Heures vérifiées par mois | Ore verificate per mese | Verified hours per month
+T vi.split | Répartition des missions | Ripartizione delle missioni | Mission breakdown
+T vi.missions | Missions | Missioni | Missions
+T vi.achievements | Mes réussites | I miei traguardi | My achievements
+T vi.since | Depuis votre première mission | Dalla tua prima missione | Since your first mission
+R <span>{{ m.earned ? 'Acquis' : 'À venir' }}</span> >>> <span>{{ m.earned ? TX('vi.earned') : TX('bk.upcoming') }}</span>
+K vi.earned | Acquis | Ottenuto | Earned
+T vi.history | Historique des missions | Storico delle missioni | Mission history
+R currentPageReportTemplate="{first}–{last} sur {totalRecords}" >>> [currentPageReportTemplate]="TX('vi.page')"
+K vi.page | {first}–{last} sur {totalRecords} | {first}–{last} di {totalRecords} | {first}–{last} of {totalRecords}
+T vi.mission | Mission | Missione | Mission
+T vi.place | Lieu | Luogo | Place
+T vi.date | Date | Data | Date
+T vh.verified | Heures vérifiées | Ore verificate | Verified hours
+A title vi.none | Aucune mission accomplie | Nessuna missione completata | No mission completed
+A text vi.noneText | Les missions validées pendant cette période apparaîtront ici. | Le missioni convalidate in questo periodo appariranno qui. | Missions confirmed in this period will appear here.
+@ pages/impact/impact.component.ts
+L vh.done | Missions accomplies | Missioni completate | Missions completed
+L vh.verified | Heures vérifiées | Ore verificate | Verified hours
+L vi.places | Lieux d’intervention | Luoghi di intervento | Places served
+L vi.days | Jours de bénévolat | Giorni di volontariato | Volunteering days
+@ pages/missions/missions.component.html
+A title mi.title | Missions disponibles | Missioni disponibili | Available missions
+A description mi.description | Trouvez votre prochaine mission solidaire à Torino. | Trova la tua prossima missione solidale a Torino. | Find your next solidarity mission in Turin.
+A aria-label mi.filter | Filtrer les missions | Filtra le missioni | Filter missions
+A aria-label mi.search | Rechercher une mission | Cerca una missione | Search for a mission
+A placeholder mi.searchPh | Rechercher une mission… | Cerca una missione… | Search for a mission…
+A aria-label vi.place | Lieu | Luogo | Place
+T mi.allPlaces | Tous les lieux | Tutti i luoghi | All places
+A aria-label vi.date | Date | Data | Date
+T mi.allDates | Toutes les dates | Tutte le date | All dates
+A aria-label mi.activity | Activité | Attività | Activity
+R         <option>{{ t }}</option> >>>         <option [value]="t">{{ categoryName(t) }}</option>
+A aria-label mi.reset | Réinitialiser et actualiser | Reimposta e aggiorna | Reset and refresh
+A aria-label mi.categories | Catégories | Categorie | Categories
+R         {{ t }} ({{ counts(t) }}) >>>         {{ categoryName(t) }} ({{ counts(t) }})
+T bo.title | Mes réservations | Le mie prenotazioni | My bookings
+A aria-label mi.list | Liste des missions | Elenco delle missioni | Mission list
+T mi.loading | Chargement des missions… | Caricamento delle missioni… | Loading missions…
+T mi.error | Les missions sont indisponibles. | Le missioni non sono disponibili. | Missions are unavailable.
+T common.retry | Réessayer | Riprova | Try again
+R <img [src]="'images/' + photos[category(m.title)]" alt="" /><b>{{
+                  category(m.title)
+                }}</b >>> <img [src]="'images/' + photos[category(m.title)]" alt="" /><b>{{
+                  categoryName(category(m.title))
+                }}</b
+R [attr.aria-label]="'Favori : ' + m.title" >>> [attr.aria-label]="TX('mi.favorite', { title: m.title })"
+K mi.favorite | Favori : {title} | Preferito: {title} | Favourite: {title}
+T mi.onePlace | 1 place | 1 posto | 1 place
+A label mi.already | Déjà inscrits ce jour-là | Già iscritti quel giorno | Already signed up that day
+A empty mi.first | Soyez le premier ce jour-là | Sii il primo quel giorno | Be the first that day
+R <small>{{ m.team!.length }} bénévole{{ m.team!.length > 1 ? 's' : '' }} déjà sur place</small> >>> <small>{{ TX('mi.onSite', { n: m.team!.length }) }}</small>
+K mi.onSite | {n} bénévole(s) déjà sur place | {n} volontari già sul posto | {n} volunteer(s) already there
+T mi.details | Détails | Dettagli | Details
+T mi.book | Réserver → | Prenota → | Book →
+R <p class="extra">{{ m.district }} · Durée de la mission : {{ m.duration }} h</p> >>> <p class="extra">{{ m.district }} · {{ TX('mi.duration', { h: m.duration }) }}</p>
+K mi.duration | Durée de la mission : {h} h | Durata della missione: {h} h | Mission length: {h} h
+T mi.confirmQ | Confirmer ce créneau ? | Confermare questo turno? | Confirm this shift?
+T mi.cancel | Annuler | Annulla | Cancel
+T mi.confirm | Confirmer | Conferma | Confirm
+T mi.none | Aucune mission ne correspond à ces critères. | Nessuna missione corrisponde a questi criteri. | No mission matches these criteria.
+T mi.clear | Effacer les filtres | Cancella i filtri | Clear the filters
+A aria-label mi.pagination | Pagination | Paginazione | Pagination
+T mi.availability | Vos disponibilités | Le tue disponibilità | Your availability
+T mi.editAvail | Modifier mes disponibilités → | Modifica le mie disponibilità → | Edit my availability →
+T mi.practical | Infos pratiques | Info pratiche | Practical info
+T mi.three | Jusqu’à trois missions par semaine. | Fino a tre missioni a settimana. | Up to three missions a week.
+T mi.findIn | Retrouvez vos réservations dans | Ritrova le tue prenotazioni in | Find your bookings in
+@ pages/missions/missions.component.ts
+R   category, >>>   category,
+  categoryName,
+R   protected category = category; >>>   protected category = category;
+  protected categoryName = categoryName;
+R   protected availability = signal('Chargement…'); >>>   private readonly weekdays = signal<readonly number[] | 'loading' | 'error' | 'restricted'>('loading');
+  protected readonly availability = computed(() => {
+    const d = this.weekdays();
+    if (d === 'loading') return TX('mi.loadingShort');
+    if (d === 'error') return TX('mi.availError');
+    if (d === 'restricted') return TX('mi.restricted');
+    if (!d.length) return TX('mi.noAvail');
+    const names = TX('mi.weekdays').split(',');
+    return d.map((n) => names[n - 1]).join(' · ');
+  });
+K mi.loadingShort | Chargement… | Caricamento… | Loading…
+K mi.availError | Disponibilités indisponibles | Disponibilità non disponibili | Availability unavailable
+K mi.restricted | Accès restreint | Accesso limitato | Restricted access
+K mi.noAvail | Disponibilités non renseignées | Disponibilità non indicate | No availability given
+K mi.weekdays | Lun,Mar,Mer,Jeu,Ven,Sam,Dim | Lun,Mar,Mer,Gio,Ven,Sab,Dom | Mon,Tue,Wed,Thu,Fri,Sat,Sun
+R           next: (p) =>
+            this.availability.set(
+              p.weekdays.length
+                ? p.weekdays
+                    .map((d) => ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][d - 1])
+                    .join(' · ')
+                : 'Disponibilités non renseignées',
+            ),
+          error: () => this.availability.set('Disponibilités indisponibles'),
+        });
+    else this.availability.set('Accès restreint'); >>>           next: (p) => this.weekdays.set(p.weekdays),
+          error: () => this.weekdays.set('error'),
+        });
+    else this.weekdays.set('restricted');
+S mi.favFailed | Impossible de modifier ce favori. | Impossibile modificare questo preferito. | Could not change this favourite.
+R this.notice.set('Réservation confirmée : ' + m.title + '.'); >>> this.notice.set(TX('mi.booked', { title: m.title }));
+K mi.booked | Réservation confirmée : {title}. | Prenotazione confermata: {title}. | Booking confirmed: {title}.
+S mi.bookFailed | Réservation impossible. | Prenotazione impossibile. | Could not book.
+@ pages/volunteer-home/volunteer-home.component.html
+T vh.space | Espace bénévole | Spazio volontario | Volunteer space
+T vh.error | Impossible de charger votre tableau de bord. | Impossibile caricare il tuo pannello. | Could not load your dashboard.
+T common.retry | Réessayer | Riprova | Try again
+T vh.loading | Chargement de votre tableau de bord… | Caricamento del tuo pannello… | Loading your dashboard…
+@ sections/activity/activity.component.html
+T ac.title | Activité récente | Attività recente | Recent activity
+T ac.lead | Les dernières nouvelles de votre engagement. | Le ultime notizie del tuo impegno. | The latest news of your commitment.
+T ac.none | Aucune activité enregistrée. | Nessuna attività registrata. | No activity recorded.
+S ac.less | Réduire | Riduci | Show less
+S ac.more | Voir plus d’activité | Vedi altre attività | See more activity
+@ sections/activity/activity.component.ts
+R     confirmed: 'Réservation confirmée',
+    completed: 'Mission accomplie',
+    cancelled: 'Réservation annulée', >>>     get confirmed() { return TX('ac.confirmed'); },
+    get completed() { return TX('ac.completed'); },
+    get cancelled() { return TX('ac.cancelled'); },
+K ac.confirmed | Réservation confirmée | Prenotazione confermata | Booking confirmed
+K ac.completed | Mission accomplie | Missione completata | Mission completed
+K ac.cancelled | Réservation annulée | Prenotazione annullata | Booking cancelled
+@ sections/booking-detail/booking-detail.component.html
+A aria-label bd.label | Détails de la réservation | Dettagli della prenotazione | Booking details
+R <b>{{ category(b.title) }}</b >>> <b>{{ categoryName(category(b.title)) }}</b
+S bo.confirmed | Confirmée | Confermata | Confirmed
+R <p>Votre mission solidaire à {{ b.point }}.</p> >>> <p>{{ TX('bd.yourMission', { point: b.point }) }}</p>
+K bd.yourMission | Votre mission solidaire à {point}. | La tua missione solidale a {point}. | Your solidarity mission at {point}.
+T vi.date | Date | Data | Date
+T bd.time | Horaire | Orario | Time
+T vi.place | Lieu | Luogo | Place
+T vh.verified | Heures vérifiées | Ore verificate | Verified hours
+T bd.releaseQ | Annuler cette réservation et libérer la place ? | Annullare questa prenotazione e liberare il posto? | Cancel this booking and free the place?
+T bd.keep | Garder ma réservation | Mantieni la prenotazione | Keep my booking
+T bd.confirmCancel | Confirmer l’annulation | Conferma l’annullamento | Confirm cancellation
+T bd.cancel | Annuler ma réservation | Annulla la prenotazione | Cancel my booking
+T bd.rule | L’annulation est possible jusqu’à 24 heures avant le début de la mission. | L’annullamento è possibile fino a 24 ore prima dell’inizio della missione. | Cancelling is possible up to 24 hours before the mission starts.
+@ sections/booking-detail/booking-detail.component.ts
+R import { category, photos } from '../../data-access/missions.service'; >>> import { category, categoryName, photos } from '../../data-access/missions.service';
+R   protected category = category; >>>   protected category = category;
+  protected categoryName = categoryName;
+@ sections/metrics/metrics.component.html
+A aria-label vm.label | Votre engagement | Il tuo impegno | Your commitment
+@ sections/metrics/metrics.component.ts
+L vh.done | Missions accomplies | Missioni completate | Missions completed
+L vh.verified | Heures vérifiées | Ore verificate | Verified hours
+L vm.upcoming | Créneaux à venir | Turni in arrivo | Upcoming shifts
+@ sections/mission-calendar/calendar.component.html
+T cal.title | Calendrier des missions | Calendario delle missioni | Mission calendar
+A aria-label cal.prev | Mois précédent | Mese precedente | Previous month
+A aria-label cal.next | Mois suivant | Mese successivo | Next month
+R @for (d of ['L', 'M', 'M', 'J', 'V', 'S', 'D']; track $index) { >>> @for (d of TX('cal.letters').split(','); track $index) {
+K cal.letters | L,M,M,J,V,S,D | L,M,M,G,V,S,D | M,T,W,T,F,S,S
+@ sections/shift-list/shift-list.component.html
+S sl.available | Missions disponibles | Missioni disponibili | Available missions
+S bo.title | Mes réservations | Le mie prenotazioni | My bookings
+S sl.availableLead | Les occasions de participer à Torino. | Le occasioni per partecipare a Torino. | Chances to take part in Turin.
+S sl.bookedLead | Vos prochains créneaux confirmés. | I tuoi prossimi turni confermati. | Your next confirmed shifts.
+S sl.free | Créneau disponible | Turno disponibile | Shift available
+S sl.confirmed | Réservation confirmée | Prenotazione confermata | Booking confirmed
+S sl.noMissions | Aucune mission disponible pour le moment. | Nessuna missione disponibile per ora. | No mission available right now.
+S sl.noBookings | Aucune réservation à venir. | Nessuna prenotazione in arrivo. | No upcoming booking.
+R {{ all() ? 'Réduire' : 'Voir les ' + shifts().length + ' créneaux' }} >>> {{ all() ? TX('ac.less') : TX('sl.seeAll', { n: shifts().length }) }}
+K ac.less | Réduire | Riduci | Show less
+K sl.seeAll | Voir les {n} créneaux | Vedi i {n} turni | See all {n} shifts
+@ sections/welcome/welcome.component.html
+R <h1>Bienvenue, {{ first() }} !</h1> >>> <h1>{{ TX('wl.hello', { name: first() }) }}</h1>
+K wl.hello | Bienvenue, {name} ! | Benvenuto, {name}! | Welcome, {name}!
+T wl.lead | Votre engagement solidaire à Torino, en un coup d’œil. | Il tuo impegno solidale a Torino, a colpo d’occhio. | Your solidarity work in Turin, at a glance.

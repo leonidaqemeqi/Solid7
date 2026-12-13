@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tCoordinator } from '../../coordinator.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
@@ -25,6 +27,7 @@ import { PriorityPanelComponent } from './priority-panel/priority-panel.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StocksComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(CoordinatorDonationsService);
   protected readonly state = signal<'loading' | 'ready' | 'error' | 'denied'>('loading');
   protected readonly points = signal<PickupPoint[]>([]);
@@ -44,7 +47,7 @@ export class StocksComponent {
     const e = this.editing();
     this.editing.set(null);
     this.refresh.update((n) => n + 1);
-    this.toast.add({ severity: 'success', summary: 'Stock corrigé',
+    this.toast.add({ severity: 'success', summary: tCoordinator('sk.corrected'),
       detail: `${e ? e.point.nome + ' : ' : ''}${this.kg(r.prima_kg)} → ${this.kg(r.dopo_kg)} (${deltaLabel(r.delta_kg)}).`, life: 5000 });
     this.load(true);
   }
@@ -61,6 +64,6 @@ export class StocksComponent {
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

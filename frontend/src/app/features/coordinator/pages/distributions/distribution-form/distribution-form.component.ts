@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -27,6 +29,7 @@ const line = (categoria: string | null = null) =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DistributionFormComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(DistributionsService);
   readonly points = input.required<readonly PickupPoint[]>();
   readonly households = input.required<readonly Household[]>();
@@ -46,11 +49,11 @@ export class DistributionFormComponent {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly sent = signal(false);
-  protected readonly modes = [{ label: 'Nouveau foyer', value: 'new' }, { label: 'Foyer connu', value: 'existing' }];
-  protected readonly ages = ['18-30', '31-45', '46-64', '65+'].map((a) => ({ label: a + ' ans', value: a }));
+  protected readonly modes = [{ get label() { return tCoordinator('df.newHousehold'); }, value: 'new' }, { get label() { return tCoordinator('df.knownHousehold'); }, value: 'existing' }];
+  protected readonly ages = ['18-30', '31-45', '46-64', '65+'].map((a) => ({ get label() { return tCoordinator('df.years', { age: a }); }, value: a }));
 
   protected readonly pointOptions = computed(() =>
-    this.points().map((p) => ({ label: `${p.nome} · ${this.kg(p.stock_kg)} en stock`, value: p.id_punto, disabled: p.stock_kg <= 0 })));
+    this.points().map((p) => ({ label: tCoordinator('df.pointStock', { point: p.nome, kg: this.kg(p.stock_kg) }), value: p.id_punto, disabled: p.stock_kg <= 0 })));
   protected readonly householdOptions = computed(() =>
     this.households().map((h) => ({ label: householdLabel(h), value: h.id_beneficiario_anonimo })));
   protected readonly point = computed(() => this.points().find((p) => p.id_punto === this.value().point));
@@ -61,8 +64,8 @@ export class DistributionFormComponent {
     lineProblems((this.value().lines ?? []).map((l) => ({ categoria: l.categoria ?? null, kg: l.kg ?? null })), this.point()));
   protected readonly householdProblem = computed(() => {
     const v = this.value();
-    if (v.mode === 'existing') return v.household ? '' : 'Choisissez un foyer.';
-    return v.size && v.size >= 1 && v.size <= 20 ? '' : 'Indiquez entre 1 et 20 personnes.';
+    if (v.mode === 'existing') return v.household ? '' : tCoordinator('df.chooseHouseholdError');
+    return v.size && v.size >= 1 && v.size <= 20 ? '' : tCoordinator('df.peopleError');
   });
   protected readonly total = computed(() => (this.value().lines ?? []).reduce((s, l) => s + (l.kg ?? 0), 0));
   protected readonly ready = computed(() =>
@@ -123,8 +126,8 @@ export class DistributionFormComponent {
         this.busy.set(false);
         const detail = e.error?.detail;
         this.error.set(typeof detail === 'string' ? detail
-          : e.status === 422 ? 'Vérifiez les informations du formulaire.'
-          : 'Distribution non enregistrée. Vos saisies sont conservées, réessayez.');
+          : e.status === 422 ? tCoordinator('df.checkForm')
+          : tCoordinator('df.notSaved'));
       },
     });
   }
@@ -136,6 +139,6 @@ export class DistributionFormComponent {
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

@@ -1,0 +1,21 @@
+# feature: account
+@ account-page/account-page.component.ts
+K backHome | ← Retour à l’accueil | ← Torna alla home | ← Back to home
+K myAccount | Mon compte | Il mio account | My account
+K goToSpace | Accéder à mon espace | Vai al mio spazio | Go to my space
+K logout | Se déconnecter | Esci | Sign out
+K login | Se connecter | Accedi | Sign in
+K createAccount | Créer un compte | Crea un account | Create an account
+K name | Nom | Nome | Name
+K myRole | Mon rôle | Il mio ruolo | My role
+K invitation | Invitation du coordinateur | Invito del coordinatore | Coordinator invitation
+K email | Adresse e-mail | Indirizzo e-mail | Email address
+K password | Mot de passe | Password | Password
+K passwordHint | 12 caractères minimum. | Almeno 12 caratteri. | At least 12 characters.
+K wait | Veuillez patienter… | Attendere… | Please wait…
+K createMine | Créer mon compte | Crea il mio account | Create my account
+K alreadyRegistered | Déjà inscrit ? Se connecter | Già registrato? Accedi | Already registered? Sign in
+K demo | Découvrir la plateforme avec l’espace démo | Scopri la piattaforma con lo spazio demo | Discover the platform with the demo space
+K unavailable | Service de connexion indisponible. | Servizio di accesso non disponibile. | Sign-in service unavailable.
+K checkFields | Vérifiez les champs ou réessayez plus tard. | Controlla i campi o riprova più tardi. | Check the fields or try again later.
+K logoutError | Déconnexion impossible. Réessayez. | Impossibile uscire. Riprova. | Could not sign out. Try again.

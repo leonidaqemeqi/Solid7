@@ -1,0 +1,4 @@
+# feature: volunteer
+@ pages/missions/missions.component.html
+R {{ notice() }} <a [routerLink]="paths.bookings">Mes réservations →</a> >>> {{ notice() }} <a [routerLink]="paths.bookings">{{ TX('mi.toBookings') }}</a>
+K mi.toBookings | Mes réservations → | Le mie prenotazioni → | My bookings →

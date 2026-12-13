@@ -1,3 +1,4 @@
+import { tCore } from '../../../core/i18n';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { sitePaths } from '../../../core/config/site-paths';
@@ -15,6 +16,7 @@ import { OrganicImageComponent } from '../organic-image/organic-image.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteHeroComponent {
+  protected readonly tCore = tCore;
   readonly crumb = input.required<string>();
   readonly badge = input('');
   readonly title = input.required<string>();

@@ -1,0 +1,4 @@
+# feature: donor
+@ pages/my-donations/my-donations.component.html
+R <div><dt>Catégorie</dt> >>> <div><dt>{{ tx('md.category') }}</dt>
+K md.category | Catégorie | Categoria | Category

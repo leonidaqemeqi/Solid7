@@ -1,4 +1,4 @@
-:host{display:block;animation:swap .35s ease both}
+:host{display:block;container-type:inline-size;animation:swap .35s ease both}
 @keyframes swap{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){:host{animation:none}}
 .cover{position:relative}
@@ -31,3 +31,4 @@ small{display:block;color:var(--text-muted);font-size:.78rem;font-weight:500}
 .note{font-size:.76rem;color:var(--text-muted);text-align:center;margin:.6rem 0 0}
 
 .team{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.5rem}
+@container (max-width:400px){.figures{grid-template-columns:repeat(2,minmax(0,1fr))}}

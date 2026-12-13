@@ -1,12 +1,12 @@
 <section class="about-hero" aria-labelledby="about-title">
   <div class="frame about-hero-inner">
     <div class="about-copy">
-      <nav class="crumb" aria-label="Fil d’Ariane">
-        <a [routerLink]="home">Accueil</a><span aria-hidden="true">›</span
-        ><span aria-current="page">À propos</span>
+      <nav class="crumb" [attr.aria-label]="tx('au.crumb')">
+        <a [routerLink]="home">{{ tx('au.home') }}</a><span aria-hidden="true">›</span
+        ><span aria-current="page">{{ tx('au.about') }}</span>
       </nav>
       <h1 id="about-title">
-        À propos de<br />
+        {{ tx('au.aboutOf') }}<br />
         <span
           >Buby Solidale
           <svg viewBox="0 0 306 23" preserveAspectRatio="none" aria-hidden="true">
@@ -22,8 +22,7 @@
         </span>
       </h1>
       <p>
-        Une communauté engagée pour lutter contre le gaspillage alimentaire et soutenir les
-        personnes dans le besoin.
+        {{ tx('au.lead') }}
       </p>
     </div>
     <div class="hero-visual">
@@ -32,7 +31,7 @@
         [width]="720"
         [height]="480"
         shape="wide"
-        alt="Une bénévole porte une caisse de légumes frais"
+        [alt]="tx('au.alt')"
       />
     </div>
   </div>

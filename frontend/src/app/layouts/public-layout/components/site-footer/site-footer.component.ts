@@ -1,3 +1,4 @@
+import { labelled, tCore } from '../../../../core/i18n';
 import { sitePaths } from '../../../../core/config/site-paths';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DialogService } from '../../../../core/services/dialog.service';
@@ -16,23 +17,24 @@ import { SiteLinkComponent } from '../site-link/site-link.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteFooterComponent {
+  protected readonly t = tCore;
   protected readonly organization = inject(ORGANIZATION);
   protected readonly dialogs = inject(DialogService);
   protected readonly useful = [
     ...navigation.filter((item) => item.path !== sitePaths.volunteering && item.path !== sitePaths.contact),
-    { label: 'Espace démo', path: sitePaths.demo },
+    labelled('site.demo', { path: sitePaths.demo }),
   ];
   protected readonly opportunities: readonly {
     label: string;
     dialog: SiteDialog;
     image: string;
   }[] = [
-    { label: 'Faire un don', dialog: 'donate', image: 'produce-card.webp' },
-    { label: 'Devenir volontaire', dialog: 'volunteer', image: 'team.webp' },
+    labelled('site.donate', { dialog: 'donate' as const, image: 'produce-card.webp' }),
+    labelled('site.becomeVolunteer', { dialog: 'volunteer' as const, image: 'team.webp' }),
   ];
   protected readonly participation: readonly Destination[] = [
-    { label: 'Devenir partenaire', dialog: 'partner' },
-    { label: 'Points de retrait', dialog: 'contact' },
+    labelled('site.becomePartner', { dialog: 'partner' as const }),
+    labelled('nav.points', { dialog: 'contact' as const }),
   ];
   protected readonly socials = [
     { icon: 'facebook' },

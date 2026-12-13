@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { CoordinatorOffer, PickupPoint } from '../../donations/data-access/coordinator-donations.model';
 import type { DistributionRow } from './distributions.model';
 import { arrivals, householdLabel, lineProblems, meals, totals, visits } from './distributions.logic';
@@ -46,3 +47,7 @@ describe('distributions logic', () => {
     expect(householdLabel({ id_beneficiario_anonimo: 12, componenti_nucleo: 3, fascia_eta: null })).toBe('Foyer nº 12 · 3 pers.');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

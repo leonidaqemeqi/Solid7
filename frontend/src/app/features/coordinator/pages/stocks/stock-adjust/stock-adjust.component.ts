@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -22,6 +24,8 @@ import { StockAdjustService } from '../../../data-access/stock-adjust.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StockAdjustComponent {
+  protected readonly locale = locale;
+  protected readonly tx = tCoordinator;
   private readonly api = inject(StockAdjustService);
   readonly point = input.required<PickupPoint>();
   readonly line = input.required<StockLine>();
@@ -29,8 +33,8 @@ export class StockAdjustComponent {
   readonly closed = output<void>();
 
   protected readonly kinds = [
-    { label: 'Retirer du stock', value: 'sortie' },
-    { label: 'Inventaire', value: 'inventaire' },
+    { get label() { return tCoordinator('sa.remove'); }, value: 'sortie' },
+    { get label() { return tCoordinator('sa.count'); }, value: 'inventaire' },
   ];
   protected readonly kind = signal<AdjustKind>('sortie');
   protected readonly kg = signal<number | null>(null);
@@ -73,7 +77,7 @@ export class StockAdjustComponent {
         error: (e: HttpErrorResponse) => {
           this.busy.set(false);
           const d = e.error?.detail;
-          this.error.set(typeof d === 'string' ? d : e.status === 403 ? 'Votre compte ne peut pas corriger le stock.' : 'Réessayez dans un instant.');
+          this.error.set(typeof d === 'string' ? d : e.status === 403 ? tCoordinator('sa.denied') : tCoordinator('sa.later'));
         },
       });
   }

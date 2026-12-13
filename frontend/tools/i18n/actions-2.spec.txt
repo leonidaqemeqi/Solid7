@@ -1,0 +1,31 @@
+# feature: actions
+@ components/action-catalog/action-catalog.component.html
+A aria-label ax.initiatives | Nos initiatives | Le nostre iniziative | Our initiatives
+A aria-label ax.filter | Filtrer les actions | Filtra le azioni | Filter actions
+T ax.all | Toutes les actions | Tutte le azioni | All actions
+R <span class="tag"><app-icon [name]="item.icon" />{{ item.category }}</span> >>> <span class="tag"><app-icon [name]="item.icon" />{{ item.categoryLabel }}</span>
+R <app-icon [name]="item.icon" />{{ item.category }} >>> <app-icon [name]="item.icon" />{{ item.categoryLabel }}
+R <span class="sr-only" aria-live="polite">{{ visible().length }} actions affichées</span> >>> <span class="sr-only" aria-live="polite">{{ TX('ax.shown', { n: visible().length }) }}</span>
+K ax.shown | {n} actions affichées | {n} azioni mostrate | {n} actions shown
+R [attr.aria-label]="'En savoir plus : ' + item.title" >>> [attr.aria-label]="TX('ax.moreAria', { title: item.title })"
+K ax.moreAria | En savoir plus : {title} | Scopri di più: {title} | Learn more: {title}
+T ax.more | En savoir plus | Scopri di più | Learn more
+@ components/action-results/action-results.component.html
+T ax.engage | Envie de vous engager à nos côtés ? | Vuoi impegnarti con noi? | Want to get involved with us?
+T ax.engageText | Devenez bénévole et participez concrètement à nos actions sur le terrain. | Diventa volontario e partecipa concretamente alle nostre azioni sul campo. | Become a volunteer and take a real part in our work on the ground.
+T ax.become | Devenir volontaire | Diventa volontario | Become a volunteer
+A alt ax.teamAlt | Notre équipe de volontaires | Il nostro team di volontari | Our volunteer team
+T ax.impactBadge | Notre impact | Il nostro impatto | Our impact
+T ax.results | Des résultats concrets | Risultati concreti | Real results
+T ax.report | Voir notre rapport d’impact | Vedi il nostro report d’impatto | See our impact report
+T ax.approach | Notre démarche | Il nostro approccio | Our approach
+T ax.how | Comment nous agissons ? | Come agiamo? | How do we act?
+@ components/action-results/action-results.component.ts
+S ax.reportTitle | Notre rapport d’impact | Il nostro report d’impatto | Our impact report
+@ components/actions-intro/actions-intro.component.html
+A aria-label ax.crumb | Fil d’Ariane | Percorso | Breadcrumb
+T ax.home | Accueil | Home | Home
+T ax.ours | Nos actions | Le nostre azioni | Our actions
+R       Des initiatives concrètes pour récupérer, valoriser et distribuer les excédents alimentaires. >>>       {{ TX('ax.lead') }}
+K ax.lead | Des initiatives concrètes pour récupérer, valoriser et distribuer les excédents alimentaires. | Iniziative concrete per recuperare, valorizzare e distribuire le eccedenze alimentari. | Practical initiatives to recover, make use of and distribute food surplus.
+A alt ax.introAlt | Des bénévoles préparent les colis alimentaires | Volontari preparano i pacchi alimentari | Volunteers preparing food parcels

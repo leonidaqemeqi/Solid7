@@ -1,24 +1,24 @@
 <p class="lead">
   <b>{{ label() }}</b> · {{ point().nome }}<br />
-  <span class="muted">En stock : {{ fmt(before()) }}</span>
+  <span class="muted">{{ tx('sa.inStock', { kg: fmt(before()) }) }}</span>
 </p>
 
 <p-selectbutton [options]="kinds" optionValue="value" [allowEmpty]="false" [ngModel]="kind()"
   (ngModelChange)="setKind($event)" ariaLabelledBy="kind-label" styleClass="kinds" />
-<span id="kind-label" class="sr-only">Type de correction</span>
+<span id="kind-label" class="sr-only">{{ tx('sa.kind') }}</span>
 
 <div class="grid">
-  <label for="adj-kg">{{ kind() === 'sortie' ? 'Quantité à retirer' : 'Quantité comptée sur place' }}
+  <label for="adj-kg">{{ kind() === 'sortie' ? tx('sa.toRemove') : tx('sa.counted') }}
     <p-inputnumber inputId="adj-kg" [ngModel]="kg()" (ngModelChange)="kg.set($event)" [min]="0" [maxFractionDigits]="1"
-      suffix=" kg" locale="fr-FR" [fluid]="true" placeholder="Ex. 5 kg" />
+      suffix=" kg" [locale]="locale()" [fluid]="true" [placeholder]="tx('sa.example')" />
   </label>
-  <label for="adj-reason">Raison
+  <label for="adj-reason">{{ tx('sa.reason') }}
     <p-select inputId="adj-reason" [options]="reasons()" optionLabel="label" optionValue="value" [ngModel]="reason()"
-      (ngModelChange)="reason.set($event)" placeholder="Choisir" [fluid]="true" appendTo="body" />
+      (ngModelChange)="reason.set($event)" [placeholder]="tx('sa.choose')" [fluid]="true" appendTo="body" />
   </label>
-  <label for="adj-note" class="wide">Note {{ reason() === 'autre' ? '(obligatoire)' : '(facultatif)' }}
+  <label for="adj-note" class="wide">{{ reason() === 'autre' ? tx('sa.noteRequired') : tx('sa.noteOptional') }}
     <textarea pTextarea id="adj-note" rows="2" maxlength="300" [ngModel]="note()" (ngModelChange)="note.set($event)"
-      [fluid]="true" placeholder="Ex. cartons mouillés lors du transport"></textarea>
+      [fluid]="true" [placeholder]="tx('sa.notePh')"></textarea>
   </label>
 </div>
 
@@ -36,6 +36,6 @@
 }
 
 <div class="buttons">
-  <button pButton type="button" [outlined]="true" severity="secondary" (click)="closed.emit()">Annuler</button>
-  <button pButton type="button" [loading]="busy()" (click)="submit()">Enregistrer la correction</button>
+  <button pButton type="button" [outlined]="true" severity="secondary" (click)="closed.emit()">{{ tx('sa.cancel') }}</button>
+  <button pButton type="button" [loading]="busy()" (click)="submit()">{{ tx('sa.save') }}</button>
 </div>

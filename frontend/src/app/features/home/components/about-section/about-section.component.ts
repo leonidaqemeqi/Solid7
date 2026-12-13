@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import { OrganicImageComponent } from '../../../../shared/ui/organic-image/organic-image.component';
@@ -12,5 +13,6 @@ import { solidarityCycle } from '../../data/solidarity-cycle.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutSectionComponent {
+  protected readonly tx = tHome;
   protected readonly cycle = solidarityCycle;
 }

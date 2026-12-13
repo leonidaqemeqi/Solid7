@@ -1,3 +1,4 @@
+import { tVolunteer } from '../../volunteer.i18n';
 import { ChangeDetectionStrategy, Component, input, signal, inject, computed } from '@angular/core';
 import { VolunteerDashboardService } from '../../data-access/volunteer-dashboard.service';
 import { ProfileService } from '../../../account/data-access/profile.service';
@@ -16,6 +17,7 @@ import { ActivityComponent } from '../../sections/activity/activity.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VolunteerHomeComponent {
+  protected readonly tx = tVolunteer;
   private readonly api = inject(VolunteerDashboardService);
   private readonly profiles = inject(ProfileService);
   protected readonly user = inject(AccountService).user;

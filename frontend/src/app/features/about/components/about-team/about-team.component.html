@@ -1,14 +1,13 @@
 <section class="team" aria-labelledby="about-team-title">
   <div class="frame team-inner">
     <div>
-      <b-section-badge>Notre équipe</b-section-badge>
-      <h2 id="about-team-title">Une équipe engagée et passionnée</h2>
+      <b-section-badge>{{ tx('at.badge') }}</b-section-badge>
+      <h2 id="about-team-title">{{ tx('at.title') }}</h2>
       <p>
-        Des professionnels, des volontaires et des partenaires unis autour d’une même cause : une
-        alimentation plus juste et solidaire.
+        {{ tx('at.lead') }}
       </p>
       <button class="button" type="button" (click)="meetTeam()">
-        Rencontrer notre équipe <app-icon class="arrow" name="arrow" />
+        {{ tx('at.meet') }} <app-icon class="arrow" name="arrow" />
       </button>
     </div>
     <figure>
@@ -18,7 +17,7 @@
         [height]="428"
         shape="wide"
         backing="right"
-        alt="L’équipe de volontaires de Buby Solidale"
+        [alt]="tx('at.alt')"
       />
       <i class="rays" aria-hidden="true"></i>
     </figure>

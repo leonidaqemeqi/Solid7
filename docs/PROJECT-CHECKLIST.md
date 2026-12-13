@@ -2,9 +2,9 @@
 
 Working branch: `migration`. Start at the first open checkbox in the delivery queue. If an issue already has work on another branch, inspect that work before implementing it again. When its acceptance check passes, change `[ ]` to `[x]`, append the commit or test evidence, update the local status in the [issue tracker](SUIVI-ISSUES.md), then take the next open box. The tracker links all 52 GitHub issues and lists their owners. Local completion and GitHub closure are recorded separately.
 
-## Status on 9 December 2026
+## Status on 11 December 2026
 
-**Done: 19 of 26 delivery tasks** (01–11, 13–19), plus the authenticated workspaces listed under [Workspaces delivered](#workspaces-delivered). **Partly done:** 12 (notebook, cleaned data and quality report exist; charts not yet reconciled with the KPI). **Not started:** 20–23 (AI corpus, extraction, analysis, review screen) and 24–26 (team verification, clean-checkout delivery, rehearsal).
+**Done: 23 of 26 delivery tasks** (01–11, 13–23), plus the authenticated workspaces listed under [Workspaces delivered](#workspaces-delivered). 20–23 (AI on messages) were done on 11 Dec; the labels and the review contract are still to be confirmed with the team. **Partly done:** 12 (notebook, cleaned data and quality report exist; charts not yet reconciled with the KPI) and 27 (anti-waste). **Not started:** 24–26 (team verification, clean-checkout delivery, rehearsal).
 
 Latest evidence (9 Dec): the backend HTTP suite passes (`python -m unittest test_donations test_donation_batch test_rbac test_profiles test_volunteer_dashboard test_missions test_bookings test_pickup_points test_distributions test_volunteer_planning test_reports test_settings` with `backend/.venv`), 37 frontend logic specs pass (`npx vitest run src/app/features src/app/core/config`), and `npx ng build` succeeds with budget warnings only. Two TestBed specs (`dialog.service.spec.ts`, `public-layout.component.spec.ts`) fail under plain vitest because they need `ng test`. Nothing from this session is committed yet.
 
@@ -56,10 +56,57 @@ Use the page inventory below for composition. Tasks 16–18 finish the remaining
 ### Finish operational scope and AI
 
 - [x] **19 · Confirm operations covered by the v4 contract.** *Partly done: stock detail readable (stocks, points). **Done 9 Dec:** `backend/distributions.py` (migration 7): POST /donazioni/{id}/ritira puts an assigned donation into stock, POST /distribuzioni gives stock to an anonymous household (new or known), refuses more than the stock and computes 2 meals/kg, GET /distribuzioni and GET /beneficiari. Tests: `test_distributions.py` (3 tests). Page /coordinator/distributions checked in the browser on a DB copy: 4 donations received, 9 kg given, stock 10 → 1 kg, 18 meals; no overflow at 375/768 px. **Done 9 Dec:** `backend/volunteer_planning.py` (migration 8): GET /coordinatore/volontari, GET/POST /turni, PATCH /turni/{id}/assegna, /completa (verified hours), /annulla; `test_volunteer_planning.py`. Page /coordinator/volunteers checked in the browser on a DB copy: shift planned, Noé assigned, Camille's attendance validated (hours 6 → 9). Still missing: manual stock correction, refusing an offer.* With #3, settle scope for stock detail, anonymous beneficiary registration, distribution recording, shift creation and completion. For retained operations, implement the documented endpoint and matching coordinator control. Verify stock, equivalent meals and completed hours on SQLite fixtures. Record deferred operations explicitly. *Evidence (9 Dec): the last two operations are done: refusing an offer with a reason and stock corrections (write-off, physical count) with history — `offer_lifecycle.py`, `stock_adjustments.py`, `test_offer_lifecycle.py`, `test_stock_adjustments.py`, documented in [offer-lifecycle.md](offer-lifecycle.md). No operation is deferred.*
-- [ ] **20 · Prepare synthetic AI inputs · #8, #11, #16.** Agree labels and expected fields, build the test corpus and verify that anonymization masks the marked personal data.
-- [ ] **21 · Implement and evaluate extraction · #20, #33, #40, #42.** Run the internal service on the corpus. Record measured results, ambiguous cases and review rules.
-- [ ] **22 · Connect communications and analysis · API #32, #34.** List anonymized communications and persist analysis results. Verify failures and pending human review before applying any operational change.
-- [ ] **23 · Build the coordinator review screen · #37, #46, #50.** Show source, proposed extraction and review state. Confirm the review actions against the agreed contract. Exercise an offer, a volunteer message and an operator note with synthetic data.
+- [x] **20 · Prepare synthetic AI inputs · #8, #11, #16.** Agree labels and expected fields, build the test corpus and verify that anonymization masks the marked personal data. *Evidence (11 Dec):*
+  - [x] Intents and fields proposed per kind (e-mail, volunteer message, operator note) in [ai-messaggi.md](ai-messaggi.md). **Still to confirm with the data team (#8).**
+  - [x] Corpus of 38 synthetic messages with hand-written expected values: `data-ai-engine/corpus_ai/corpus.json`. It has 20 development messages and 18 held-out test messages, and includes the 12 messages of the raw data files.
+  - [x] Server-side anonymizer `backend/app/ai/anonymizer.py`. It masks e-mails, IBAN, tax codes, phones, home addresses and person names, and keeps only the sender's domain. On the corpus, 100 % of personal data was masked and 100 % of places and products were kept. Unit tests in `test_communications.py`.
+- [x] **21 · Implement and evaluate extraction · #20, #33, #40, #42.** Run the internal service on the corpus. Record measured results, ambiguous cases and review rules. *Evidence (11 Dec):*
+  - [x] Rule-based extractor `backend/app/ai/extractor.py` (`regole-it-1.0`), running inside the backend with no external service. It extracts intent, categories, kg (total and per category), expiry (relative dates resolved), urgency, points mentioned, shift day and times, delay and families. Each result also carries a confidence, checks and a proposed action.
+  - [x] `data-ai-engine/valuta_estrazione.py` writes [report_estrazione.md](../data-ai-engine/processed_data/report_estrazione.md). Fields correct: 100 % on the development set, **94 % (102/108) on the test set**; messages fully correct on the test set: 83 % (15/18). Average confidence is 0.77 when fully correct and 0.60 with errors.
+  - [x] Ambiguous cases, limits and review rules are listed in the report and in [ai-messaggi.md](ai-messaggi.md) §5–6.
+- [x] **22 · Connect communications and analysis · API #32, #34.** List anonymized communications and persist analysis results. Verify failures and pending human review before applying any operational change. *Evidence (11 Dec):*
+  - [x] `backend/app/ai/communications.py`, migration 18: tables `ai_analisi` and `ai_revisioni`, permissions `ai.read` and `ai.review` for coordinators. At startup, existing texts are re-anonymized, senders are reduced to their domain and unanalysed messages are analysed.
+  - [x] Endpoints:
+    - `GET /comunicazioni` and `GET /comunicazioni/{tipo}/{id}`;
+    - `POST /comunicazioni`: anonymize, store, analyse;
+    - `POST /comunicazioni/{tipo}/{id}/analizza`;
+    - `POST /comunicazioni/{tipo}/{id}/revisione`.
+
+    They are listed in [contratto_dati.md](contratto_dati.md) §4. #34's `POST /ai/analizza-testo` is replaced by the analysis tied to the stored message.
+  - [x] A failed analysis is stored with its error and cannot be approved (409). A decision is taken once (409 on a second try). Corrections are validated (422). Approval changes no stock, offer or shift.
+  - [x] `test_communications.py`: 17 tests (anonymizer, extractor, HTTP). The full backend suite passes (76 tests).
+- [x] **23 · Build the coordinator review screen · #37, #46, #50.** Show source, proposed extraction and review state. Confirm the review actions against the agreed contract. Exercise an offer, a volunteer message and an operator note with synthetic data. *Evidence (11 Dec):*
+  - [x] Page `/coordinator/messaggi` (*Messaggi e AI*, IT/EN/FR), in the coordinator menu. It shows:
+    - filters by status and kind, plus a search box;
+    - the list, with urgent messages to review first;
+    - the anonymized text with labelled placeholders;
+    - the proposal with confidence, checks and editable fields (changed fields highlighted);
+    - the proposed action, with a link to the page where it is applied;
+    - the approve, reject-with-reason and re-run buttons;
+    - the review history.
+  - [x] A dialog to analyse a new message, with synthetic examples: an offer, a volunteer message and a note.
+  - [x] Checked in the browser on the demo data:
+    - e-mail approved with a correction (22 → 25 kg stored, history and audit written);
+    - note with a name and phone submitted (both masked, never stored) and rejected with a reason;
+    - no horizontal overflow at 375 px.
+
+    Logic specs in `ai-review.logic.spec.ts` (5 tests).
+  - [ ] Review actions to confirm with the contract owner (#3).
+
+### Anti-waste: forecasting and waste management
+
+- [ ] **27 · Forecast needs and surpluses, reduce waste.** Asked by the professor (brief, case 2: *prevedere fabbisogni ed eccedenze per ridurre gli sprechi*). Tasks, owners and order in [anti-gaspillage-checklist.md](anti-gaspillage-checklist.md). *Group 1 done 10 Dec (forecast, kg at risk, API, read-only page, analysis and backtest); definitions still to confirm; actions (transfers, suggestions) and waste KPIs to do.*
+
+### Communication: chat in the platform
+
+- [x] **28 · Chat between members and the coordination.** Donors and volunteers write from *Scrivici*; coordinators answer from *Chat*. Details in [chat.md](chat.md). *Done 11 Dec:*
+  - [x] The chat keeps the full text (visible only to the member and coordinators). The AI gets only an **anonymized copy**, and only for messages about the work (intent other than `ALTRO`: donor → e-mail, volunteer → volunteer message). Small talk stays in the chat; coordinators can send it by hand with *Analizza con AI*. Nothing is applied automatically.
+  - [x] Coordinators get an in-app notification and, optionally, an e-mail alert over SMTP (`SOLID7_SMTP_*`, `SOLID7_ALERT_TO` in `.env`). Members get a notification for each answer.
+  - [x] Migration 19 adds `chat_conversazioni`, `chat_messaggi` and the permissions `chat.write` / `chat.manage`. API under `/api/v1/chat`, with unread counts and 5-second polling.
+  - [x] Coordinator screen in 3 columns (conversations, thread with AI tags, details panel), and a member page with suggestions and a privacy note. Built only from standard PrimeNG components (IT/EN/FR, responsive). Clicking an AI tag opens the message in *Messaggi e AI* (`?tipo&id`).
+  - [x] Tests: `test_chat.py` (5 tests) and `chat.logic.spec.ts`. Checked in the browser on the coordinator side (desktop and 375 px) and through the API for donor and volunteer.
+  - [ ] Member page not yet checked in the browser. E-mail alert not tested against a real SMTP server.
+  - [ ] **PrimeNG 22 needs a PrimeUI license key** (the "Invalid PrimeUI License" banner). The free Community License has to be requested by the team; then set `license` in `providePrimeNG`.
 
 ### Verify and hand over
 
@@ -89,7 +136,8 @@ Use the page inventory below for composition. Tasks 16–18 finish the remaining
 | Paramètres /coordinator/settings | Sections: points (name, district, capacity ≥ stock + kg on the way, add a point), stock thresholds per category with live state, my points (referent), security (password change closes other sessions, close other sessions). Profile stays on « Mon profil ». | Built (9 Dec): `coordinator_settings.py` (migration 10), `account_security.py`, `test_settings.py`; checked in the browser on a DB copy |
 | Rapport et impact /coordinator/reports | 7 d / 30 d / 90 d / 12 months; 6 KPI tiles vs previous period; weekly collected-vs-distributed chart with tooltip and data table; by category; by point; stock alerts; CSV export. | Built on live data (9 Dec) |
 | Distributions /coordinator/distributions | Receive arrivals into stock, anonymous household distribution form, 30-day history and KPIs. | Built on live data (9 Dec); shift planning still in 19 |
-| AI review | Communications list, anonymized text, extracted fields and human review actions. | 23 |
+| Messaggi e AI /coordinator/messaggi | Communications list, anonymized text, AI proposal with confidence and checks, editable fields, approve / reject with reason, history, new-message dialog with synthetic examples. | Built on live data (11 Dec), task 23 |
+| Chat /coordinator/chat · Scrivici /donor/messaggi, /volunteer/messaggi | Conversation list with search and unread filter, thread with masked data and AI tags, details panel (alerts, AI analyses); member page with suggestions and privacy note. | Built on live data (11 Dec), task 28 |
 
 The operational views use the existing design tokens, illustrated icons and shared layout. Only the six public pages have supplied visual references.
 
@@ -112,6 +160,12 @@ The operational views use the existing design tokens, illustrated icons and shar
 ## Notifications (9 Dec)
 
 - [x] In-app notifications for donors, volunteers and coordinators: `backend/notifications.py` (migration 11), hooks in every workflow, `test_notifications.py` (2 tests), header bell with panel. Checked in the browser on a DB copy (donation round trip, read, read all, phone). See [notifications.md](notifications.md).
+
+- [x] **Workflow re-checked (11 Dec), all four roles** — matrix in [notifications.md](notifications.md):
+  - **Administrator** (previously received nothing) now hears of new accounts, new offers and expired offers. Coordinators hear of new volunteers.
+  - **Browser pop-ups** (Notification API, enabled once from the bell); badge refreshed every 20 s, also in a background tab.
+  - Checked on `demo.sqlite`: one demo offer notified 4 administrators and 4 coordinators. `test_notifications.py` has 2 more tests.
+  - Not done: pop-ups with the site closed (Web Push); notification texts that follow the interface language.
 
 - [x] Donor timeline « Suivi de mon don » from the offer to the families (first in, first out), `test_journey.py` (2 tests). See [donation-journey.md](donation-journey.md).
 

@@ -5,28 +5,28 @@
     <b>{{ s.mansione }}</b>
     <small class="who">{{ s.nome_punto }} ·
       @if (s.volontario) { <app-user-avatar size="xs" [name]="s.volontario" [imageUrl]="s.volontario_foto" /> }
-      {{ s.volontario ?? 'Aucun bénévole' }}@if (s.ore_verificate) { · {{ hours(s.ore_verificate) }} validées}</small>
+      {{ s.volontario ?? tx('vo.nobody') }}@if (s.ore_verificate) { · {{ tx('vo.hoursValidated', { h: hours(s.ore_verificate) }) }}}</small>
   </span>
   <p-tag [value]="state().label" [severity]="state().severity" />
 
   @if (assignable() || completable() || cancellable()) {
     <div class="actions">
       @if (assignable()) {
-        <p-select [options]="options()" optionValue="value" placeholder="Choisir un bénévole" [ngModel]="chosen()"
-          (ngModelChange)="chosen.set($event)" emptyMessage="Personne de libre sur ce créneau" size="small" appendTo="body"
-          [ariaLabel]="'Bénévole pour ' + s.mansione + ' le ' + s.data_turno" />
+        <p-select [options]="options()" optionValue="value" [placeholder]="tx('vo.chooseVolunteer')" [ngModel]="chosen()"
+          (ngModelChange)="chosen.set($event)" [emptyMessage]="tx('vo.noneFree')" size="small" appendTo="body"
+          [ariaLabel]="tx('vo.volunteerFor', { task: s.mansione, day: s.data_turno })" />
         <button pButton size="small" [disabled]="!chosen() || busy()" [loading]="busy() && !!chosen()"
-          (click)="assign.emit(chosen()!)">Affecter</button>
+          (click)="assign.emit(chosen()!)">{{ tx('vo.assign') }}</button>
       }
       @if (completable()) {
-        <button pButton size="small" [loading]="busy()" (click)="complete.emit()">Valider la présence</button>
+        <button pButton size="small" [loading]="busy()" (click)="complete.emit()">{{ tx('vo.validate') }}</button>
       }
       @if (cancellable()) {
         @if (confirming()) {
-          <button pButton size="small" severity="danger" [disabled]="busy()" (click)="cancel.emit(); confirming.set(false)">Confirmer l’annulation</button>
-          <button pButton size="small" [text]="true" severity="secondary" (click)="confirming.set(false)">Garder</button>
+          <button pButton size="small" severity="danger" [disabled]="busy()" (click)="cancel.emit(); confirming.set(false)">{{ tx('vo.confirmCancel') }}</button>
+          <button pButton size="small" [text]="true" severity="secondary" (click)="confirming.set(false)">{{ tx('vo.keep') }}</button>
         } @else {
-          <button pButton size="small" [text]="true" severity="danger" [disabled]="busy()" (click)="confirming.set(true)">Annuler</button>
+          <button pButton size="small" [text]="true" severity="danger" [disabled]="busy()" (click)="confirming.set(true)">{{ tx('sa.cancel') }}</button>
         }
       }
     </div>

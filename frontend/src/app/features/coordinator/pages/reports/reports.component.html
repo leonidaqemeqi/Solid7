@@ -1,18 +1,18 @@
 <main>
-  <app-page-header title="Rapport et impact" description="Ce que le réseau a collecté, redistribué et rendu possible, calculé à partir des données enregistrées."></app-page-header>
+  <app-page-header [title]="tx('nav.reports')" [description]="tx('rp.description')"></app-page-header>
 
   <div class="filters">
-    <p-selectbutton [options]="periods" optionValue="value" [allowEmpty]="false" ariaLabel="Période"
+    <p-selectbutton [options]="periods" optionValue="value" [allowEmpty]="false" [ariaLabel]="tx('db.periodLabel')"
       [ngModel]="days()" (ngModelChange)="setDays($event)" />
     @if (report(); as r) {
-      <span class="period">Du {{ date(r.periodo.dal) }} au {{ date(r.periodo.al) }}</span>
-      <button pButton [outlined]="true" size="small" (click)="download(r)" [disabled]="state() !== 'ready'">Exporter (CSV)</button>
+      <span class="period">{{ tx('rp.fromTo', { from: date(r.periodo.dal), to: date(r.periodo.al) }) }}</span>
+      <button pButton [outlined]="true" size="small" (click)="download(r)" [disabled]="state() !== 'ready'">{{ tx('rp.export') }}</button>
     }
   </div>
 
   @switch (state()) {
     @case ('loading') {
-      <div class="kpis" aria-busy="true" aria-label="Chargement">
+      <div class="kpis" aria-busy="true" [attr.aria-label]="tx('common.loading')">
         @for (i of [1, 2, 3, 4, 5, 6]; track i) {
           <p-skeleton height="6rem" borderRadius="1rem" />
         }
@@ -21,16 +21,16 @@
     }
     @case ('error') {
       <p-message severity="error" styleClass="notice">
-        <span>Impossible de charger le rapport.</span>
-        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+        <span>{{ tx('rp.loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
       </p-message>
     }
     @case ('denied') {
-      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter les rapports.</p-message>
+      <p-message severity="warn" styleClass="notice">{{ tx('rp.denied') }}</p-message>
     }
     @default {
       @if (report(); as r) {
-        <section class="kpis" aria-label="Indicateurs de la période">
+        <section class="kpis" [attr.aria-label]="tx('rp.periodKpis')">
           @for (t of tiles; track t.key) {
             @let d = change(r, t.key);
             <article [class]="t.tone">
@@ -39,9 +39,9 @@
                 <strong>{{ value(r.kpi_impatto[t.key], t.unit) }}</strong>
                 {{ t.label }}
                 @if (d) {
-                  <small class="delta" [class.down]="!d.up">{{ d.up ? '↗' : '↘' }} {{ d.up ? '+' : '−' }}{{ d.pct }} % vs période précédente</small>
+                  <small class="delta" [class.down]="!d.up">{{ d.up ? '↗' : '↘' }} {{ d.up ? '+' : '−' }}{{ tx('rp.vsPrevious', { pct: d.pct }) }}</small>
                 } @else {
-                  <small class="delta none">Pas de comparaison</small>
+                  <small class="delta none">{{ tx('rp.noCompare') }}</small>
                 }
               </span>
             </article>
@@ -51,30 +51,30 @@
         <div class="grid">
           <section class="card wide" aria-labelledby="trend-title">
             <div class="head">
-              <h2 id="trend-title">Collecté et distribué par semaine</h2>
-              <span class="share"><b>{{ share() }} %</b> du collecté a été redistribué</span>
+              <h2 id="trend-title">{{ tx('rp.trendTitle') }}</h2>
+              <span class="share"><b>{{ share() }} %</b> {{ tx('rp.share') }}</span>
             </div>
             <app-trend-chart [weeks]="r.andamento" />
           </section>
 
           <section class="card" aria-labelledby="alerts-title">
-            <h2 id="alerts-title"><app-icon name="warehouses" /> Alertes de stock</h2>
+            <h2 id="alerts-title"><app-icon name="warehouses" /> {{ tx('db.alerts') }}</h2>
             <ul class="alerts">
               @for (a of r.alert_scorte; track a.id_giacenza) {
                 <li>
                   <span><b>{{ categoryLabel(a.categoria) }}</b><small>{{ a.nome_punto }}</small></span>
                   <span class="right">
                     @if (a.stato_scorte === 'CARENZA') {
-                      <p-tag severity="danger" value="⚠ Manque" />
-                      <small>{{ value(a.quantita_disponibile_kg, 'kg') }} / seuil {{ value(a.soglia_minima_kg, 'kg') }}</small>
+                      <p-tag severity="danger" [value]="tx('rp.shortTag')" />
+                      <small>{{ value(a.quantita_disponibile_kg, 'kg') }} / {{ tx('pt.threshold', { kg: value(a.soglia_minima_kg, 'kg') }) }}</small>
                     } @else {
-                      <p-tag severity="warn" value="⏱ Risque de gaspillage" />
-                      <small>{{ value(a.kg_in_scadenza_48h, 'kg') }} expirent sous 48 h</small>
+                      <p-tag severity="warn" [value]="tx('rp.wasteTag')" />
+                      <small>{{ tx('rp.expire48', { kg: value(a.kg_in_scadenza_48h, 'kg') }) }}</small>
                     }
                   </span>
                 </li>
               } @empty {
-                <li class="empty">Aucune alerte : tous les stocks sont dans leurs seuils.</li>
+                <li class="empty">{{ tx('rp.noAlerts') }}</li>
               }
             </ul>
           </section>
@@ -83,21 +83,21 @@
 
         <div class="grid two">
           <section class="card" aria-labelledby="cat-title">
-            <h2 id="cat-title">Par catégorie</h2>
+            <h2 id="cat-title">{{ tx('rp.byCategory') }}</h2>
             <app-category-chart [rows]="r.per_categoria" />
           </section>
 
           <section class="card" aria-labelledby="points-title">
-            <h2 id="points-title">Par point de retrait</h2>
+            <h2 id="points-title">{{ tx('rp.byPoint') }}</h2>
             <p-table [value]="[...r.per_punto]" class="b-table" sortField="kg_distribuiti" [sortOrder]="-1" [tableStyle]="{ 'min-width': '36rem' }">
               <ng-template #header>
                 <tr>
-                  <th pSortableColumn="nome">Point <p-sort-icon field="nome" /></th>
-                  <th pSortableColumn="kg_recuperati" class="num">Collecté <p-sort-icon field="kg_recuperati" /></th>
-                  <th pSortableColumn="kg_distribuiti" class="num">Distribué <p-sort-icon field="kg_distribuiti" /></th>
-                  <th pSortableColumn="pasti" class="num">Repas <p-sort-icon field="pasti" /></th>
-                  <th pSortableColumn="famiglie" class="num">Foyers <p-sort-icon field="famiglie" /></th>
-                  <th pSortableColumn="ore" class="num">Heures <p-sort-icon field="ore" /></th>
+                  <th pSortableColumn="nome">{{ tx('aw.colPoint') }} <p-sort-icon field="nome" /></th>
+                  <th pSortableColumn="kg_recuperati" class="num">{{ tx('rp.collected') }} <p-sort-icon field="kg_recuperati" /></th>
+                  <th pSortableColumn="kg_distribuiti" class="num">{{ tx('rp.given') }} <p-sort-icon field="kg_distribuiti" /></th>
+                  <th pSortableColumn="pasti" class="num">{{ tx('rp.meals') }} <p-sort-icon field="pasti" /></th>
+                  <th pSortableColumn="famiglie" class="num">{{ tx('rp.households') }} <p-sort-icon field="famiglie" /></th>
+                  <th pSortableColumn="ore" class="num">{{ tx('rp.hours') }} <p-sort-icon field="ore" /></th>
                 </tr>
               </ng-template>
               <ng-template #body let-p>
@@ -108,11 +108,10 @@
                 </tr>
               </ng-template>
               <ng-template #emptymessage>
-                <tr appTableEmpty [columns]="6" title="Aucun point de retrait enregistré"></tr>
+                <tr appTableEmpty [columns]="6" [title]="tx('rp.noPoints')"></tr>
               </ng-template>
             </p-table>
-            <p class="note">Collecté = dons acceptés pendant la période (les dons sans point affecté ne figurent pas dans ce tableau).
-              Repas : {{ r.fattori.pasti_per_kg }} par kg distribué. CO2e : {{ value(r.fattori.co2_per_kg, '') }} kg par kg collecté (FAO, 2013).</p>
+            <p class="note">{{ tx('rp.note', { meals: r.fattori.pasti_per_kg, co2: value(r.fattori.co2_per_kg, '') }) }}</p>
           </section>
         </div>
       }

@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tCoordinator } from '../../coordinator.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +26,7 @@ import { PointDetailComponent } from './point-detail/point-detail.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PointsComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(CoordinatorDonationsService);
   private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
 
@@ -36,9 +39,9 @@ export class PointsComponent {
   private readonly chosenId = signal<number | null>(null);
 
   protected readonly sorts: { label: string; value: PointSort }[] = [
-    { label: 'Trier : capacité libre', value: 'free' },
-    { label: 'Trier : plus de manques', value: 'shortage' },
-    { label: 'Trier : nom', value: 'name' },
+    { get label() { return tCoordinator('pt.sortFree'); }, value: 'free' },
+    { get label() { return tCoordinator('pt.sortShortage'); }, value: 'shortage' },
+    { get label() { return tCoordinator('pt.sortName'); }, value: 'name' },
   ];
   protected readonly districts = computed(() => districts(this.points()).map((d) => ({ label: d, value: d })));
   protected readonly visible = computed(() => filterPoints(this.points(), this.query(), this.district(), this.sort()));
@@ -84,6 +87,6 @@ export class PointsComponent {
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

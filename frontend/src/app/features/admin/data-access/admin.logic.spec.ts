@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { ColumnInfo, DataRow, TableInfo } from './admin.model';
 import { actionLabel, cellText, changedValues, formColumns, formValues, groupTables, invitationLink, permissionGroups, stamp, tableLink, columnLabel, AREAS } from './admin.logic';
 
@@ -55,3 +56,7 @@ describe('admin logic', () => {
     expect(columnLabel('autre')).toBe('autre');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

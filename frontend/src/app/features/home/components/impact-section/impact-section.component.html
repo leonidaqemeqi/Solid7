@@ -5,17 +5,17 @@
 
   <div class="frame impact-inner">
     <header class="impact-copy">
-      <b-section-badge>Notre impact</b-section-badge>
-      <h2 id="impact-title">Des résultats concrets <span>pour la communauté</span></h2>
+      <b-section-badge>{{ tx('im.badge') }}</b-section-badge>
+      <h2 id="impact-title">{{ tx('im.title') }} <span>{{ tx('im.titleAccent') }}</span></h2>
       <p>
-        Grâce à nos partenaires et nos volontaires, nous transformons chaque don en un soutien réel.
+        {{ tx('im.lead') }}
       </p>
       <button type="button" class="button button--light" (click)="showImpact()">
-        Découvrir notre impact <app-icon class="arrow" name="arrow" />
+        {{ tx('im.discover') }} <app-icon class="arrow" name="arrow" />
       </button>
     </header>
 
-    <ul class="impact-stats" aria-label="Résultats de Buby Solidale">
+    <ul class="impact-stats" [attr.aria-label]="tx('im.results')">
       @for (metric of impact; track metric.label; let index = $index) {
         <li class="stat-card" [style.--stat]="index">
           <span class="stat-icon"><app-icon [name]="metric.icon" /></span>

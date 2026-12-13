@@ -1,0 +1,160 @@
+# feature: coordinator
+@ pages/dashboard/dashboard.component.html
+T db.title | Tableau de bord | Pannello | Dashboard
+T db.space | Espace coordinateur | Spazio coordinatore | Coordinator space
+T db.lead | Vue d’ensemble de la collecte et de la redistribution alimentaire à Turin. | Panoramica della raccolta e della redistribuzione alimentare a Torino. | Overview of food collection and redistribution in Turin.
+T db.newDonation | Nouveau don | Nuova donazione | New donation
+T db.donations | Dons et collectes | Donazioni e raccolte | Donations and pickups
+T db.seeAlerts | Voir les alertes de stock | Vedi gli avvisi di scorta | See stock alerts
+T aw.point | Point de retrait | Punto di ritiro | Pickup point
+T db.allPoints | Tous les points de retrait | Tutti i punti di ritiro | All pickup points
+T db.period | Période : | Periodo: | Period:
+A aria-label db.impact | Indicateurs d’impact | Indicatori di impatto | Impact indicators
+T db.loadingKpis | Chargement des indicateurs… | Caricamento degli indicatori… | Loading indicators…
+T db.denied | Votre compte ne peut pas consulter les indicateurs d’impact. | Il tuo account non può consultare gli indicatori di impatto. | Your account cannot view the impact indicators.
+T db.kpisDown | Indicateurs indisponibles. | Indicatori non disponibili. | Indicators unavailable.
+A aria-label common.retry | Réessayer | Riprova | Try again
+T db.alerts | Alertes de stock | Avvisi di scorta | Stock alerts
+T db.alertsLead | Catégories à traiter en priorité pour éviter les manques et le gaspillage. | Categorie da gestire per prime per evitare carenze e sprechi. | Categories to handle first to avoid shortages and waste.
+S db.expiry48 | Péremption (48 h) | Scadenza (48 h) | Expiry (48 h)
+S db.lowStock | Stock bas | Scorta bassa | Low stock
+T db.expiring | périment sous 48 h | scadono entro 48 h | expire within 48 h
+R <small>Seuil : {{ num(a.soglia_minima_kg) }} kg</small> >>> <small>{{ TX('db.threshold', { kg: num(a.soglia_minima_kg) }) }}</small>
+K db.threshold | Seuil : {kg} kg | Soglia: {kg} kg | Threshold: {kg} kg
+T db.noAlert | Aucune alerte pour ce point. | Nessun avviso per questo punto. | No alert for this point.
+T db.loadingAlerts | Chargement des alertes… | Caricamento degli avvisi… | Loading alerts…
+T db.alertsDown | Alertes indisponibles. | Avvisi non disponibili. | Alerts unavailable.
+T db.manageStock | Gérer les stocks → | Gestisci le scorte → | Manage stock →
+T db.toPlace | Dons à placer | Donazioni da assegnare | Donations to place
+T db.toPlaceLead | Dons en attente de validation ou d’affectation à un point de retrait. | Donazioni in attesa di convalida o di assegnazione a un punto di ritiro. | Donations waiting to be approved or assigned to a pickup point.
+T db.product | Produit | Prodotto | Product
+T db.quantity | Quantité | Quantità | Quantity
+T db.state | État | Stato | Status
+T db.action | Action | Azione | Action
+S db.toAssign | À affecter | Da assegnare | To assign
+S db.toApprove | À valider | Da convalidare | To approve
+R [attr.aria-label]="'Traiter le don ' + (d.descrizione_prodotto || label(d.categoria))" title="Traiter" >>> [attr.aria-label]="TX('db.handle', { name: d.descrizione_prodotto || label(d.categoria) })" [title]="TX('db.handleShort')"
+K db.handle | Traiter le don {name} | Gestisci la donazione {name} | Handle the donation {name}
+K db.handleShort | Traiter | Gestisci | Handle
+A title db.noPending | Aucun don en attente | Nessuna donazione in attesa | No pending donation
+A text db.noPendingText | Les nouvelles offres apparaîtront ici. | Le nuove offerte appariranno qui. | New offers will appear here.
+T db.listDown | Liste des dons indisponible. | Elenco delle donazioni non disponibile. | Donation list unavailable.
+T db.loadingDonations | Chargement des dons… | Caricamento delle donazioni… | Loading donations…
+T db.allDonations | Voir tous les dons → | Vedi tutte le donazioni → | See all donations →
+T db.record | ＋ Enregistrer un don | ＋ Registra una donazione | ＋ Record a donation
+@ pages/dashboard/dashboard.component.ts
+R   protected readonly periodNote = computed(() => (this.days() === 1 ? 'par rapport à hier' : `par rapport aux ${this.days()} jours précédents`)); >>>   protected readonly periodNote = computed(() => (this.days() === 1 ? TX('db.vsYesterday') : TX('db.vsPrevious', { n: this.days() })));
+K db.vsYesterday | par rapport à hier | rispetto a ieri | compared with yesterday
+K db.vsPrevious | par rapport aux {n} jours précédents | rispetto ai {n} giorni precedenti | compared with the previous {n} days
+@ data-access/dashboard.logic.ts
+L db.today | Aujourd’hui | Oggi | Today
+L db.last7 | 7 derniers jours | Ultimi 7 giorni | Last 7 days
+L db.last30 | 30 derniers jours | Ultimi 30 giorni | Last 30 days
+R     { label: 'Denrées collectées', image: 'crate', unit: ' kg', note: 'dons acceptés sur la période' },
+    { label: 'Repas équivalents', image: 'meals', unit: '', note: 'repas distribués' },
+    { label: 'Familles aidées', image: 'family', unit: '', note: 'servies sur la période' },
+    { label: 'Heures de bénévolat', image: 'hands', unit: ' h', note: 'présences validées' }, >>>     { label: TX('db.cardFood'), image: 'crate', unit: ' kg', note: TX('db.cardFoodNote') },
+    { label: TX('db.cardMeals'), image: 'meals', unit: '', note: TX('db.cardMealsNote') },
+    { label: TX('db.cardFamilies'), image: 'family', unit: '', note: TX('db.cardFamiliesNote') },
+    { label: TX('db.cardHours'), image: 'hands', unit: ' h', note: TX('db.cardHoursNote') },
+K db.cardFood | Denrées collectées | Alimenti raccolti | Food collected
+K db.cardFoodNote | dons acceptés sur la période | donazioni accettate nel periodo | donations accepted in the period
+K db.cardMeals | Repas équivalents | Pasti equivalenti | Equivalent meals
+K db.cardMealsNote | repas distribués | pasti distribuiti | meals given out
+K db.cardFamilies | Familles aidées | Famiglie aiutate | Families helped
+K db.cardFamiliesNote | servies sur la période | servite nel periodo | served in the period
+K db.cardHours | Heures de bénévolat | Ore di volontariato | Volunteer hours
+K db.cardHoursNote | présences validées | presenze convalidate | confirmed attendance
+@ pages/distributions/arrivals-panel/arrivals-panel.component.html
+T ar.title | Arrivées à réceptionner | Arrivi da ricevere | Arrivals to receive
+T ar.lead | Dons acceptés et affectés. Réceptionnez-les à leur arrivée pour les ajouter au stock. | Donazioni accettate e assegnate. Ricevile all’arrivo per aggiungerle alle scorte. | Accepted and assigned donations. Receive them when they arrive to add them to stock.
+R [attr.aria-label]="'Réceptionner ' + kg(o.quantita_kg) + ' à ' + pointName(o)" (click)="receive.emit(o)">Réceptionner</button> >>> [attr.aria-label]="TX('ar.receiveAt', { kg: kg(o.quantita_kg), point: pointName(o) })" (click)="receive.emit(o)">{{ TX('ar.receive') }}</button>
+K ar.receiveAt | Réceptionner {kg} à {point} | Ricevi {kg} a {point} | Receive {kg} at {point}
+K ar.receive | Réceptionner | Ricevi | Receive
+T ar.empty | Aucun don en route. Affectez des dons depuis « Dons et collectes ». | Nessuna donazione in arrivo. Assegna le donazioni da «Donazioni e raccolte». | No donation on the way. Assign donations from “Donations and pickups”.
+@ pages/distributions/arrivals-panel/arrivals-panel.component.ts
+S ar.unknownPoint | Point inconnu | Punto sconosciuto | Unknown point
+@ pages/distributions/distribution-form/distribution-form.component.html
+T df.title | Enregistrer une distribution | Registra una distribuzione | Record a distribution
+T df.lead | Le stock du point diminue et les repas équivalents sont calculés (2 repas par kg). | Le scorte del punto diminuiscono e si calcolano i pasti equivalenti (2 pasti per kg). | The point’s stock goes down and equivalent meals are computed (2 meals per kg).
+T aw.point | Point de retrait | Punto di ritiro | Pickup point
+A placeholder df.choosePoint | Choisir un point | Scegli un punto | Choose a point
+R <p class="hint">Aucun stock disponible à {{ p.nome }}. Réceptionnez d’abord un don.</p> >>> <p class="hint">{{ TX('df.noStock', { point: p.nome }) }}</p>
+K df.noStock | Aucun stock disponible à {point}. Réceptionnez d’abord un don. | Nessuna scorta disponibile a {point}. Ricevi prima una donazione. | No stock available at {point}. Receive a donation first.
+T df.household | Foyer bénéficiaire | Nucleo beneficiario | Household
+T df.anonymous | anonyme, aucun nom enregistré | anonimo, nessun nome registrato | anonymous, no name stored
+A ariaLabel df.householdType | Type de foyer | Tipo di nucleo | Household type
+T df.householdShort | Foyer | Nucleo | Household
+A placeholder df.chooseHousehold | Choisir un foyer | Scegli un nucleo | Choose a household
+A emptyMessage df.noHouseholds | Aucun foyer enregistré | Nessun nucleo registrato | No household recorded
+T df.people | Personnes | Persone | People
+T df.age | Âge du référent | Età del referente | Age of the contact person
+A placeholder df.unspecified | Non précisé | Non indicato | Not given
+T df.district | Quartier | Quartiere | District
+A placeholder df.optional | Facultatif | Facoltativo | Optional
+T df.products | Produits remis | Prodotti consegnati | Products handed over
+A placeholder aw.colCategory | Catégorie | Categoria | Category
+R [ariaLabel]="'Catégorie, ligne ' + (i + 1)" >>> [ariaLabel]="TX('df.categoryLine', { n: i + 1 })"
+K df.categoryLine | Catégorie, ligne {n} | Categoria, riga {n} | Category, line {n}
+R [ariaLabel]="'Quantité en kg, ligne ' + (i + 1)" >>> [ariaLabel]="TX('df.kgLine', { n: i + 1 })"
+K df.kgLine | Quantité en kg, ligne {n} | Quantità in kg, riga {n} | Quantity in kg, line {n}
+R [attr.aria-label]="'Retirer la ligne ' + (i + 1)" >>> [attr.aria-label]="TX('df.removeLine', { n: i + 1 })"
+K df.removeLine | Retirer la ligne {n} | Rimuovi la riga {n} | Remove line {n}
+T df.addCategory | + Ajouter une catégorie | + Aggiungi una categoria | + Add a category
+R <b>≈ {{ meals(total()) }} repas</b> >>> <b>{{ TX('df.meals', { n: meals(total()) }) }}</b>
+K df.meals | ≈ {n} repas | ≈ {n} pasti | ≈ {n} meals
+T df.save | Enregistrer | Registra | Save
+@ pages/distributions/distribution-form/distribution-form.component.ts
+R   protected readonly modes = [{ label: 'Nouveau foyer', value: 'new' }, { label: 'Foyer connu', value: 'existing' }]; >>>   protected readonly modes = [{ get label() { return TX('df.newHousehold'); }, value: 'new' }, { get label() { return TX('df.knownHousehold'); }, value: 'existing' }];
+K df.newHousehold | Nouveau foyer | Nuovo nucleo | New household
+K df.knownHousehold | Foyer connu | Nucleo noto | Known household
+R .map((a) => ({ label: a + ' ans', value: a })); >>> .map((a) => ({ get label() { return TX('df.years', { age: a }); }, value: a }));
+K df.years | {age} ans | {age} anni | {age} years
+R ({ label: `${p.nome} · ${this.kg(p.stock_kg)} en stock`, value: >>> ({ label: TX('df.pointStock', { point: p.nome, kg: this.kg(p.stock_kg) }), value:
+K df.pointStock | {point} · {kg} en stock | {point} · {kg} in magazzino | {point} · {kg} in stock
+S df.chooseHouseholdError | Choisissez un foyer. | Scegli un nucleo. | Choose a household.
+S df.peopleError | Indiquez entre 1 et 20 personnes. | Indica tra 1 e 20 persone. | Enter between 1 and 20 people.
+S df.checkForm | Vérifiez les informations du formulaire. | Controlla i dati del modulo. | Check the form details.
+S df.notSaved | Distribution non enregistrée. Vos saisies sont conservées, réessayez. | Distribuzione non registrata. I dati inseriti sono conservati, riprova. | Distribution not saved. Your entries are kept; try again.
+@ data-access/distributions.logic.ts
+S df.chooseCategory | Choisissez une catégorie. | Scegli una categoria. | Choose a category.
+S df.duplicate | Catégorie déjà ajoutée. | Categoria già aggiunta. | Category already added.
+S df.enterQty | Indiquez une quantité. | Indica una quantità. | Enter a quantity.
+R `Seulement ${round(max)} kg en stock.` >>> TX('df.onlyStock', { kg: round(max) })
+K df.onlyStock | Seulement {kg} kg en stock. | Solo {kg} kg in magazzino. | Only {kg} kg in stock.
+R   [`Foyer nº ${h.id_beneficiario_anonimo}`, h.componenti_nucleo ? `${h.componenti_nucleo} pers.` : '', h.fascia_eta ?? ''] >>>   [TX('ds.householdNo', { n: h.id_beneficiario_anonimo }), h.componenti_nucleo ? TX('ds.persons', { n: h.componenti_nucleo }) : '', h.fascia_eta ?? '']
+K ds.householdNo | Foyer nº {n} | Nucleo n. {n} | Household no. {n}
+K ds.persons | {n} pers. | {n} pers. | {n} people
+@ pages/distributions/distributions.component.html
+A title nav.distributions | Distributions | Distribuzioni | Distributions
+A description ds.description | Réceptionnez les dons, remettez le stock aux familles et suivez les repas équivalents. | Ricevi le donazioni, consegna le scorte alle famiglie e segui i pasti equivalenti. | Receive donations, hand stock to families and follow the equivalent meals.
+A aria-label common.loading | Chargement | Caricamento | Loading
+T ds.loadError | Impossible de charger les distributions. | Impossibile caricare le distribuzioni. | Could not load the distributions.
+T common.retry | Réessayer | Riprova | Try again
+T ds.denied | Votre compte ne peut pas consulter les distributions. | Il tuo account non può consultare le distribuzioni. | Your account cannot view the distributions.
+A aria-label ds.kpis30 | Chiffres clés des 30 derniers jours | Cifre chiave degli ultimi 30 giorni | Key figures of the last 30 days
+T ds.given30 | Distribués · 30 j | Distribuiti · 30 g | Given out · 30 d
+T db.cardMeals | Repas équivalents | Pasti equivalenti | Equivalent meals
+R Foyer{{ s.households > 1 ? 's' : '' }} aidé{{ s.households > 1 ? 's' : '' }} >>> {{ s.households > 1 ? TX('ds.householdsHelped') : TX('ds.householdHelped') }}
+K ds.householdsHelped | Foyers aidés | Nuclei aiutati | Households helped
+K ds.householdHelped | Foyer aidé | Nucleo aiutato | Household helped
+R À réceptionner · {{ s.arrivals }} don{{ s.arrivals > 1 ? 's' : '' }} >>> {{ TX('ds.toReceive', { n: s.arrivals }) }}
+K ds.toReceive | À réceptionner · {n} don(s) | Da ricevere · {n} donazioni | To receive · {n} donation(s)
+A aria-label ds.newDistribution | Nouvelle distribution | Nuova distribuzione | New distribution
+A aria-label ar.title | Arrivées à réceptionner | Arrivi da ricevere | Arrivals to receive
+T ds.latest | Dernières distributions | Ultime distribuzioni | Latest distributions
+R <b>Foyer nº {{ v.household }}@if (v.size) { · {{ v.size }} pers.}</b> >>> <b>{{ TX('ds.householdNo', { n: v.household }) }}@if (v.size) { · {{ TX('ds.persons', { n: v.size }) }}}</b>
+R <b class="meals">{{ v.meals }} repas</b> >>> <b class="meals">{{ TX('ds.meals', { n: v.meals }) }}</b>
+K ds.meals | {n} repas | {n} pasti | {n} meals
+T ds.none30 | Aucune distribution sur les 30 derniers jours. | Nessuna distribuzione negli ultimi 30 giorni. | No distribution in the last 30 days.
+T ds.noPoints | Aucun point de retrait n’est encore enregistré. | Nessun punto di ritiro ancora registrato. | No pickup point recorded yet.
+@ pages/distributions/distributions.component.ts
+R this.toast.add({ severity: 'success', summary: 'Don réceptionné', detail: this.kg(o.quantita_kg) + ' ajoutés au stock.' }); >>> this.toast.add({ severity: 'success', summary: TX('ds.received'), detail: TX('ds.addedToStock', { kg: this.kg(o.quantita_kg) }) });
+K ds.received | Don réceptionné | Donazione ricevuta | Donation received
+K ds.addedToStock | {kg} ajoutés au stock. | {kg} aggiunti alle scorte. | {kg} added to stock.
+S ds.receiveError | Réception non enregistrée. Réessayez. | Ricezione non registrata. Riprova. | Receipt not saved. Try again.
+R     this.toast.add({ severity: 'success', summary: 'Distribution enregistrée',
+      detail: `Foyer nº ${r.id_beneficiario_anonimo} · ${this.kg(r.kg_distribuiti)} · ≈ ${r.pasti_equivalenti} repas.` }); >>>     this.toast.add({ severity: 'success', summary: TX('ds.saved'),
+      detail: TX('ds.savedDetail', { n: r.id_beneficiario_anonimo, kg: this.kg(r.kg_distribuiti), meals: r.pasti_equivalenti }) });
+K ds.saved | Distribution enregistrée | Distribuzione registrata | Distribution recorded
+K ds.savedDetail | Foyer nº {n} · {kg} · ≈ {meals} repas. | Nucleo n. {n} · {kg} · ≈ {meals} pasti. | Household no. {n} · {kg} · ≈ {meals} meals.

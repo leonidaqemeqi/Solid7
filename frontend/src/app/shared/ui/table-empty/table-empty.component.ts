@@ -1,3 +1,4 @@
+import { tCore } from '../../../core/i18n';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /** The « nothing here » row of a PrimeNG table: put it inside <ng-template #emptymessage> with the column count. */
@@ -7,7 +8,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <td [attr.colspan]="columns()">
       <div class="empty">
         <img [src]="image()" alt="" />
-        <b>{{ title() }}</b>
+        <b>{{ title() || fallback() }}</b>
         @if (text()) { <span>{{ text() }}</span> }
         <ng-content />
       </div>
@@ -23,7 +24,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class TableEmptyComponent {
   readonly columns = input(1);
-  readonly title = input('Aucun résultat');
+  readonly title = input('');
+  protected readonly fallback = () => tCore('common.noResult');
   readonly text = input('');
   readonly image = input('images/dashboard/empty.png');
 }

@@ -1,3 +1,4 @@
+import { tDonor } from '../../donor.i18n';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
@@ -14,6 +15,7 @@ import { DonorDashboardService, Offer, Need } from '../../data-access/dashboard.
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonorDashboardComponent {
+  protected readonly tx = tDonor;
   protected user = inject(AccountService).user;
   private api = inject(DonorDashboardService);
   protected paths = accountPaths;
@@ -24,12 +26,12 @@ export class DonorDashboardComponent {
   protected all = signal(false);
   protected allNeeds = signal(false);
   protected status: Record<string, string> = {
-    IN_ATTESA: 'En attente',
-    ACCETTATA: 'Accepté',
-    RITIRATA_STOCCATA: 'Collecté',
-    DISTRIBUITA: 'Distribué',
-    RIFIUTATA: 'Refusé',
-    SCADUTA: 'Expiré',
+    get IN_ATTESA() { return tDonor('ss.waiting'); },
+    get ACCETTATA() { return tDonor('ss.accepted'); },
+    get RITIRATA_STOCCATA() { return tDonor('ss.collected'); },
+    get DISTRIBUITA() { return tDonor('ss.given'); },
+    get RIFIUTATA() { return tDonor('ss.refused'); },
+    get SCADUTA() { return tDonor('ss.expired'); },
   };
   protected severity(stato: string) {
     return stato === 'RIFIUTATA' || stato === 'SCADUTA' ? 'danger' : stato === 'IN_ATTESA' ? 'warn'
@@ -38,20 +40,20 @@ export class DonorDashboardComponent {
   protected cards = computed(() => {
     const a = this.offers();
     return [
-      { label: 'Dons proposés', value: a.length, icon: 'donation-boxes' },
+      { label: tDonor('db.cOffered'), value: a.length, icon: 'donation-boxes' },
       {
-        label: 'Produits proposés',
+        label: tDonor('db.cProducts'),
         value: Number(a.reduce((n, r) => n + r.quantita_kg, 0).toFixed(2)) + ' kg',
         icon: 'food-baskets',
       },
       {
-        label: 'Dons acceptés ou collectés',
+        label: tDonor('db.cAccepted'),
         value: a.filter((r) => ['ACCETTATA', 'RITIRATA_STOCCATA', 'DISTRIBUITA'].includes(r.stato))
           .length,
         icon: 'partnerships',
       },
       {
-        label: 'Dons distribués',
+        label: tDonor('db.cGiven'),
         value: a.filter((r) => r.stato === 'DISTRIBUITA').length,
         icon: 'sustainability',
       },

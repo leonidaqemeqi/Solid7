@@ -1,32 +1,32 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <h2><app-icon name="distribution" /> Enregistrer une distribution</h2>
-  <p class="lead">Le stock du point diminue et les repas équivalents sont calculés (2 repas par kg).</p>
+  <h2><app-icon name="distribution" /> {{ tx('df.title') }}</h2>
+  <p class="lead">{{ tx('df.lead') }}</p>
 
-  <label for="dist-point">Point de retrait</label>
+  <label for="dist-point">{{ tx('aw.point') }}</label>
   <p-select inputId="dist-point" formControlName="point" [options]="pointOptions()" optionValue="value"
-    optionDisabled="disabled" placeholder="Choisir un point" styleClass="full" />
+    optionDisabled="disabled" [placeholder]="tx('df.choosePoint')" styleClass="full" />
   @if (point(); as p) {
     @if (!categories().length) {
-      <p class="hint">Aucun stock disponible à {{ p.nome }}. Réceptionnez d’abord un don.</p>
+      <p class="hint">{{ tx('df.noStock', { point: p.nome }) }}</p>
     }
   }
 
   <fieldset>
-    <legend>Foyer bénéficiaire <small>anonyme, aucun nom enregistré</small></legend>
-    <p-selectbutton formControlName="mode" [options]="modes" optionValue="value" [allowEmpty]="false" ariaLabel="Type de foyer" />
+    <legend>{{ tx('df.household') }} <small>{{ tx('df.anonymous') }}</small></legend>
+    <p-selectbutton formControlName="mode" [options]="modes" optionValue="value" [allowEmpty]="false" [ariaLabel]="tx('df.householdType')" />
     @if (value().mode === 'existing') {
-      <label for="dist-household">Foyer</label>
+      <label for="dist-household">{{ tx('df.householdShort') }}</label>
       <p-select inputId="dist-household" formControlName="household" [options]="householdOptions()" optionValue="value"
-        [filter]="householdOptions().length > 8" placeholder="Choisir un foyer" emptyMessage="Aucun foyer enregistré" styleClass="full" />
+        [filter]="householdOptions().length > 8" [placeholder]="tx('df.chooseHousehold')" [emptyMessage]="tx('df.noHouseholds')" styleClass="full" />
     } @else {
       <div class="row3">
-        <span><label for="dist-size">Personnes</label>
+        <span><label for="dist-size">{{ tx('df.people') }}</label>
           <p-inputnumber inputId="dist-size" formControlName="size" [min]="1" [max]="20" [showButtons]="true" styleClass="full" /></span>
-        <span><label for="dist-age">Âge du référent</label>
+        <span><label for="dist-age">{{ tx('df.age') }}</label>
           <p-select inputId="dist-age" formControlName="age" [options]="ages" optionValue="value" [showClear]="true"
-            placeholder="Non précisé" styleClass="full" /></span>
-        <span><label for="dist-district">Quartier</label>
-          <input pInputText id="dist-district" formControlName="district" maxlength="60" placeholder="Facultatif" /></span>
+            [placeholder]="tx('df.unspecified')" styleClass="full" /></span>
+        <span><label for="dist-district">{{ tx('df.district') }}</label>
+          <input pInputText id="dist-district" formControlName="district" maxlength="60" [placeholder]="tx('df.optional')" /></span>
       </div>
     }
     @if (sent() && householdProblem()) {
@@ -35,7 +35,7 @@
   </fieldset>
 
   <fieldset formArrayName="lines">
-    <legend>Produits remis</legend>
+    <legend>{{ tx('df.products') }}</legend>
     @for (l of lines.controls; track l; let i = $index) {
       <div class="line" [formGroupName]="i">
         @if (l.value.categoria; as c) {
@@ -43,19 +43,19 @@
         } @else {
           <span class="dot" aria-hidden="true"></span>
         }
-        <p-select formControlName="categoria" [options]="categories()" optionValue="value" placeholder="Catégorie"
-          [ariaLabel]="'Catégorie, ligne ' + (i + 1)" styleClass="full" />
+        <p-select formControlName="categoria" [options]="categories()" optionValue="value" [placeholder]="tx('aw.colCategory')"
+          [ariaLabel]="tx('df.categoryLine', { n: i + 1 })" styleClass="full" />
         <p-inputnumber formControlName="kg" [min]="0" [max]="maxFor(l.value.categoria)" [maxFractionDigits]="1" suffix=" kg"
-          placeholder="kg" [ariaLabel]="'Quantité en kg, ligne ' + (i + 1)" styleClass="full" />
+          placeholder="kg" [ariaLabel]="tx('df.kgLine', { n: i + 1 })" styleClass="full" />
         <button pButton type="button" [text]="true" severity="secondary" [disabled]="lines.length === 1"
-          [attr.aria-label]="'Retirer la ligne ' + (i + 1)" (click)="remove(i)">✕</button>
+          [attr.aria-label]="tx('df.removeLine', { n: i + 1 })" (click)="remove(i)">✕</button>
         @if (sent() && problems()[i]) {
           <small class="err" role="alert">{{ problems()[i] }}</small>
         }
       </div>
     }
     @if (lines.length < categories().length) {
-      <button pButton type="button" [text]="true" size="small" (click)="add()">+ Ajouter une catégorie</button>
+      <button pButton type="button" [text]="true" size="small" (click)="add()">{{ tx('df.addCategory') }}</button>
     }
   </fieldset>
 
@@ -63,7 +63,7 @@
     <p-message severity="error" styleClass="msg">{{ error() }}</p-message>
   }
   <div class="total">
-    <span><app-icon name="meals" /><b>≈ {{ meals(total()) }} repas</b> · {{ kg(total()) }}</span>
-    <button pButton type="submit" [loading]="busy()" [disabled]="!categories().length">Enregistrer</button>
+    <span><app-icon name="meals" /><b>{{ tx('df.meals', { n: meals(total()) }) }}</b> · {{ kg(total()) }}</span>
+    <button pButton type="submit" [loading]="busy()" [disabled]="!categories().length">{{ tx('df.save') }}</button>
   </div>
 </form>

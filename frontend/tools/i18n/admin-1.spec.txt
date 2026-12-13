@@ -1,0 +1,279 @@
+# feature: admin
+@ data-access/admin.logic.ts
+R const ACTIONS: Record<string, string> = {
+  'donation.accept': 'Offre acceptée',
+  'donation.assign': 'Don affecté à un point',
+  'donation.collect': 'Don collecté',
+  'donation.refuse': 'Offre refusée',
+  'distribution.create': 'Distribution enregistrée',
+  'stock.adjust': 'Stock corrigé',
+  'point.create': 'Point de retrait créé',
+  'point.update': 'Point de retrait modifié',
+  'user.suspend': 'Compte suspendu',
+  'user.activate': 'Compte réactivé',
+  'user.role': 'Rôle modifié',
+  'user.rename': 'Nom modifié',
+  'user.sessions_revoked': 'Sessions fermées',
+  'account.sessions_closed': 'Autres sessions fermées',
+  'invitation.issue': 'Invitation créée',
+  'invitation.revoke': 'Invitation annulée',
+  'admin.bootstrap': 'Premier administrateur créé',
+};
+const OPERATIONS: Record<string, string> = { create: 'Ligne ajoutée', update: 'Ligne modifiée', delete: 'Ligne supprimée' };
+
+/** French wording of an audit action; back-office edits read « Ligne modifiée · table ». */
+export function actionLabel(action: string): string {
+  if (ACTIONS[action]) return ACTIONS[action];
+  const m = /^admin\.(create|update|delete)\.(.+)$/.exec(action);
+  if (m) return `${OPERATIONS[m[1]]} · ${m[2]}`;
+  return action;
+} >>> /** The dictionary text for `group.code` (dots in the code become underscores), or null when there is none. */
+function known(group: string, code: string): string | null {
+  const key = `${group}.${code.replace(/\./g, '_')}`;
+  const text = TX(key as Parameters<typeof TX>[0]);
+  return text === key ? null : text;
+}
+
+/** Audit action in plain words; back-office edits read « Row updated · table ». */
+export function actionLabel(action: string): string {
+  const named = known('act', action);
+  if (named) return named;
+  const m = /^admin\.(create|update|delete)\.(.+)$/.exec(action);
+  if (m) return `${known('op', m[1])} · ${m[2]}`;
+  return action;
+}
+K act.donation_accept | Offre acceptée | Offerta accettata | Offer accepted
+K act.donation_assign | Don affecté à un point | Donazione assegnata a un punto | Donation assigned to a point
+K act.donation_collect | Don collecté | Donazione ritirata | Donation collected
+K act.donation_refuse | Offre refusée | Offerta rifiutata | Offer refused
+K act.distribution_create | Distribution enregistrée | Distribuzione registrata | Distribution recorded
+K act.stock_adjust | Stock corrigé | Scorte rettificate | Stock corrected
+K act.point_create | Point de retrait créé | Punto di ritiro creato | Pickup point created
+K act.point_update | Point de retrait modifié | Punto di ritiro modificato | Pickup point updated
+K act.user_suspend | Compte suspendu | Account sospeso | Account suspended
+K act.user_activate | Compte réactivé | Account riattivato | Account reactivated
+K act.user_role | Rôle modifié | Ruolo modificato | Role changed
+K act.user_rename | Nom modifié | Nome modificato | Name changed
+K act.user_sessions_revoked | Sessions fermées | Sessioni chiuse | Sessions closed
+K act.account_sessions_closed | Autres sessions fermées | Altre sessioni chiuse | Other sessions closed
+K act.invitation_issue | Invitation créée | Invito creato | Invitation created
+K act.invitation_revoke | Invitation annulée | Invito annullato | Invitation cancelled
+K act.admin_bootstrap | Premier administrateur créé | Primo amministratore creato | First administrator created
+K op.create | Ligne ajoutée | Riga aggiunta | Row added
+K op.update | Ligne modifiée | Riga modificata | Row updated
+K op.delete | Ligne supprimée | Riga eliminata | Row deleted
+R   'donations.create': { group: 'Dons', label: 'Proposer ou enregistrer un don' }, >>> 'donations.create': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_create'); } },
+K perm.donations_create | Proposer ou enregistrer un don | Proporre o registrare una donazione | Offer or record a donation
+R   'donations.read_own': { group: 'Dons', label: 'Voir ses propres dons' }, >>> 'donations.read_own': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_read_own'); } },
+K perm.donations_read_own | Voir ses propres dons | Vedere le proprie donazioni | See own donations
+R   'donations.read_all': { group: 'Dons', label: 'Voir tous les dons' }, >>> 'donations.read_all': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_read_all'); } },
+K perm.donations_read_all | Voir tous les dons | Vedere tutte le donazioni | See all donations
+R   'donations.accept': { group: 'Dons', label: 'Accepter une offre' }, >>> 'donations.accept': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_accept'); } },
+K perm.donations_accept | Accepter une offre | Accettare un’offerta | Accept an offer
+R   'donations.refuse': { group: 'Dons', label: 'Refuser une offre' }, >>> 'donations.refuse': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_refuse'); } },
+K perm.donations_refuse | Refuser une offre | Rifiutare un’offerta | Refuse an offer
+R   'donations.assign': { group: 'Dons', label: 'Affecter un don à un point' }, >>> 'donations.assign': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_assign'); } },
+K perm.donations_assign | Affecter un don à un point | Assegnare una donazione a un punto | Assign a donation to a point
+R   'donations.collect': { group: 'Dons', label: 'Enregistrer une collecte' }, >>> 'donations.collect': { get group() { return TX('pg.donations'); }, get label() { return TX('perm.donations_collect'); } },
+K perm.donations_collect | Enregistrer une collecte | Registrare un ritiro | Record a pickup
+R   'points.read': { group: 'Stocks et distributions', label: 'Voir les points et les stocks' }, >>> 'points.read': { get group() { return TX('pg.stock'); }, get label() { return TX('perm.points_read'); } },
+K perm.points_read | Voir les points et les stocks | Vedere punti e scorte | See points and stock
+R   'stock.adjust': { group: 'Stocks et distributions', label: 'Corriger un stock' }, >>> 'stock.adjust': { get group() { return TX('pg.stock'); }, get label() { return TX('perm.stock_adjust'); } },
+K perm.stock_adjust | Corriger un stock | Rettificare le scorte | Correct stock
+R   'distributions.read': { group: 'Stocks et distributions', label: 'Voir les distributions' }, >>> 'distributions.read': { get group() { return TX('pg.stock'); }, get label() { return TX('perm.distributions_read'); } },
+K perm.distributions_read | Voir les distributions | Vedere le distribuzioni | See distributions
+R   'distributions.create': { group: 'Stocks et distributions', label: 'Enregistrer une distribution' }, >>> 'distributions.create': { get group() { return TX('pg.stock'); }, get label() { return TX('perm.distributions_create'); } },
+K perm.distributions_create | Enregistrer une distribution | Registrare una distribuzione | Record a distribution
+R   'reports.read': { group: 'Stocks et distributions', label: 'Voir les rapports' }, >>> 'reports.read': { get group() { return TX('pg.stock'); }, get label() { return TX('perm.reports_read'); } },
+K perm.reports_read | Voir les rapports | Vedere i report | See reports
+R   'settings.manage': { group: 'Stocks et distributions', label: 'Gérer les paramètres des points' }, >>> 'settings.manage': { get group() { return TX('pg.stock'); }, get label() { return TX('perm.settings_manage'); } },
+K perm.settings_manage | Gérer les paramètres des points | Gestire le impostazioni dei punti | Manage point settings
+R   'volunteers.read': { group: 'Bénévolat', label: 'Voir les bénévoles' }, >>> 'volunteers.read': { get group() { return TX('pg.volunteering'); }, get label() { return TX('perm.volunteers_read'); } },
+K perm.volunteers_read | Voir les bénévoles | Vedere i volontari | See volunteers
+R   'shifts.manage': { group: 'Bénévolat', label: 'Planifier les créneaux' }, >>> 'shifts.manage': { get group() { return TX('pg.volunteering'); }, get label() { return TX('perm.shifts_manage'); } },
+K perm.shifts_manage | Planifier les créneaux | Pianificare i turni | Plan shifts
+R   'missions.read': { group: 'Bénévolat', label: 'Voir les missions' }, >>> 'missions.read': { get group() { return TX('pg.volunteering'); }, get label() { return TX('perm.missions_read'); } },
+K perm.missions_read | Voir les missions | Vedere le missioni | See missions
+R   'missions.book': { group: 'Bénévolat', label: 'Réserver une mission' }, >>> 'missions.book': { get group() { return TX('pg.volunteering'); }, get label() { return TX('perm.missions_book'); } },
+K perm.missions_book | Réserver une mission | Prenotare una missione | Book a mission
+R   'volunteer.dashboard.read': { group: 'Bénévolat', label: 'Tableau de bord bénévole' }, >>> 'volunteer.dashboard.read': { get group() { return TX('pg.volunteering'); }, get label() { return TX('perm.volunteer_dashboard_read'); } },
+K perm.volunteer_dashboard_read | Tableau de bord bénévole | Pannello del volontario | Volunteer dashboard
+R   'profile.read': { group: 'Compte', label: 'Voir son profil' }, >>> 'profile.read': { get group() { return TX('pg.account'); }, get label() { return TX('perm.profile_read'); } },
+K perm.profile_read | Voir son profil | Vedere il proprio profilo | See own profile
+R   'profile.edit': { group: 'Compte', label: 'Modifier son profil' }, >>> 'profile.edit': { get group() { return TX('pg.account'); }, get label() { return TX('perm.profile_edit'); } },
+K perm.profile_edit | Modifier son profil | Modificare il proprio profilo | Edit own profile
+R   'users.read': { group: 'Administration', label: 'Voir les comptes' }, >>> 'users.read': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.users_read'); } },
+K perm.users_read | Voir les comptes | Vedere gli account | See accounts
+R   'users.update': { group: 'Administration', label: 'Modifier les comptes' }, >>> 'users.update': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.users_update'); } },
+K perm.users_update | Modifier les comptes | Modificare gli account | Edit accounts
+R   'users.status': { group: 'Administration', label: 'Suspendre ou réactiver un compte' }, >>> 'users.status': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.users_status'); } },
+K perm.users_status | Suspendre ou réactiver un compte | Sospendere o riattivare un account | Suspend or reactivate an account
+R   'users.assign_role': { group: 'Administration', label: 'Changer le rôle d’un compte' }, >>> 'users.assign_role': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.users_assign_role'); } },
+K perm.users_assign_role | Changer le rôle d’un compte | Cambiare il ruolo di un account | Change an account’s role
+R   'invitations.manage': { group: 'Administration', label: 'Inviter des coordinateurs' }, >>> 'invitations.manage': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.invitations_manage'); } },
+K perm.invitations_manage | Inviter des coordinateurs | Invitare coordinatori | Invite coordinators
+R   'roles.read': { group: 'Administration', label: 'Voir les rôles' }, >>> 'roles.read': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.roles_read'); } },
+K perm.roles_read | Voir les rôles | Vedere i ruoli | See roles
+R   'roles.permissions.update': { group: 'Administration', label: 'Modifier les permissions' }, >>> 'roles.permissions.update': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.roles_permissions_update'); } },
+K perm.roles_permissions_update | Modifier les permissions | Modificare i permessi | Edit permissions
+R   'permissions.read': { group: 'Administration', label: 'Voir les permissions' }, >>> 'permissions.read': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.permissions_read'); } },
+K perm.permissions_read | Voir les permissions | Vedere i permessi | See permissions
+R   'audit.read': { group: 'Administration', label: 'Lire le journal d’audit' }, >>> 'audit.read': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.audit_read'); } },
+K perm.audit_read | Lire le journal d’audit | Leggere il registro di audit | Read the audit log
+R   'admin.statistics.read': { group: 'Administration', label: 'Voir les statistiques globales' }, >>> 'admin.statistics.read': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.admin_statistics_read'); } },
+K perm.admin_statistics_read | Voir les statistiques globales | Vedere le statistiche globali | See global statistics
+R   'admin.data.read': { group: 'Administration', label: 'Consulter toutes les données' }, >>> 'admin.data.read': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.admin_data_read'); } },
+K perm.admin_data_read | Consulter toutes les données | Consultare tutti i dati | View all data
+R   'admin.data.write': { group: 'Administration', label: 'Modifier les données' }, >>> 'admin.data.write': { get group() { return TX('pg.admin'); }, get label() { return TX('perm.admin_data_write'); } },
+K perm.admin_data_write | Modifier les données | Modificare i dati | Edit data
+K pg.donations | Dons | Donazioni | Donations
+K pg.stock | Stocks et distributions | Scorte e distribuzioni | Stock and distributions
+K pg.volunteering | Bénévolat | Volontariato | Volunteering
+K pg.account | Compte | Account | Account
+K pg.admin | Administration | Amministrazione | Administration
+R const p = PERMISSIONS[code] ?? { group: 'Autres', label: code }; >>> const p = PERMISSIONS[code] ?? { group: TX('pg.other'), label: code };
+K pg.other | Autres | Altro | Other
+R     title: 'Donateurs',
+    intro: 'Les commerces, entreprises et particuliers qui donnent. Leur compte se gère dans « Utilisateurs ».', >>>     get title() { return TX('area.donateurs.title'); },
+    get intro() { return TX('area.donateurs.intro'); },
+K area.donateurs.title | Donateurs | Donatori | Donors
+K area.donateurs.intro | Les commerces, entreprises et particuliers qui donnent. Leur compte se gère dans « Utilisateurs ». | Negozi, aziende e privati che donano. Il loro account si gestisce in «Utenti». | Shops, companies and individuals who donate. Their account is managed in “Users”.
+R { table: 'donatori', label: 'Donateurs' } >>> { table: 'donatori', get label() { return TX('view.donatori'); } }
+K view.donatori | Donateurs | Donatori | Donors
+R { table: 'donor_details', label: 'Type et entreprise' } >>> { table: 'donor_details', get label() { return TX('view.donor_details'); } }
+K view.donor_details | Type et entreprise | Tipo e azienda | Type and company
+R     title: 'Bénévoles',
+    intro: 'Les bénévoles, leurs créneaux, leurs disponibilités et les présences validées.', >>>     get title() { return TX('area.benevoles.title'); },
+    get intro() { return TX('area.benevoles.intro'); },
+K area.benevoles.title | Bénévoles | Volontari | Volunteers
+K area.benevoles.intro | Les bénévoles, leurs créneaux, leurs disponibilités et les présences validées. | I volontari, i loro turni, le disponibilità e le presenze convalidate. | Volunteers, their shifts, availability and confirmed attendance.
+R { table: 'turni', label: 'Créneaux' } >>> { table: 'turni', get label() { return TX('view.turni'); } }
+K view.turni | Créneaux | Turni | Shifts
+R { table: 'volontari', label: 'Bénévoles' } >>> { table: 'volontari', get label() { return TX('view.volontari'); } }
+K view.volontari | Bénévoles | Volontari | Volunteers
+R { table: 'volunteer_days', label: 'Disponibilités' } >>> { table: 'volunteer_days', get label() { return TX('view.volunteer_days'); } }
+K view.volunteer_days | Disponibilités | Disponibilità | Availability
+R { table: 'volunteer_attendance', label: 'Présences' } >>> { table: 'volunteer_attendance', get label() { return TX('view.volunteer_attendance'); } }
+K view.volunteer_attendance | Présences | Presenze | Attendance
+R     title: 'Foyers aidés',
+    intro: 'Les foyers bénéficiaires, toujours anonymes : taille du foyer, tranche d’âge et quartier.', >>>     get title() { return TX('area.foyers.title'); },
+    get intro() { return TX('area.foyers.intro'); },
+K area.foyers.title | Foyers aidés | Nuclei aiutati | Households helped
+K area.foyers.intro | Les foyers bénéficiaires, toujours anonymes : taille du foyer, tranche d’âge et quartier. | I nuclei beneficiari, sempre anonimi: dimensione, fascia d’età e quartiere. | Beneficiary households, always anonymous: size, age group and district.
+R { table: 'beneficiari', label: 'Foyers' } >>> { table: 'beneficiari', get label() { return TX('view.beneficiari'); } }
+K view.beneficiari | Foyers | Nuclei | Households
+R     title: 'Dons',
+    intro: 'Toutes les offres de dons, avec leur acceptation ou leur refus.', >>>     get title() { return TX('area.dons.title'); },
+    get intro() { return TX('area.dons.intro'); },
+K area.dons.title | Dons | Donazioni | Donations
+K area.dons.intro | Toutes les offres de dons, avec leur acceptation ou leur refus. | Tutte le offerte di donazione, con accettazione o rifiuto. | All donation offers, with their acceptance or refusal.
+R { table: 'donazioni', label: 'Tous les dons' } >>> { table: 'donazioni', get label() { return TX('view.donazioni'); } }
+K view.donazioni | Tous les dons | Tutte le donazioni | All donations
+R { table: 'donazioni_accettate', label: 'Acceptés' } >>> { table: 'donazioni_accettate', get label() { return TX('view.donazioni_accettate'); } }
+K view.donazioni_accettate | Acceptés | Accettate | Accepted
+R { table: 'donazioni_rifiutate', label: 'Refusés' } >>> { table: 'donazioni_rifiutate', get label() { return TX('view.donazioni_rifiutate'); } }
+K view.donazioni_rifiutate | Refusés | Rifiutate | Refused
+R     title: 'Stocks et points',
+    intro: 'Les points de retrait, le stock de chaque catégorie et l’historique des corrections.', >>>     get title() { return TX('area.stocks.title'); },
+    get intro() { return TX('area.stocks.intro'); },
+K area.stocks.title | Stocks et points | Scorte e punti | Stock and points
+K area.stocks.intro | Les points de retrait, le stock de chaque catégorie et l’historique des corrections. | I punti di ritiro, le scorte di ogni categoria e lo storico delle rettifiche. | Pickup points, stock in each category and the correction history.
+R { table: 'punti_ritiro', label: 'Points de retrait' } >>> { table: 'punti_ritiro', get label() { return TX('view.punti_ritiro'); } }
+K view.punti_ritiro | Points de retrait | Punti di ritiro | Pickup points
+R { table: 'giacenze', label: 'Stocks' } >>> { table: 'giacenze', get label() { return TX('view.giacenze'); } }
+K view.giacenze | Stocks | Scorte | Stock
+R { table: 'rettifiche_giacenze', label: 'Corrections' } >>> { table: 'rettifiche_giacenze', get label() { return TX('view.rettifiche_giacenze'); } }
+K view.rettifiche_giacenze | Corrections | Rettifiche | Corrections
+R { table: 'coordinator_points', label: 'Coordinateurs par point' } >>> { table: 'coordinator_points', get label() { return TX('view.coordinator_points'); } }
+K view.coordinator_points | Coordinateurs par point | Coordinatori per punto | Coordinators by point
+R     title: 'Distributions',
+    intro: 'Chaque remise de produits à un foyer : point, catégorie, quantité et repas équivalents.', >>>     get title() { return TX('area.distributions.title'); },
+    get intro() { return TX('area.distributions.intro'); },
+K area.distributions.title | Distributions | Distribuzioni | Distributions
+K area.distributions.intro | Chaque remise de produits à un foyer : point, catégorie, quantité et repas équivalents. | Ogni consegna di prodotti a un nucleo: punto, categoria, quantità e pasti equivalenti. | Each handover of products to a household: point, category, quantity and equivalent meals.
+R { table: 'distribuzioni', label: 'Distributions' } >>> { table: 'distribuzioni', get label() { return TX('view.distribuzioni'); } }
+K view.distribuzioni | Distributions | Distribuzioni | Distributions
+R const COLUMNS: Record<string, string> = {
+  id_donazione: 'Nº don', id_donatore: 'Donateur', id_punto: 'Point', id_volontario: 'Bénévole', id_turno: 'Créneau',
+  id_beneficiario_anonimo: 'Foyer', id_distribuzione: 'Nº distribution', id_giacenza: 'Nº stock', id_rettifica: 'Nº correction',
+  nome: 'Nom', nome_donatore: 'Nom', tipologia_donatore: 'Type', quartiere: 'Quartier', quartiere_residenza: 'Quartier',
+  capacita_max_kg: 'Capacité (kg)', famiglie_assistite: 'Familles suivies', categoria: 'Catégorie', deperibilita: 'Conservation',
+  descrizione_prodotto: 'Produit', quantita_kg: 'Quantité (kg)', data_ricezione: 'Proposé le', data_scadenza: 'Péremption',
+  stato: 'État', unita: 'Unités', accettata_il: 'Accepté le', motivo: 'Raison', nota: 'Note', rifiutata_il: 'Refusé le',
+  rifiutata_da: 'Refusé par', quantita_disponibile_kg: 'Disponible (kg)', soglia_minima_kg: 'Seuil (kg)',
+  kg_in_scadenza_48h: 'Périme sous 48 h (kg)', stato_scorte: 'État du stock', ultimo_aggiornamento: 'Mis à jour',
+  prima_kg: 'Avant (kg)', dopo_kg: 'Après (kg)', delta_kg: 'Écart (kg)', creata_il: 'Le', creata_da: 'Par',
+  fascia_eta: 'Âge', componenti_nucleo: 'Personnes', data_distribuzione: 'Date', kg_distribuiti: 'Kg remis',
+  pasti_equivalenti: 'Repas', data_turno: 'Date', fascia_oraria: 'Horaire', ore_durata: 'Heures', mansione: 'Mission',
+  data_registrazione: 'Inscrit le', account_id: 'Compte', point_id: 'Point', weekday: 'Jour', shift_id: 'Créneau',
+  hours: 'Heures', verified_by: 'Validé par', verified_at: 'Validé le', kind: 'Type', company_name: 'Entreprise',
+  email: 'E-mail', name: 'Nom', role: 'Rôle', active: 'Actif', display_name: 'Nom affiché', city: 'Ville', phone: 'Téléphone',
+};
+/** French heading for a column; unknown columns keep their database name. */
+export const columnLabel = (name: string) => COLUMNS[name] ?? name; >>> /** Heading for a column; unknown columns keep their database name. */
+export const columnLabel = (name: string) => known('col', name) ?? name;
+K col.id_donazione | Nº don | N. donazione | Donation no.
+K col.id_donatore | Donateur | Donatore | Donor
+K col.id_punto | Point | Punto | Point
+K col.id_volontario | Bénévole | Volontario | Volunteer
+K col.id_turno | Créneau | Turno | Shift
+K col.id_beneficiario_anonimo | Foyer | Nucleo | Household
+K col.id_distribuzione | Nº distribution | N. distribuzione | Distribution no.
+K col.id_giacenza | Nº stock | N. scorta | Stock no.
+K col.id_rettifica | Nº correction | N. rettifica | Correction no.
+K col.nome | Nom | Nome | Name
+K col.nome_donatore | Nom | Nome | Name
+K col.tipologia_donatore | Type | Tipo | Type
+K col.quartiere | Quartier | Quartiere | District
+K col.quartiere_residenza | Quartier | Quartiere | District
+K col.capacita_max_kg | Capacité (kg) | Capacità (kg) | Capacity (kg)
+K col.famiglie_assistite | Familles suivies | Famiglie seguite | Families followed
+K col.categoria | Catégorie | Categoria | Category
+K col.deperibilita | Conservation | Conservazione | Storage
+K col.descrizione_prodotto | Produit | Prodotto | Product
+K col.quantita_kg | Quantité (kg) | Quantità (kg) | Quantity (kg)
+K col.data_ricezione | Proposé le | Proposta il | Offered on
+K col.data_scadenza | Péremption | Scadenza | Expiry
+K col.stato | État | Stato | Status
+K col.unita | Unités | Unità | Units
+K col.accettata_il | Accepté le | Accettata il | Accepted on
+K col.motivo | Raison | Motivo | Reason
+K col.nota | Note | Nota | Note
+K col.rifiutata_il | Refusé le | Rifiutata il | Refused on
+K col.rifiutata_da | Refusé par | Rifiutata da | Refused by
+K col.quantita_disponibile_kg | Disponible (kg) | Disponibile (kg) | Available (kg)
+K col.soglia_minima_kg | Seuil (kg) | Soglia (kg) | Threshold (kg)
+K col.kg_in_scadenza_48h | Périme sous 48 h (kg) | Scade entro 48 h (kg) | Expires within 48 h (kg)
+K col.stato_scorte | État du stock | Stato delle scorte | Stock status
+K col.ultimo_aggiornamento | Mis à jour | Aggiornato | Updated
+K col.prima_kg | Avant (kg) | Prima (kg) | Before (kg)
+K col.dopo_kg | Après (kg) | Dopo (kg) | After (kg)
+K col.delta_kg | Écart (kg) | Differenza (kg) | Difference (kg)
+K col.creata_il | Le | Il | On
+K col.creata_da | Par | Da | By
+K col.fascia_eta | Âge | Età | Age
+K col.componenti_nucleo | Personnes | Persone | People
+K col.data_distribuzione | Date | Data | Date
+K col.kg_distribuiti | Kg remis | Kg consegnati | Kg handed over
+K col.pasti_equivalenti | Repas | Pasti | Meals
+K col.data_turno | Date | Data | Date
+K col.fascia_oraria | Horaire | Orario | Time
+K col.ore_durata | Heures | Ore | Hours
+K col.mansione | Mission | Mansione | Task
+K col.data_registrazione | Inscrit le | Iscritto il | Signed up on
+K col.account_id | Compte | Account | Account
+K col.point_id | Point | Punto | Point
+K col.weekday | Jour | Giorno | Day
+K col.shift_id | Créneau | Turno | Shift
+K col.hours | Heures | Ore | Hours
+K col.verified_by | Validé par | Convalidato da | Confirmed by
+K col.verified_at | Validé le | Convalidato il | Confirmed on
+K col.kind | Type | Tipo | Type
+K col.company_name | Entreprise | Azienda | Company
+K col.email | E-mail | E-mail | Email
+K col.name | Nom | Nome | Name
+K col.role | Rôle | Ruolo | Role
+K col.active | Actif | Attivo | Active
+K col.display_name | Nom affiché | Nome visualizzato | Display name
+K col.city | Ville | Città | City
+K col.phone | Téléphone | Telefono | Phone

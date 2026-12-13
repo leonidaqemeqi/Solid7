@@ -1,12 +1,7 @@
+import { tContact } from '../contact.i18n';
 /** Contact page content and the e-mail draft built from the form (no server-side sending, see task 18). */
-export const SUBJECTS = [
-  'Devenir volontaire',
-  'Proposer un don',
-  'Proposer un partenariat',
-  'Demande d’aide alimentaire',
-  'Presse et médias',
-  'Autre question',
-] as const;
+/** Subjects in the active language (a function, so the list follows a language change). */
+export const subjects = () => [tContact('subjects.volunteer'), tContact('subjects.donation'), tContact('subjects.partnership'), tContact('subjects.foodAid'), tContact('subjects.press'), tContact('subjects.other')];
 
 export interface ContactMessage {
   readonly name: string;
@@ -25,21 +20,21 @@ export function mapLink(city: string) {
   return `https://www.openstreetmap.org/search?query=${encodeURIComponent(city)}`;
 }
 
-export const FAQ = [
+export const faq = () => [
   {
-    q: 'Comment puis-je devenir volontaire ?',
-    a: 'Créez un compte bénévole depuis la page « S’impliquer », puis réservez une mission ouverte dans votre espace. Un coordinateur valide ensuite vos heures.',
+    q: tContact('faqs.q1'),
+    a: tContact('faqs.a1'),
   },
   {
-    q: 'Puis-je faire un don en nature (aliments, matériel) ?',
-    a: 'Oui. Depuis « Faire un don », décrivez vos produits, leur quantité et leur date de péremption ; un coordinateur accepte l’offre et choisit le point de retrait.',
+    q: tContact('faqs.q2'),
+    a: tContact('faqs.a2'),
   },
   {
-    q: 'Comment proposer un partenariat ?',
-    a: 'Choisissez le sujet « Proposer un partenariat » dans le formulaire ci-dessus et présentez votre organisation et vos surplus habituels.',
+    q: tContact('faqs.q3'),
+    a: tContact('faqs.a3'),
   },
   {
-    q: 'Où se déroulent vos actions ?',
-    a: 'À Torino, dans nos points de retrait de quartier (Centro, Lingotto, San Salvario, Aurora, Mirafiori, Vanchiglia) et lors des collectes annoncées dans les actualités.',
+    q: tContact('faqs.q4'),
+    a: tContact('faqs.a4'),
   },
 ] as const;

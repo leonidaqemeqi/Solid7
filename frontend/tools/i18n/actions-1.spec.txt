@@ -1,0 +1,79 @@
+# feature: actions
+@ data/actions.data.ts
+R   category: string; >>>   category: string;
+  readonly categoryLabel: string;
+R     category: 'Collecte', >>>     category: 'Collecte',
+    get categoryLabel() { return TX('ct.collect'); },
+K ct.collect | Collecte | Raccolta | Collection
+R     category: 'Valorisation', >>>     category: 'Valorisation',
+    get categoryLabel() { return TX('ct.value'); },
+K ct.value | Valorisation | Valorizzazione | Recovery
+R     category: 'Distribution', >>>     category: 'Distribution',
+    get categoryLabel() { return TX('ct.distribution'); },
+K ct.distribution | Distribution | Distribuzione | Distribution
+R     category: 'Sensibilisation', >>>     category: 'Sensibilisation',
+    get categoryLabel() { return TX('ct.awareness'); },
+K ct.awareness | Sensibilisation | Sensibilizzazione | Awareness
+R     category: 'Bénévolat', >>>     category: 'Bénévolat',
+    get categoryLabel() { return TX('ct.volunteering'); },
+K ct.volunteering | Bénévolat | Volontariato | Volunteering
+R     category: 'Impact', >>>     category: 'Impact',
+    get categoryLabel() { return TX('ct.impact'); },
+K ct.impact | Impact | Impatto | Impact
+R     title: 'Collecte des surplus', >>>     get title() { return TX('ac1.title'); },
+K ac1.title | Collecte des surplus | Raccolta delle eccedenze | Surplus collection
+R     summary: 'Nous récupérons les aliments invendus des entreprises, commerces et producteurs.', >>>     get summary() { return TX('ac1.summary'); },
+K ac1.summary | Nous récupérons les aliments invendus des entreprises, commerces et producteurs. | Recuperiamo gli alimenti invenduti di aziende, negozi e produttori. | We recover unsold food from businesses, shops and producers.
+R     detail:
+      'Les partenaires signalent leurs surplus. Les bénévoles organisent une tournée pour les récupérer avant leur distribution.', >>>     get detail() { return TX('ac1.detail'); },
+K ac1.detail | Les partenaires signalent leurs surplus. Les bénévoles organisent une tournée pour les récupérer avant leur distribution. | I partner segnalano le loro eccedenze. I volontari organizzano un giro per recuperarle prima della distribuzione. | Partners report their surplus. Volunteers plan a round to collect it before it is given out.
+R     title: 'Gestion et valorisation', >>>     get title() { return TX('ac2.title'); },
+K ac2.title | Gestion et valorisation | Gestione e valorizzazione | Handling and recovery
+R     summary: 'Nous trions, contrôlons et stockons les aliments pour garantir leur qualité.', >>>     get summary() { return TX('ac2.summary'); },
+K ac2.summary | Nous trions, contrôlons et stockons les aliments pour garantir leur qualité. | Smistiamo, controlliamo e conserviamo gli alimenti per garantirne la qualità. | We sort, check and store food to guarantee its quality.
+R     detail:
+      'À leur arrivée, les produits sont vérifiés puis rangés selon leurs conditions de conservation.', >>>     get detail() { return TX('ac2.detail'); },
+K ac2.detail | À leur arrivée, les produits sont vérifiés puis rangés selon leurs conditions de conservation. | All’arrivo, i prodotti vengono controllati e poi riposti secondo le loro condizioni di conservazione. | On arrival, products are checked and then stored according to how they must be kept.
+R     title: 'Distribution solidaire', >>>     get title() { return TX('ac3.title'); },
+K ac3.title | Distribution solidaire | Distribuzione solidale | Solidarity distribution
+R     summary: 'Nous redistribuons les aliments aux personnes et familles dans le besoin.', >>>     get summary() { return TX('ac3.summary'); },
+K ac3.summary | Nous redistribuons les aliments aux personnes et familles dans le besoin. | Ridistribuiamo gli alimenti a persone e famiglie in difficoltà. | We pass food on to people and families in need.
+R     detail:
+      'Les colis sont préparés selon les disponibilités puis remis aux familles dans nos points de retrait.', >>>     get detail() { return TX('ac3.detail'); },
+K ac3.detail | Les colis sont préparés selon les disponibilités puis remis aux familles dans nos points de retrait. | I pacchi vengono preparati in base alle disponibilità e poi consegnati alle famiglie nei nostri punti di ritiro. | Parcels are prepared from what is available, then handed to families at our pickup points.
+R     title: 'Lutte contre le gaspillage', >>>     get title() { return TX('ac4.title'); },
+K ac4.title | Lutte contre le gaspillage | Lotta allo spreco | Fighting waste
+R     summary: 'Nous organisons des ateliers pour une consommation plus responsable.', >>>     get summary() { return TX('ac4.summary'); },
+K ac4.summary | Nous organisons des ateliers pour une consommation plus responsable. | Organizziamo laboratori per un consumo più responsabile. | We run workshops for more responsible consumption.
+R     detail:
+      'Nos ateliers proposent des gestes concrets pour conserver les aliments, cuisiner les restes et mieux prévoir ses achats.', >>>     get detail() { return TX('ac4.detail'); },
+K ac4.detail | Nos ateliers proposent des gestes concrets pour conserver les aliments, cuisiner les restes et mieux prévoir ses achats. | I nostri laboratori propongono gesti concreti per conservare il cibo, cucinare gli avanzi e pianificare meglio la spesa. | Our workshops share practical ways to keep food, cook leftovers and plan shopping better.
+R     title: 'Mobilisation citoyenne', >>>     get title() { return TX('ac5.title'); },
+K ac5.title | Mobilisation citoyenne | Mobilitazione civica | Citizen action
+R     summary: 'Nous rassemblons des volontaires engagés au service de la solidarité.', >>>     get summary() { return TX('ac5.summary'); },
+K ac5.summary | Nous rassemblons des volontaires engagés au service de la solidarité. | Riuniamo volontari impegnati al servizio della solidarietà. | We bring together committed volunteers in the service of solidarity.
+R     detail:
+      'Les volontaires participent aux collectes, au tri et à la préparation des colis selon leurs disponibilités.', >>>     get detail() { return TX('ac5.detail'); },
+K ac5.detail | Les volontaires participent aux collectes, au tri et à la préparation des colis selon leurs disponibilités. | I volontari partecipano alle raccolte, allo smistamento e alla preparazione dei pacchi secondo la loro disponibilità. | Volunteers help with collections, sorting and parcel preparation as their time allows.
+R     title: 'Impact environnemental', >>>     get title() { return TX('ac6.title'); },
+K ac6.title | Impact environnemental | Impatto ambientale | Environmental impact
+R     summary: 'Nous réduisons les déchets alimentaires et les émissions de CO₂.', >>>     get summary() { return TX('ac6.summary'); },
+K ac6.summary | Nous réduisons les déchets alimentaires et les émissions de CO₂. | Riduciamo i rifiuti alimentari e le emissioni di CO₂. | We cut food waste and CO₂ emissions.
+R     detail:
+      'Suivre les quantités récupérées permet de mesurer les ressources préservées et de mieux organiser les prochaines collectes.', >>>     get detail() { return TX('ac6.detail'); },
+K ac6.detail | Suivre les quantités récupérées permet de mesurer les ressources préservées et de mieux organiser les prochaines collectes. | Seguire le quantità recuperate permette di misurare le risorse preservate e organizzare meglio le prossime raccolte. | Tracking the quantities recovered measures the resources saved and helps plan the next collections.
+R   { icon: 'transportation', title: 'Collecter', text: 'les surplus' }, >>>   { icon: 'transportation', get title() { return TX('ps.t1'); }, get text() { return TX('ps.x1'); } },
+K ps.t1 | Collecter | Raccogliere | Collect
+K ps.x1 | les surplus | le eccedenze | surplus
+R   { icon: 'search', title: 'Trier', text: 'et contrôler' }, >>>   { icon: 'search', get title() { return TX('ps.t2'); }, get text() { return TX('ps.x2'); } },
+K ps.t2 | Trier | Smistare | Sort
+K ps.x2 | et contrôler | e controllare | and check
+R   { icon: 'donation-boxes', title: 'Stocker', text: 'en toute sécurité' }, >>>   { icon: 'donation-boxes', get title() { return TX('ps.t3'); }, get text() { return TX('ps.x3'); } },
+K ps.t3 | Stocker | Conservare | Store
+K ps.x3 | en toute sécurité | in sicurezza | safely
+R   { icon: 'community', title: 'Distribuer', text: 'aux bénéficiaires' }, >>>   { icon: 'community', get title() { return TX('ps.t4'); }, get text() { return TX('ps.x4'); } },
+K ps.t4 | Distribuer | Distribuire | Distribute
+K ps.x4 | aux bénéficiaires | ai beneficiari | to beneficiaries
+R   { icon: 'sustainability', title: 'Mesurer', text: 'notre impact' }, >>>   { icon: 'sustainability', get title() { return TX('ps.t5'); }, get text() { return TX('ps.x5'); } },
+K ps.t5 | Mesurer | Misurare | Measure
+K ps.x5 | notre impact | il nostro impatto | our impact

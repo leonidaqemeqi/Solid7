@@ -1,0 +1,79 @@
+# feature: contact
+@ pages/contact-page/contact-page.component.html
+A crumb hero.crumb | Contact | Contatti | Contact
+A badge hero.badge | Contactez-nous | Contattaci | Contact us
+A title hero.title | Restons | Restiamo | Let’s stay
+A highlight hero.highlight | en contact | in contatto | in touch
+A text hero.text | Une question, une suggestion, un partenariat ou l’envie de vous engager ? Notre équipe est à votre écoute ! | Una domanda, un suggerimento, una collaborazione o la voglia di impegnarti? Il nostro team ti ascolta! | A question, a suggestion, a partnership or the wish to get involved? Our team is here to listen!
+A alt hero.alt | Une volontaire souriante échange avec une habitante | Una volontaria sorridente parla con un’abitante del quartiere | A smiling volunteer talks with a local resident
+T info.phone | Téléphone | Telefono | Phone
+T info.email | E-mail | E-mail | Email
+T info.city | Ville | Città | City
+T form.badge | Formulaire de contact | Modulo di contatto | Contact form
+T form.title | Envoyez-nous un message | Inviaci un messaggio | Send us a message
+T form.opened | Votre messagerie s’est ouverte avec le message prêt à partir. | La tua posta si è aperta con il messaggio pronto da inviare. | Your email app has opened with the message ready to go.
+R Envoyez-le depuis votre messagerie pour qu’il nous parvienne.
+            Rien n’est envoyé depuis cette page.</p> >>> {{ TX('form.sendIt') }}</p>
+K form.sendIt | Envoyez-le depuis votre messagerie pour qu’il nous parvienne. Rien n’est envoyé depuis cette page. | Invialo dalla tua posta perché ci arrivi. Questa pagina non invia nulla. | Send it from your email app so it reaches us. Nothing is sent from this page.
+T form.again | Écrire un autre message | Scrivi un altro messaggio | Write another message
+T form.name | Nom complet | Nome e cognome | Full name
+A placeholder form.namePlaceholder | Votre nom | Il tuo nome | Your name
+T form.nameError | Indiquez votre nom. | Indica il tuo nome. | Enter your name.
+A placeholder form.emailPlaceholder | votre@email.com | tua@email.it | your@email.com
+T form.emailError | Indiquez une adresse e-mail valide. | Indica un indirizzo e-mail valido. | Enter a valid email address.
+T form.subject | Sujet | Oggetto | Subject
+T form.chooseSubject | Choisissez un sujet | Scegli un oggetto | Choose a subject
+T form.subjectError | Choisissez un sujet. | Scegli un oggetto. | Choose a subject.
+T form.message | Votre message | Il tuo messaggio | Your message
+A placeholder form.messagePlaceholder | Écrivez votre message ici… | Scrivi qui il tuo messaggio… | Write your message here…
+T form.messageError | Votre message doit contenir au moins 10 caractères. | Il messaggio deve contenere almeno 10 caratteri. | Your message must be at least 10 characters long.
+T form.prepare | Préparer le message | Prepara il messaggio | Prepare the message
+T form.hint | Le bouton ouvre votre messagerie avec le message prêt à envoyer. | Il pulsante apre la tua posta con il messaggio pronto da inviare. | The button opens your email app with the message ready to send.
+T map | Voir sur OpenStreetMap | Vedi su OpenStreetMap | View on OpenStreetMap
+T seat | Notre siège | La nostra sede | Our office
+A alt seatAlt | Façade du siège de Buby Solidale | Facciata della sede di Buby Solidale | Front of the Buby Solidale office
+T faq.badge | Questions fréquentes | Domande frequenti | Frequently asked questions
+T faq.title | Vous avez une question ? | Hai una domanda? | Have a question?
+A alt faq.alt | Une caisse de légumes frais Buby Solidale | Una cassetta di verdure fresche Buby Solidale | A crate of fresh Buby Solidale vegetables
+T help.title | Besoin d’une aide rapide ? | Ti serve un aiuto rapido? | Need quick help?
+T help.text | Notre équipe répond à vos questions par téléphone pendant les heures d’ouverture. | Il nostro team risponde al telefono durante l’orario di apertura. | Our team answers your questions by phone during opening hours.
+T help.call | Appeler | Chiama | Call
+T help.volunteer | Devenir volontaire | Diventa volontario | Become a volunteer
+@ data-access/contact.logic.ts
+R export const SUBJECTS = [
+  'Devenir volontaire',
+  'Proposer un don',
+  'Proposer un partenariat',
+  'Demande d’aide alimentaire',
+  'Presse et médias',
+  'Autre question',
+] as const; >>> /** Subjects in the active language (a function, so the list follows a language change). */
+export const subjects = () => [TX('subjects.volunteer'), TX('subjects.donation'), TX('subjects.partnership'), TX('subjects.foodAid'), TX('subjects.press'), TX('subjects.other')];
+K subjects.volunteer | Devenir volontaire | Diventare volontario | Becoming a volunteer
+K subjects.donation | Proposer un don | Proporre una donazione | Offering a donation
+K subjects.partnership | Proposer un partenariat | Proporre una collaborazione | Proposing a partnership
+K subjects.foodAid | Demande d’aide alimentaire | Richiesta di aiuto alimentare | Request for food aid
+K subjects.press | Presse et médias | Stampa e media | Press and media
+K subjects.other | Autre question | Altra domanda | Other question
+R export const FAQ = [ >>> export const faq = () => [
+S faqs.q1 | Comment puis-je devenir volontaire ? | Come posso diventare volontario? | How can I become a volunteer?
+S faqs.a1 | Créez un compte bénévole depuis la page « S’impliquer », puis réservez une mission ouverte dans votre espace. Un coordinateur valide ensuite vos heures. | Crea un account volontario dalla pagina «Partecipa», poi prenota una missione aperta nel tuo spazio. Un coordinatore convaliderà le tue ore. | Create a volunteer account from the “Get involved” page, then book an open mission in your space. A coordinator then confirms your hours.
+S faqs.q2 | Puis-je faire un don en nature (aliments, matériel) ? | Posso donare beni (alimenti, materiale)? | Can I donate goods (food, equipment)?
+S faqs.a2 | Oui. Depuis « Faire un don », décrivez vos produits, leur quantité et leur date de péremption ; un coordinateur accepte l’offre et choisit le point de retrait. | Sì. Da «Fai una donazione» descrivi i prodotti, la quantità e la data di scadenza; un coordinatore accetta l’offerta e sceglie il punto di ritiro. | Yes. From “Make a donation”, describe your products, their quantity and expiry date; a coordinator accepts the offer and picks the pickup point.
+S faqs.q3 | Comment proposer un partenariat ? | Come proporre una collaborazione? | How do I propose a partnership?
+S faqs.a3 | Choisissez le sujet « Proposer un partenariat » dans le formulaire ci-dessus et présentez votre organisation et vos surplus habituels. | Scegli l’oggetto «Proporre una collaborazione» nel modulo qui sopra e presenta la tua organizzazione e le tue eccedenze abituali. | Choose the subject “Proposing a partnership” in the form above and describe your organisation and its usual surplus.
+S faqs.q4 | Où se déroulent vos actions ? | Dove si svolgono le vostre attività? | Where do you work?
+S faqs.a4 | À Torino, dans nos points de retrait de quartier (Centro, Lingotto, San Salvario, Aurora, Mirafiori, Vanchiglia) et lors des collectes annoncées dans les actualités. | A Torino, nei nostri punti di ritiro di quartiere (Centro, Lingotto, San Salvario, Aurora, Mirafiori, Vanchiglia) e durante le raccolte annunciate nelle notizie. | In Torino, at our neighbourhood pickup points (Centro, Lingotto, San Salvario, Aurora, Mirafiori, Vanchiglia) and at the collections announced in the news.
+@ pages/contact-page/contact-page.component.ts
+R import { FAQ, mailtoLink, mapLink, SUBJECTS } from '../../data-access/contact.logic'; >>> import { faq, mailtoLink, mapLink, subjects } from '../../data-access/contact.logic';
+R   protected readonly subjects = SUBJECTS;
+  protected readonly faq = FAQ; >>>   protected get subjects() {
+    return subjects();
+  }
+  protected get faq() {
+    return faq();
+  }
+@ data-access/contact.logic.spec.ts
+R import { FAQ, mailtoLink, mapLink, SUBJECTS } from './contact.logic'; >>> import { faq, mailtoLink, mapLink, subjects } from './contact.logic';
+R subject: SUBJECTS[1] >>> subject: subjects()[1]
+R FAQ.length >>> faq().length

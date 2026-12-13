@@ -1,3 +1,4 @@
+import { tDonations } from '../donations.i18n';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -51,6 +52,7 @@ type Filter = Stage | '' | 'urgent';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CoordinatorDonationsComponent {
+  protected readonly tx = tDonations;
   private readonly api = inject(CoordinatorDonationsService);
   private readonly toast = inject(MessageService);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -81,11 +83,11 @@ export class CoordinatorDonationsComponent {
   protected readonly tabs = computed(() => {
     const count = (s: Stage) => this.offers().filter((o) => stageOf(o) === s).length;
     return [
-      { label: 'Tous', value: '' as Filter, count: this.offers().length },
+      { label: tDonations('cd.all'), value: '' as Filter, count: this.offers().length },
       ...(Object.keys(STAGES) as Stage[])
         .map((s) => ({ label: STAGES[s].tab, value: s as Filter, count: count(s) }))
         .filter((t) => t.count || t.value === this.filter()),
-      ...(this.filter() === 'urgent' ? [{ label: 'Expirent sous 48 h', value: 'urgent' as Filter, count: this.totals().expiring }] : []),
+      ...(this.filter() === 'urgent' ? [{ label: tDonations('cd.exp48'), value: 'urgent' as Filter, count: this.totals().expiring }] : []),
     ];
   });
 
@@ -159,20 +161,20 @@ export class CoordinatorDonationsComponent {
   protected accept(units: number | undefined) {
     const o = this.selected();
     if (!o || this.busy()) return;
-    this.run(this.api.accept(o.id_donazione, units), 'Offre acceptée', 'Choisissez maintenant un point de retrait.', o.id_donazione);
+    this.run(this.api.accept(o.id_donazione, units), tDonations('cd.accepted'), tDonations('cd.choosePoint'), o.id_donazione);
   }
 
   protected assign(pointId: number) {
     const o = this.selected();
     if (!o || this.busy()) return;
-    const name = this.points().find((p) => p.id_punto === pointId)?.nome ?? 'le point choisi';
-    this.run(this.api.assign(o.id_donazione, pointId), 'Don affecté', `Collecte planifiée vers ${name}.`, o.id_donazione);
+    const name = this.points().find((p) => p.id_punto === pointId)?.nome ?? tDonations('cd.chosenPoint');
+    this.run(this.api.assign(o.id_donazione, pointId), tDonations('cd.assigned'), tDonations('cd.plannedTo', { name }), o.id_donazione);
   }
 
   protected refuse(r: { motivo: string; nota: string }) {
     const o = this.selected();
     if (!o || this.busy()) return;
-    this.run(this.api.refuse(o.id_donazione, r.motivo, r.nota), 'Offre refusée', 'Le donateur a été prévenu.', o.id_donazione);
+    this.run(this.api.refuse(o.id_donazione, r.motivo, r.nota), tDonations('cd.refused'), tDonations('cd.donorTold'), o.id_donazione);
   }
 
   /** Runs an action, shows the outcome and reloads the list; the row stays selected. */
@@ -187,8 +189,8 @@ export class CoordinatorDonationsComponent {
       },
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
-        const reason = typeof e.error?.detail === 'string' ? e.error.detail : 'Réessayez dans un instant.';
-        this.toast.add({ severity: 'error', summary: 'Action impossible', detail: reason, life: 6000 });
+        const reason = typeof e.error?.detail === 'string' ? e.error.detail : tDonations('cd.later');
+        this.toast.add({ severity: 'error', summary: tDonations('cd.impossible'), detail: reason, life: 6000 });
         if (e.status === 409) this.load(true);
       },
     });

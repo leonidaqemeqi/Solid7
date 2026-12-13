@@ -1,3 +1,4 @@
+import { tAdmin } from '../../admin.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,6 +20,7 @@ import { TableViewComponent } from '../data/table-view/table-view.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AreaComponent {
+  protected readonly tx = tAdmin;
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });

@@ -1,3 +1,4 @@
+import { locale } from '../../core/i18n';
 import type { Role } from '../../core/services/account.service';
 
 /** What any signed-in member may see about another one (GET /api/v1/members/:id). */
@@ -42,5 +43,5 @@ export function memberFacts(m: MemberCard): CardFact[] {
 }
 
 export const monthYear = (iso: string) =>
-  new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 

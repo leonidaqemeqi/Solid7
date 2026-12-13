@@ -1,3 +1,5 @@
+import { tVolunteer } from '../volunteer.i18n';
+import { locale } from '../../../core/i18n';
 import type { Booking } from './bookings.service';
 import { category } from './missions.service';
 
@@ -35,7 +37,7 @@ export function impact(rows: readonly Booking[], months: number, now = new Date(
     const month = key(i + 1 - months);
     return {
       month,
-      label: new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' }).format(
+      label: new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' }).format(
         new Date(month + '-01T12:00:00Z'),
       ),
       hours: round(
@@ -66,9 +68,9 @@ export function impact(rows: readonly Booking[], months: number, now = new Date(
       change: prior[i] ? Math.round((100 * (value - prior[i])) / prior[i]) : null,
     })),
     milestones: [
-      { title: 'Première mission', text: 'Une mission accomplie', earned: done.length >= 1 },
-      { title: 'Bénévole engagé', text: '10 missions accomplies', earned: done.length >= 10 },
-      { title: 'Pilier de l’équipe', text: '40 heures vérifiées', earned: totals(done)[1] >= 40 },
+      { get title() { return tVolunteer('ms.t1'); }, get text() { return tVolunteer('ms.x1'); }, earned: done.length >= 1 },
+      { get title() { return tVolunteer('ms.t2'); }, get text() { return tVolunteer('ms.x2'); }, earned: done.length >= 10 },
+      { get title() { return tVolunteer('ms.t3'); }, get text() { return tVolunteer('ms.x3'); }, earned: totals(done)[1] >= 40 },
     ],
   };
 }

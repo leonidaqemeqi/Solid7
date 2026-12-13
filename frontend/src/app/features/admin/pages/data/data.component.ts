@@ -1,3 +1,4 @@
+import { tAdmin } from '../../admin.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
@@ -24,6 +25,7 @@ import { TableViewComponent } from './table-view/table-view.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DataComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   protected readonly table = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('table'))), { initialValue: null });
   protected readonly tables = rxResource({ stream: () => this.api.tables() });

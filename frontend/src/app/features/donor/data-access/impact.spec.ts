@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { Offer } from './dashboard.service';
 import { donorImpact } from './impact';
 
@@ -52,3 +53,7 @@ describe('donorImpact', () => {
     expect(d.donut).toBe('#e6ecdf');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

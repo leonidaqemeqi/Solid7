@@ -2,7 +2,7 @@
   <button
     type="button"
     class="round toggle"
-    aria-label="Menu de navigation"
+    [attr.aria-label]="t('header.menu')"
     aria-controls="workspace-nav"
     [attr.aria-expanded]="navOpen()"
     (click)="navToggle.emit()"
@@ -13,6 +13,7 @@
   <span class="space"><app-icon name="community" /> {{ spaceLabel() }}</span>
 
   <div class="tools">
+    <app-language-switcher />
     <b-notification-bell />
 
     <div class="profile">
@@ -40,18 +41,16 @@
           id="profile-menu"
           class="menu"
           role="menu"
-          aria-label="Menu du profil"
+          [attr.aria-label]="t('header.profileMenu')"
           (keydown)="menuKey($event)"
         >
-          <a role="menuitem" [routerLink]="paths.profile" (click)="close()">Mon profil</a>
-          <a role="menuitem" [routerLink]="home()" (click)="close()">Mon espace</a>
-          <a role="menuitem" [routerLink]="paths.profile" fragment="settings" (click)="close()"
-            >Paramètres</a
-          >
-          <a role="menuitem" [routerLink]="paths.site" (click)="close()">Retour au site</a>
+          <a role="menuitem" [routerLink]="paths.profile" (click)="close()">{{ t('header.profile') }}</a>
+          <a role="menuitem" [routerLink]="home()" (click)="close()">{{ t('header.mySpace') }}</a>
+          <a role="menuitem" [routerLink]="paths.profile" fragment="settings" (click)="close()">{{ t('header.settings') }}</a>
+          <a role="menuitem" [routerLink]="paths.site" (click)="close()">{{ t('header.backToSite') }}</a>
           <hr role="separator" />
           <button type="button" role="menuitem" [disabled]="busy()" (click)="logout()">
-            {{ busy() ? 'Déconnexion…' : 'Se déconnecter' }}
+            {{ busy() ? t('header.loggingOut') : t('header.logout') }}
           </button>
           @if (error()) {
             <p role="alert">{{ error() }}</p>

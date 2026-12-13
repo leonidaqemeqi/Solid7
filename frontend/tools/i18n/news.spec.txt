@@ -1,0 +1,134 @@
+# feature: news
+@ data-access/news.logic.ts
+L nw.all | Tous les articles | Tutti gli articoli | All articles
+L nw.actions | Nos actions | Le nostre azioni | Our actions
+L nw.events | Événements | Eventi | Events
+L nw.stories | Témoignages | Testimonianze | Stories
+L nw.tips | Conseils | Consigli | Tips
+@ data/news.data.ts
+R     title: 'Bilan de notre grande collecte solidaire à Torino',
+    summary: 'Une semaine de mobilisation avec nos partenaires commerçants pour récupérer des denrées et les redistribuer aux familles.', >>>     get title() { return TX('a1.title'); },
+    get summary() { return TX('a1.summary'); },
+K a1.title | Bilan de notre grande collecte solidaire à Torino | Bilancio della nostra grande raccolta solidale a Torino | Results of our big solidarity collection in Turin
+K a1.summary | Une semaine de mobilisation avec nos partenaires commerçants pour récupérer des denrées et les redistribuer aux familles. | Una settimana di mobilitazione con i nostri partner commercianti per recuperare generi alimentari e ridistribuirli alle famiglie. | A week of action with our partner shops to recover food and pass it on to families.
+R     body: [
+      'Pendant une semaine, volontaires et commerçants partenaires se sont relayés pour récupérer les invendus encore consommables.',
+      'Chaque lot a été trié dans nos points de retrait, puis remis aux foyers accompagnés par les centres sociaux du quartier.',
+      'Les chiffres à jour de la collecte se trouvent dans le rapport d’impact de l’espace coordinateur.',
+    ], >>>     get body() { return [TX('a1.b1'), TX('a1.b2'), TX('a1.b3')]; },
+K a1.b1 | Pendant une semaine, volontaires et commerçants partenaires se sont relayés pour récupérer les invendus encore consommables. | Per una settimana volontari e commercianti partner si sono alternati per recuperare l’invenduto ancora consumabile. | For a week, volunteers and partner shops took turns recovering unsold food that was still good to eat.
+K a1.b2 | Chaque lot a été trié dans nos points de retrait, puis remis aux foyers accompagnés par les centres sociaux du quartier. | Ogni lotto è stato smistato nei nostri punti di ritiro e poi consegnato alle famiglie seguite dai centri sociali del quartiere. | Each batch was sorted at our pickup points, then handed to households supported by the neighbourhood community centres.
+K a1.b3 | Les chiffres à jour de la collecte se trouvent dans le rapport d’impact de l’espace coordinateur. | Le cifre aggiornate della raccolta si trovano nel report d’impatto dello spazio coordinatore. | The up-to-date collection figures are in the impact report of the coordinator space.
+R     title: 'Ils s’engagent avec nous',
+    summary: 'Des volontaires racontent leur première mission et ce qui les fait revenir chaque semaine.', >>>     get title() { return TX('a2.title'); },
+    get summary() { return TX('a2.summary'); },
+K a2.title | Ils s’engagent avec nous | Si impegnano con noi | They take part with us
+K a2.summary | Des volontaires racontent leur première mission et ce qui les fait revenir chaque semaine. | Alcuni volontari raccontano la loro prima missione e cosa li fa tornare ogni settimana. | Volunteers describe their first mission and what brings them back every week.
+R     body: [
+      '« Je pensais venir pour une matinée, je suis resté pour l’équipe », raconte un volontaire du point de Lingotto.',
+      'Tri, accueil, transport : chacun choisit une mission adaptée à ses disponibilités depuis son espace bénévole.',
+    ], >>>     get body() { return [TX('a2.b1'), TX('a2.b2')]; },
+K a2.b1 | « Je pensais venir pour une matinée, je suis resté pour l’équipe », raconte un volontaire du point de Lingotto. | «Pensavo di venire per una mattina, sono rimasto per la squadra», racconta un volontario del punto di Lingotto. | “I thought I’d come for one morning; I stayed for the team,” says a volunteer at the Lingotto point.
+K a2.b2 | Tri, accueil, transport : chacun choisit une mission adaptée à ses disponibilités depuis son espace bénévole. | Smistamento, accoglienza, trasporto: ognuno sceglie una missione adatta alla sua disponibilità dal proprio spazio volontario. | Sorting, welcoming, transport: everyone picks a mission that fits their availability from their volunteer space.
+R     title: 'Lutte contre le gaspillage : nos résultats',
+    summary: 'Grâce à nos partenaires, nous donnons une seconde vie aux excédents alimentaires.', >>>     get title() { return TX('a3.title'); },
+    get summary() { return TX('a3.summary'); },
+K a3.title | Lutte contre le gaspillage : nos résultats | Lotta allo spreco: i nostri risultati | Fighting waste: our results
+K a3.summary | Grâce à nos partenaires, nous donnons une seconde vie aux excédents alimentaires. | Grazie ai nostri partner diamo una seconda vita alle eccedenze alimentari. | Thanks to our partners, we give food surplus a second life.
+R     body: [
+      'Les excédents des boulangeries, primeurs et supermarchés partenaires sont collectés avant leur date limite.',
+      'Le suivi en temps réel des stocks permet d’orienter chaque don vers le point de retrait qui en a besoin.',
+    ], >>>     get body() { return [TX('a3.b1'), TX('a3.b2')]; },
+K a3.b1 | Les excédents des boulangeries, primeurs et supermarchés partenaires sont collectés avant leur date limite. | Le eccedenze di panetterie, fruttivendoli e supermercati partner vengono raccolte prima della scadenza. | Surplus from partner bakeries, greengrocers and supermarkets is collected before its use-by date.
+K a3.b2 | Le suivi en temps réel des stocks permet d’orienter chaque don vers le point de retrait qui en a besoin. | Il monitoraggio in tempo reale delle scorte permette di indirizzare ogni donazione al punto di ritiro che ne ha bisogno. | Real-time stock tracking sends each donation to the pickup point that needs it.
+R     title: '5 gestes simples pour moins gaspiller à la maison',
+    summary: 'Des astuces pratiques pour réduire le gaspillage alimentaire au quotidien.', >>>     get title() { return TX('a4.title'); },
+    get summary() { return TX('a4.summary'); },
+K a4.title | 5 gestes simples pour moins gaspiller à la maison | 5 gesti semplici per sprecare meno in casa | 5 simple habits to waste less at home
+K a4.summary | Des astuces pratiques pour réduire le gaspillage alimentaire au quotidien. | Consigli pratici per ridurre lo spreco alimentare ogni giorno. | Practical tips to cut food waste every day.
+R     body: [
+      '1. Faire une liste avant les courses. 2. Ranger les produits les plus anciens devant. 3. Distinguer « à consommer jusqu’au » et « de préférence avant ».',
+      '4. Congeler le pain et les restes en portions. 5. Cuisiner les fruits et légumes abîmés en soupes ou compotes.',
+    ], >>>     get body() { return [TX('a4.b1'), TX('a4.b2')]; },
+K a4.b1 | 1. Faire une liste avant les courses. 2. Ranger les produits les plus anciens devant. 3. Distinguer « à consommer jusqu’au » et « de préférence avant ». | 1. Fare una lista prima della spesa. 2. Mettere davanti i prodotti più vecchi. 3. Distinguere «da consumare entro» e «da consumarsi preferibilmente entro». | 1. Make a list before shopping. 2. Put the oldest products at the front. 3. Tell “use by” apart from “best before”.
+K a4.b2 | 4. Congeler le pain et les restes en portions. 5. Cuisiner les fruits et légumes abîmés en soupes ou compotes. | 4. Congelare pane e avanzi in porzioni. 5. Cucinare frutta e verdura ammaccate in zuppe o composte. | 4. Freeze bread and leftovers in portions. 5. Turn bruised fruit and vegetables into soups or compotes.
+R     title: 'Alimentation durable : un impact pour tous',
+    summary: 'Comment nos choix alimentaires peuvent contribuer à une société plus solidaire.', >>>     get title() { return TX('a5.title'); },
+    get summary() { return TX('a5.summary'); },
+K a5.title | Alimentation durable : un impact pour tous | Alimentazione sostenibile: un impatto per tutti | Sustainable food: an impact for everyone
+K a5.summary | Comment nos choix alimentaires peuvent contribuer à une société plus solidaire. | Come le nostre scelte alimentari possono contribuire a una società più solidale. | How our food choices can help build a more caring society.
+R     body: [
+      'Chaque kilo d’aliments sauvé évite environ 2,5 kg de CO2e : c’est la valeur utilisée dans nos rapports d’impact.',
+      'Acheter de saison, local et en juste quantité réduit à la fois le gaspillage et l’empreinte de nos repas.',
+    ], >>>     get body() { return [TX('a5.b1'), TX('a5.b2')]; },
+K a5.b1 | Chaque kilo d’aliments sauvé évite environ 2,5 kg de CO2e : c’est la valeur utilisée dans nos rapports d’impact. | Ogni chilo di cibo salvato evita circa 2,5 kg di CO2e: è il valore usato nei nostri report d’impatto. | Every kilo of food saved avoids about 2.5 kg of CO2e: that is the figure used in our impact reports.
+K a5.b2 | Acheter de saison, local et en juste quantité réduit à la fois le gaspillage et l’empreinte de nos repas. | Comprare di stagione, locale e nella giusta quantità riduce sia lo spreco sia l’impronta dei nostri pasti. | Buying seasonal, local and in the right amount cuts both waste and the footprint of our meals.
+R   ...communityEvents.map((e) => ({
+    slug: 'evenement-' + e.date,
+    category: 'evenements' as const,
+    date: e.date,
+    title: e.title,
+    summary: e.summary,
+    image: 'images/' + e.image,
+    body: [e.summary, `${e.venue} · ${e.hours}.`],
+    venue: e.venue,
+    hours: e.hours,
+  })), >>>   ...communityEvents.map((e) => ({
+    slug: 'evenement-' + e.date,
+    category: 'evenements' as const,
+    date: e.date,
+    get title() { return e.title; },
+    get summary() { return e.summary; },
+    image: 'images/' + e.image,
+    get body() { return [e.summary, `${e.venue} · ${e.hours}.`]; },
+    get venue() { return e.venue; },
+    hours: e.hours,
+  })),
+@ pages/news-article/news-article.component.html
+A aria-label nw.crumb | Fil d’Ariane | Percorso | Breadcrumb
+T nw.home | Accueil | Home | Home
+T nw.news | Actualités | Notizie | News
+R <span class="timing" [class.past]="t === 'passé'">Événement {{ t }}</span> >>> <span class="timing" [class.past]="t === 'passé'">{{ TX(t === 'passé' ? 'nw.eventPast' : 'nw.eventSoon') }}</span>
+K nw.eventPast | Événement passé | Evento passato | Past event
+K nw.eventSoon | Événement à venir | Evento in arrivo | Upcoming event
+T nw.allNews | Toutes les actualités | Tutte le notizie | All news
+T nw.more | À lire aussi | Da leggere anche | Read also
+T nw.notFound | Article introuvable | Articolo non trovato | Article not found
+T nw.notFoundText | Cet article n’existe pas ou a été retiré. | Questo articolo non esiste o è stato rimosso. | This article does not exist or has been removed.
+T nw.see | Voir les actualités | Vedi le notizie | See the news
+@ pages/news-article/news-article.component.ts
+R this.title.setTitle((found ? found.title + ' | ' : '') + 'Actualités | Buby Solidale'); >>> this.title.setTitle((found ? found.title + ' | ' : '') + TX('nw.news') + ' | Buby Solidale');
+@ pages/news-page/news-page.component.html
+A crumb nw.news | Actualités | Notizie | News
+A badge nw.badge | Actualités & Témoignages | Notizie e testimonianze | News & stories
+A title nw.heroTitle | Nos | Le nostre | Our
+A highlight nw.heroHighlight | actualités | notizie | news
+A text nw.heroText | Suivez nos dernières actions, nos événements, nos réussites et les témoignages de notre communauté. | Segui le nostre ultime azioni, i nostri eventi, i nostri successi e le testimonianze della nostra comunità. | Follow our latest actions, events, successes and stories from our community.
+A alt nw.heroAlt | Une volontaire en casquette verte porte une caisse de légumes | Una volontaria con cappellino verde porta una cassetta di verdure | A volunteer in a green cap carries a crate of vegetables
+A aria-label nw.cats | Catégories | Categorie | Categories
+T nw.demo | Contenus de démonstration : les dates affichées sont celles des articles et des événements de la page d’accueil. | Contenuti dimostrativi: le date mostrate sono quelle degli articoli e degli eventi della home page. | Demonstration content: the dates shown are those of the home page articles and events.
+R @if (timing(f, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ t }}</span> } >>> @if (timing(f, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ TX(t === 'passé' ? 'nw.past' : 'nw.soon') }}</span> }
+K nw.past | passé | passato | past
+K nw.soon | à venir | in arrivo | upcoming
+T nw.read | Lire l’article | Leggi l’articolo | Read the article
+T nw.latestBadge | Derniers articles | Ultimi articoli | Latest articles
+T nw.latest | Les dernières actualités | Le ultime notizie | The latest news
+R                   @if (timing(n, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ t }}</span> } >>>                   @if (timing(n, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ TX(t === 'passé' ? 'nw.past' : 'nw.soon') }}</span> }
+T nw.readMore | Lire plus | Leggi di più | Read more
+A aria-label nw.pages | Pages | Pagine | Pages
+A aria-label nw.prev | Page précédente | Pagina precedente | Previous page
+A aria-label nw.next | Page suivante | Pagina successiva | Next page
+T nw.empty | Aucun article dans cette catégorie pour le moment. | Nessun articolo in questa categoria per ora. | No article in this category yet.
+T nw.seeAll | Voir tous les articles | Vedi tutti gli articoli | See all articles
+T nw.stay | Restez informé ! | Resta informato! | Stay informed!
+T nw.stayText | Recevez nos actualités, événements et opportunités de bénévolat par e-mail. | Ricevi via e-mail le nostre notizie, i nostri eventi e le opportunità di volontariato. | Get our news, events and volunteering opportunities by e-mail.
+T nw.opened | Votre messagerie s’ouvre avec la demande d’inscription : envoyez-la pour confirmer. | La tua posta si apre con la richiesta di iscrizione: inviala per confermare. | Your mail app opens with the sign-up request: send it to confirm.
+T nw.email | Votre adresse e-mail | Il tuo indirizzo e-mail | Your e-mail address
+A placeholder nw.email | Votre adresse e-mail | Il tuo indirizzo e-mail | Your e-mail address
+T nw.subscribe | S’abonner | Iscriviti | Subscribe
+T nw.invalid | Indiquez une adresse e-mail valide. | Indica un indirizzo e-mail valido. | Enter a valid e-mail address.
+@ pages/news-page/news-page.component.ts
+R const body = encodeURIComponent(`Bonjour,\n\nJe souhaite recevoir les actualités de Buby Solidale à l’adresse : ${this.email.value}\n`); >>> const body = encodeURIComponent(TX('nw.mailBody', { email: this.email.value }).replace(/\\n/g, '\n'));
+K nw.mailBody | Bonjour,\n\nJe souhaite recevoir les actualités de Buby Solidale à l’adresse : {email}\n | Buongiorno,\n\ndesidero ricevere le notizie di Buby Solidale all’indirizzo: {email}\n | Hello,\n\nI would like to receive Buby Solidale news at: {email}\n
+R encodeURIComponent('Inscription aux actualités') >>> encodeURIComponent(TX('nw.mailSubject'))
+K nw.mailSubject | Inscription aux actualités | Iscrizione alle notizie | News sign-up

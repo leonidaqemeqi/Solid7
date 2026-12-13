@@ -4,26 +4,26 @@
   <div>
     <p-tag [value]="stage().label" [severity]="stage().severity" [rounded]="true" />
     <h2>{{ o.descrizione_prodotto || label(o.categoria) }}</h2>
-    <span class="muted">Don nº {{ o.id_donazione }} · {{ o.nome_donatore || 'Donateur inconnu' }}</span>
+    <span class="muted">{{ tx('ap.donation', { n: o.id_donazione, donor: o.nome_donatore || tx('ap.unknownDonor') }) }}</span>
   </div>
 </div>
 
 <dl class="facts">
-  <div><dt>Quantité</dt><dd>{{ kg(o.quantita_kg) }}</dd></div>
-  <div><dt>Péremption</dt><dd>{{ date(o.data_scadenza) }}</dd></div>
-  <div><dt>Catégorie</dt><dd>{{ label(o.categoria) }}</dd></div>
-  <div><dt>Conservation</dt><dd>{{ storage(o.deperibilita) }}</dd></div>
-  <div><dt>Proposé le</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
-  <div><dt>Point de retrait</dt><dd>{{ current()?.nome ?? 'Non affecté' }}</dd></div>
+  <div><dt>{{ tx('ap.quantity') }}</dt><dd>{{ kg(o.quantita_kg) }}</dd></div>
+  <div><dt>{{ tx('ap.expiry') }}</dt><dd>{{ date(o.data_scadenza) }}</dd></div>
+  <div><dt>{{ tx('ap.category') }}</dt><dd>{{ label(o.categoria) }}</dd></div>
+  <div><dt>{{ tx('ap.storage') }}</dt><dd>{{ storage(o.deperibilita) }}</dd></div>
+  <div><dt>{{ tx('ap.offered') }}</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
+  <div><dt>{{ tx('ap.point') }}</dt><dd>{{ current()?.nome ?? tx('ap.notAssigned') }}</dd></div>
 </dl>
 
 @switch (stageKey()) {
   @case ('review') {
-    <h3>Accepter l’offre</h3>
-    <p class="muted">Vérifiez la description et la date de péremption avant d’accepter.</p>
+    <h3>{{ tx('ap.acceptTitle') }}</h3>
+    <p class="muted">{{ tx('ap.acceptLead') }}</p>
     @if (hygiene()) {
-      <label class="units" for="units">Nombre d’unités reçues
-        <p-inputnumber inputId="units" [(ngModel)]="units" [min]="1" [useGrouping]="false" placeholder="Ex. 24" [fluid]="true" />
+      <label class="units" for="units">{{ tx('ap.units') }}
+        <p-inputnumber inputId="units" [(ngModel)]="units" [min]="1" [useGrouping]="false" [placeholder]="tx('ap.unitsPh')" [fluid]="true" />
       </label>
     }
     <button
@@ -34,10 +34,10 @@
       [disabled]="!canAccept() || (hygiene() && !units())"
       (click)="submitAccept()"
     >
-      Accepter l’offre
+      {{ tx('ap.acceptTitle') }}
     </button>
     @if (!canAccept()) {
-      <p-message severity="warn" size="small">Votre compte ne peut pas accepter de dons.</p-message>
+      <p-message severity="warn" size="small">{{ tx('ap.cannotAccept') }}</p-message>
     }
   }
   @case ('assign') {
@@ -47,13 +47,13 @@
     <ng-container *ngTemplateOutlet="choose" />
   }
   @case ('stored') {
-    <p-message severity="success" size="small">Ce don a été collecté. Il ne peut plus changer de point.</p-message>
+    <p-message severity="success" size="small">{{ tx('ap.collected') }}</p-message>
   }
   @case ('refused') {
-    <p-message severity="secondary" size="small">Offre refusée : {{ refusal(o) }}</p-message>
+    <p-message severity="secondary" size="small">{{ tx('ap.refusedWith', { why: refusal(o) }) }}</p-message>
   }
   @case ('expired') {
-    <p-message severity="error" size="small">Ce don a expiré avant sa collecte.</p-message>
+    <p-message severity="error" size="small">{{ tx('ap.expired') }}</p-message>
   }
 }
 
@@ -61,22 +61,22 @@
   <section class="refuse" aria-labelledby="refuse-label">
     @if (!refusing()) {
       <button pButton type="button" [text]="true" severity="danger" size="small" (click)="refusing.set(true)">
-        Refuser cette offre…
+        {{ tx('ap.refuseThis') }}
       </button>
     } @else {
-      <h3 id="refuse-label">Refuser l’offre</h3>
-      <p class="muted">Le donateur sera prévenu avec la raison choisie.</p>
-      <label for="reason">Raison
+      <h3 id="refuse-label">{{ tx('ap.refuseTitle') }}</h3>
+      <p class="muted">{{ tx('ap.refuseLead') }}</p>
+      <label for="reason">{{ tx('ap.reason') }}
         <p-select inputId="reason" [options]="reasons" optionLabel="label" optionValue="value" [(ngModel)]="reason"
-          placeholder="Choisir une raison" [fluid]="true" appendTo="body" />
+          [placeholder]="tx('ap.chooseReason')" [fluid]="true" appendTo="body" />
       </label>
-      <label for="note">Message au donateur {{ reason() === 'autre' ? '(obligatoire)' : '(facultatif)' }}
+      <label for="note">{{ reason() === 'autre' ? tx('ap.msgRequired') : tx('ap.msgOptional') }}
         <textarea pTextarea id="note" rows="2" maxlength="300" [(ngModel)]="note" [fluid]="true"></textarea>
       </label>
       <div class="refuse-actions">
-        <button pButton type="button" [outlined]="true" severity="secondary" size="small" (click)="refusing.set(false)">Annuler</button>
+        <button pButton type="button" [outlined]="true" severity="secondary" size="small" (click)="refusing.set(false)">{{ tx('ap.cancel') }}</button>
         <button pButton type="button" severity="danger" size="small" [loading]="busy()" [disabled]="!refusalReady()" (click)="submitRefuse()">
-          Refuser l’offre
+          {{ tx('ap.refuseTitle') }}
         </button>
       </div>
     }
@@ -84,11 +84,11 @@
 }
 
 <ng-template #choose>
-  <h3 id="points-label">{{ stageKey() === 'planned' ? 'Changer de point de retrait' : 'Affecter à un point de retrait' }}</h3>
+  <h3 id="points-label">{{ stageKey() === 'planned' ? tx('ap.changePoint') : tx('ap.assignTo') }}</h3>
   @if (pointsUnavailable()) {
-    <p-message severity="warn" size="small">Impossible de charger les points de retrait.</p-message>
+    <p-message severity="warn" size="small">{{ tx('ap.pointsError') }}</p-message>
   } @else if (!points().length) {
-    <p class="muted">Aucun point de retrait n’est enregistré.</p>
+    <p class="muted">{{ tx('ap.noPoints') }}</p>
   } @else {
     <div class="points" role="radiogroup" aria-labelledby="points-label">
       @for (r of points(); track r.point.id_punto) {
@@ -104,17 +104,17 @@
             <span class="title">
               <b>{{ r.point.nome }}</b>
               @if (r.current) {
-                <p-tag value="Actuel" severity="secondary" />
+                <p-tag [value]="tx('ap.current')" severity="secondary" />
               } @else if (r.recommended) {
-                <p-tag value="Conseillé" severity="warn" />
+                <p-tag [value]="tx('ap.suggested')" severity="warn" />
               }
             </span>
             <small>
-              {{ r.point.quartiere }} · {{ kg(r.point.capacita_libera_kg) }} libres
-              @if (r.need > 0) { · manque {{ kg(r.need) }} en {{ label(o.categoria) | lowercase }} }
-              @if (!r.fits) { · capacité insuffisante }
+              {{ r.point.quartiere }} · {{ tx('ap.free', { kg: kg(r.point.capacita_libera_kg) }) }}
+              @if (r.need > 0) { · {{ tx('ap.missing', { kg: kg(r.need), cat: label(o.categoria) | lowercase }) }} }
+              @if (!r.fits) { · {{ tx('ap.tooSmall') }} }
             </small>
-            <p-progressbar [value]="fill(r)" [showValue]="false" [attr.aria-label]="'Remplissage ' + fill(r) + ' %'" />
+            <p-progressbar [value]="fill(r)" [showValue]="false" [attr.aria-label]="tx('ap.fill', { pct: fill(r) })" />
           </span>
         </label>
       }
@@ -127,11 +127,11 @@
       [disabled]="!canAssign() || chosen() === null || unchanged()"
       (click)="assign.emit(chosen()!)"
     >
-      {{ stageKey() === 'planned' ? 'Confirmer le changement' : 'Affecter le don' }}
+      {{ stageKey() === 'planned' ? tx('ap.confirmChange') : tx('ap.assignDonation') }}
     </button>
     @if (!canAssign()) {
-      <p-message severity="warn" size="small">Votre compte ne peut pas affecter de dons.</p-message>
+      <p-message severity="warn" size="small">{{ tx('ap.cannotAssign') }}</p-message>
     }
-    <p class="muted note">« Conseillé » : le point qui a de la place et le plus grand manque dans cette catégorie.</p>
+    <p class="muted note">{{ tx('ap.note') }}</p>
   }
 </ng-template>

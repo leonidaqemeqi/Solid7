@@ -1,22 +1,22 @@
 <b-site-hero
-  crumb="Actualités"
-  badge="Actualités & Témoignages"
-  title="Nos"
-  highlight="actualités"
-  text="Suivez nos dernières actions, nos événements, nos réussites et les témoignages de notre communauté."
+  [crumb]="tx('nw.news')"
+  [badge]="tx('nw.badge')"
+  [title]="tx('nw.heroTitle')"
+  [highlight]="tx('nw.heroHighlight')"
+  [text]="tx('nw.heroText')"
   image="images/news-hero.webp"
-  alt="Une volontaire en casquette verte porte une caisse de légumes"
+  [alt]="tx('nw.heroAlt')"
 />
 
 <div class="frame page">
-  <nav class="filters" aria-label="Catégories">
+  <nav class="filters" [attr.aria-label]="tx('nw.cats')">
     @for (c of categories; track c.id) {
       <button type="button" [class.on]="category() === c.id" [attr.aria-pressed]="category() === c.id" (click)="go(c.id)">
         <app-icon [name]="$any(c.icon)" /> {{ c.label }}
       </button>
     }
   </nav>
-  <p class="demo-note">Contenus de démonstration : les dates affichées sont celles des articles et des événements de la page d’accueil.</p>
+  <p class="demo-note">{{ tx('nw.demo') }}</p>
 
   @if (view().featured; as f) {
     @if (view().page === 1) {
@@ -26,19 +26,19 @@
           <p class="tags">
             <span class="eyebrow">{{ label(f.category) }}</span>
             <span class="date"><app-icon name="calendar" /> {{ date(f.date) }}</span>
-            @if (timing(f, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ t }}</span> }
+            @if (timing(f, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ tx(t === 'passé' ? 'nw.past' : 'nw.soon') }}</span> }
           </p>
           <h2>{{ f.title }}</h2>
           <p>{{ f.summary }}</p>
-          <a class="button" [routerLink]="f.slug">Lire l’article <app-icon class="arrow" name="arrow" /></a>
+          <a class="button" [routerLink]="f.slug">{{ tx('nw.read') }} <app-icon class="arrow" name="arrow" /></a>
         </div>
       </article>
     }
 
     @if (view().items.length) {
       <section>
-        <b-section-badge>Derniers articles</b-section-badge>
-        <h2 class="title">Les dernières actualités</h2>
+        <b-section-badge>{{ tx('nw.latestBadge') }}</b-section-badge>
+        <h2 class="title">{{ tx('nw.latest') }}</h2>
         <div class="cards">
           @for (n of view().items; track n.slug) {
             <article class="card">
@@ -47,47 +47,47 @@
                 <p class="tags">
                   <span class="eyebrow">{{ label(n.category) }}</span>
                   <span class="date"><app-icon name="calendar" /> {{ date(n.date) }}</span>
-                  @if (timing(n, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ t }}</span> }
+                  @if (timing(n, today); as t) { <span class="timing" [class.past]="t === 'passé'">{{ tx(t === 'passé' ? 'nw.past' : 'nw.soon') }}</span> }
                 </p>
                 <h3>{{ n.title }}</h3>
                 <p>{{ n.summary }}</p>
-                <a class="link-button" [routerLink]="n.slug">Lire plus <app-icon class="arrow" name="arrow" /></a>
+                <a class="link-button" [routerLink]="n.slug">{{ tx('nw.readMore') }} <app-icon class="arrow" name="arrow" /></a>
               </div>
             </article>
           }
         </div>
         @if (view().pages > 1) {
-          <nav class="pager" aria-label="Pages">
-            <button type="button" class="round" [disabled]="view().page === 1" (click)="go(category(), view().page - 1)" aria-label="Page précédente"><app-icon name="chevron-left" /></button>
+          <nav class="pager" [attr.aria-label]="tx('nw.pages')">
+            <button type="button" class="round" [disabled]="view().page === 1" (click)="go(category(), view().page - 1)" [attr.aria-label]="tx('nw.prev')"><app-icon name="chevron-left" /></button>
             @for (p of pageNumbers(); track p) {
               <button type="button" class="round" [class.on]="p === view().page" [attr.aria-current]="p === view().page ? 'page' : null" (click)="go(category(), p)">{{ p }}</button>
             }
-            <button type="button" class="round" [disabled]="view().page === view().pages" (click)="go(category(), view().page + 1)" aria-label="Page suivante"><app-icon name="chevron-right" /></button>
+            <button type="button" class="round" [disabled]="view().page === view().pages" (click)="go(category(), view().page + 1)" [attr.aria-label]="tx('nw.next')"><app-icon name="chevron-right" /></button>
           </nav>
         }
       </section>
     }
   } @else {
-    <p class="empty">Aucun article dans cette catégorie pour le moment. <button type="button" class="link-button" (click)="go('tous')">Voir tous les articles</button></p>
+    <p class="empty">{{ tx('nw.empty') }} <button type="button" class="link-button" (click)="go('tous')">{{ tx('nw.seeAll') }}</button></p>
   }
 
   <section class="newsletter">
     <app-icon name="mail" class="envelope" />
     <div>
-      <h2>Restez informé !</h2>
-      <p>Recevez nos actualités, événements et opportunités de bénévolat par e-mail.</p>
+      <h2>{{ tx('nw.stay') }}</h2>
+      <p>{{ tx('nw.stayText') }}</p>
     </div>
     <form (ngSubmit)="subscribe()" novalidate>
       @if (subscribed()) {
-        <p role="status">Votre messagerie s’ouvre avec la demande d’inscription : envoyez-la pour confirmer.</p>
+        <p role="status">{{ tx('nw.opened') }}</p>
       } @else {
         <label class="field">
-          <span class="sr-only">Votre adresse e-mail</span>
+          <span class="sr-only">{{ tx('nw.email') }}</span>
           <app-icon name="mail" />
-          <input type="email" [formControl]="email" placeholder="Votre adresse e-mail" autocomplete="email" [attr.aria-invalid]="email.touched && email.invalid" />
-          <button class="button" type="submit">S’abonner <app-icon class="arrow" name="arrow" /></button>
+          <input type="email" [formControl]="email" [placeholder]="tx('nw.email')" autocomplete="email" [attr.aria-invalid]="email.touched && email.invalid" />
+          <button class="button" type="submit">{{ tx('nw.subscribe') }} <app-icon class="arrow" name="arrow" /></button>
         </label>
-        @if (email.touched && email.invalid) { <small role="alert">Indiquez une adresse e-mail valide.</small> }
+        @if (email.touched && email.invalid) { <small role="alert">{{ tx('nw.invalid') }}</small> }
       }
     </form>
   </section>

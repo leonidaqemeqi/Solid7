@@ -1,7 +1,7 @@
 # Donation journey (donor timeline)
 
 `GET /api/v1/donazioni/{id}/percorso`: a donor gets their own donations (404 otherwise), coordinators any.
-Backend `backend/donation_journey.py`, tests `backend/test_journey.py`. Page `/donor/donations/{id}`
+Backend `backend/app/donations/journey.py`, tests `backend/tests/test_journey.py`. Page `/donor/donations/{id}`
 (« Suivi de mon don »), opened from the Mes dons drawer and from the donor's notifications.
 
 Steps: offered → accepted → assigned to a point → in stock → given to families (or expired).

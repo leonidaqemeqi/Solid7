@@ -1,25 +1,25 @@
 <main>
-  <app-page-header title="Rôles et permissions" description="Cochez ce que chaque rôle peut faire. Le changement s’applique tout de suite à tous les comptes du rôle."></app-page-header>
+  <app-page-header [title]="tx('ro.title')" [description]="tx('ro.description')"></app-page-header>
 
   @if (matrix.error()) {
     <p-message severity="error" styleClass="notice">
-      <span>Impossible de charger les rôles.</span>
-      <button pButton size="small" severity="danger" [outlined]="true" (click)="matrix.reload()">Réessayer</button>
+      <span>{{ tx('ro.loadError') }}</span>
+      <button pButton size="small" severity="danger" [outlined]="true" (click)="matrix.reload()">{{ tx('common.retry') }}</button>
     </p-message>
   } @else if (!matrix.hasValue()) {
     <p-skeleton height="30rem" borderRadius="1.1rem" />
   } @else if (matrix.value(); as m) {
     <section class="card">
-      @if (!canEdit()) { <p-message severity="info" size="small">Lecture seule : votre compte ne peut pas modifier les permissions.</p-message> }
+      @if (!canEdit()) { <p-message severity="info" size="small">{{ tx('ro.readOnly') }}</p-message> }
       <div class="scroll">
         <p-table [value]="rows()" class="b-table" rowGroupMode="subheader" groupRowsBy="group" dataKey="code" [scrollable]="true"
           scrollHeight="70vh" [tableStyle]="{ 'min-width': '40rem' }">
-          <ng-template #caption><span class="sr-only">Permissions par rôle</span></ng-template>
+          <ng-template #caption><span class="sr-only">{{ tx('ro.caption') }}</span></ng-template>
           <ng-template #header>
             <tr>
-              <th>Permission</th>
+              <th>{{ tx('ro.permission') }}</th>
               @for (r of m.roles; track r.code) {
-                <th class="role">{{ r.label }}<small>{{ r.accounts }} compte{{ r.accounts > 1 ? 's' : '' }}</small></th>
+                <th class="role">{{ r.label }}<small>{{ tx('ro.accounts', { n: r.accounts }) }}</small></th>
               }
             </tr>
           </ng-template>
@@ -40,7 +40,7 @@
           </ng-template>
         </p-table>
       </div>
-      <p class="muted note">Les cases grisées et cochées sont indispensables au back-office et ne peuvent pas être retirées.</p>
+      <p class="muted note">{{ tx('ro.note') }}</p>
     </section>
   }
   <p-toast position="top-right" />

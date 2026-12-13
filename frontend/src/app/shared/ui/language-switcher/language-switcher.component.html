@@ -1,0 +1,18 @@
+<button #trigger type="button" class="round lang" aria-haspopup="menu" aria-controls="language-menu"
+  [attr.aria-expanded]="open()" [attr.aria-label]="t('language.current', { name: current().label })" [title]="t('language.choose')"
+  (click)="toggle()">
+  <app-icon name="language" />
+  <span class="code" aria-hidden="true">{{ current().short }}</span>
+</button>
+
+@if (open()) {
+  <div #menu id="language-menu" class="menu" role="menu" [attr.aria-label]="t('language.choose')" (keydown)="key($event)">
+    @for (l of i18n.languages; track l.code) {
+      <button type="button" role="menuitemradio" [attr.aria-checked]="l.code === i18n.lang()" [attr.lang]="l.code" (click)="choose(l.code)">
+        <span class="short" aria-hidden="true">{{ l.short }}</span>
+        <span>{{ l.label }}</span>
+        @if (l.code === i18n.lang()) { <app-icon class="tick" name="check" /> }
+      </button>
+    }
+  </div>
+}

@@ -1,3 +1,4 @@
+import { tAdmin } from '../../../admin.i18n';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -13,7 +14,7 @@ import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
 import { TableModule, type TableLazyLoadEvent } from 'primeng/table';
 import { TableEmptyComponent } from '../../../../../shared/ui/table-empty/table-empty.component';
-import { PAGE_REPORT, skeletonRows } from '../../../../../shared/ui/table-empty/table-states';
+import { pageReport, skeletonRows } from '../../../../../shared/ui/table-empty/table-states';
 import { debounceTime } from 'rxjs';
 import { accountPaths } from '../../../../../core/config/site-paths';
 import { cellText, columnLabel, tableLink } from '../../../data-access/admin.logic';
@@ -30,6 +31,7 @@ import { RowEditorComponent } from '../row-editor/row-editor.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TableViewComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmationService);
@@ -63,7 +65,7 @@ export class TableViewComponent {
   });
   /** Changing table or filter rebuilds the grid, so its sort and page start fresh. */
   protected readonly gridKey = computed(() => `${this.table()}|${this.colonne()}|${this.valeur()}`);
-  protected readonly report = PAGE_REPORT;
+  protected get report() { return pageReport(); }
   protected readonly placeholders = skeletonRows(8);
   private readonly rowMenu = viewChild<Menu>('rowMenu');
   /** Entries of the ⋮ menu for the row it was opened on; new actions go here. */
@@ -74,20 +76,20 @@ export class TableViewComponent {
     const id = key ? row[key.name] : row._rowid;
     const items: MenuItem[] = [];
     if (key && id !== null) {
-      items.push({ label: 'Afficher seulement cette ligne', iconName: 'eye',
+      items.push({ label: tAdmin('tv.onlyThis'), iconName: 'eye',
         command: () => void this.router.navigate([], { queryParams: { colonne: key.name, valeur: id }, queryParamsHandling: 'merge' }) });
     }
-    items.push({ label: 'Copier le numéro', iconName: 'copy', command: () => this.copy(String(id)) });
-    if (page.update) items.push({ separator: true }, { label: 'Modifier', iconName: 'edit', command: () => this.editing.set(row) });
-    if (page.delete) items.push({ label: 'Supprimer', iconName: 'trash', danger: true, command: () => this.remove(row) });
+    items.push({ label: tAdmin('tv.copyNo'), iconName: 'copy', command: () => this.copy(String(id)) });
+    if (page.update) items.push({ separator: true }, { label: tAdmin('tv.edit'), iconName: 'edit', command: () => this.editing.set(row) });
+    if (page.delete) items.push({ label: tAdmin('tv.delete'), iconName: 'trash', danger: true, command: () => this.remove(row) });
     this.menuItems.set(items);
     this.rowMenu()?.toggle(event);
   }
 
   private copy(text: string) {
     navigator.clipboard?.writeText(text).then(
-      () => this.toast.add({ severity: 'success', summary: `Numéro ${text} copié`, life: 2000 }),
-      () => this.toast.add({ severity: 'warn', summary: 'Copie impossible', detail: `Numéro : ${text}`, life: 4000 }),
+      () => this.toast.add({ severity: 'success', summary: tAdmin('tv.copied', { text }), life: 2000 }),
+      () => this.toast.add({ severity: 'warn', summary: tAdmin('tv.copyFailed'), detail: tAdmin('tv.number', { text }), life: 4000 }),
     );
   }
 
@@ -136,27 +138,27 @@ export class TableViewComponent {
 
   protected saved(created: boolean) {
     this.editing.set(null);
-    this.toast.add({ severity: 'success', summary: created ? 'Ligne ajoutée' : 'Ligne modifiée', life: 3000 });
+    this.toast.add({ severity: 'success', summary: created ? tAdmin('op.create') : tAdmin('op.update'), life: 3000 });
     this.page.reload();
     this.changed.emit();
   }
 
   protected remove(row: DataRow) {
     this.confirm.confirm({
-      header: 'Supprimer la ligne',
-      message: `La ligne nº ${row._rowid} de « ${this.page.value()?.label} » sera supprimée. Le contenu reste visible dans l’historique du back-office.`,
-      acceptLabel: 'Supprimer', rejectLabel: 'Annuler',
+      header: tAdmin('tv.deleteTitle'),
+      message: tAdmin('tv.deleteMsg', { n: row._rowid, table: this.page.value()?.label ?? '' }),
+      acceptLabel: tAdmin('tv.delete'), rejectLabel: tAdmin('common.cancel'),
       acceptButtonProps: { severity: 'danger' }, rejectButtonProps: { outlined: true, severity: 'secondary' },
       accept: () =>
         this.api.deleteRow(this.table(), row._rowid).subscribe({
           next: () => {
-            this.toast.add({ severity: 'success', summary: 'Ligne supprimée', life: 3000 });
+            this.toast.add({ severity: 'success', summary: tAdmin('op.delete'), life: 3000 });
             this.page.reload();
             this.changed.emit();
           },
           error: (e: HttpErrorResponse) =>
-            this.toast.add({ severity: 'error', summary: 'Suppression impossible',
-              detail: typeof e.error?.detail === 'string' ? e.error.detail : 'Réessayez dans un instant.', life: 7000 }),
+            this.toast.add({ severity: 'error', summary: tAdmin('tv.deleteFailed'),
+              detail: typeof e.error?.detail === 'string' ? e.error.detail : tAdmin('common.later'), life: 7000 }),
         }),
     });
   }

@@ -1,0 +1,123 @@
+<main>
+  <app-page-header [title]="tx('aw.title')"
+    [description]="tx('aw.description')"></app-page-header>
+
+  <div class="filters">
+    <p-selectbutton [options]="horizons" optionValue="value" [allowEmpty]="false" [ariaLabel]="tx('aw.horizon')"
+      [ngModel]="horizon()" (ngModelChange)="setHorizon($event)" />
+    <p-select [options]="points()" optionLabel="label" optionValue="value" [placeholder]="tx('aw.allPoints')" [showClear]="true"
+      [ariaLabel]="tx('aw.point')" [ngModel]="point()" (ngModelChange)="setPoint($event)" />
+    @if (report(); as r) {
+      <span class="period">{{ tx('aw.period', { date: date(r.riferimento), days: r.orizzonte }) }}</span>
+    }
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="kpis" aria-busy="true" [attr.aria-label]="tx('common.loading')">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <p-skeleton height="5.5rem" borderRadius="1rem" />
+        }
+      </div>
+      <p-skeleton height="22rem" borderRadius="1.1rem" />
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>{{ tx('aw.loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">{{ tx('aw.denied') }}</p-message>
+    }
+    @default {
+      @if (report(); as r) {
+        @if (r.dati_storici) {
+          <p-message severity="info" styleClass="notice">
+            {{ tx('aw.historical', { date: date(r.riferimento) }) }}
+          </p-message>
+        }
+        <section class="kpis" [attr.aria-label]="tx('aw.keyFigures')">
+          <article class="red">
+            <app-icon name="recycling" />
+            <span><strong>{{ kg(r.totali.kg_a_rischio) }}</strong>{{ tx('aw.kpiRisk', { days: r.orizzonte }) }}</span>
+          </article>
+          <article class="red">
+            <app-icon name="trash" />
+            <span><strong>{{ kg(r.totali.kg_scaduti) }}</strong>{{ tx('aw.kpiExpired') }}</span>
+          </article>
+          <article class="yellow">
+            <app-icon name="food-baskets" />
+            <span><strong>{{ kg(r.totali.carenza_prevista_kg) }}</strong>{{ tx('aw.kpiShort') }}</span>
+          </article>
+          <article class="green">
+            <app-icon name="location" />
+            <span><strong>{{ r.totali.punti_a_rischio }} / {{ r.punti.length }}</strong>{{ tx('aw.kpiPoints') }}</span>
+          </article>
+        </section>
+
+        <section class="card" aria-labelledby="lots-title">
+          <h2 id="lots-title">{{ tx('aw.lotsTitle') }}</h2>
+          <p-table [value]="[...r.lotti_a_rischio]" class="b-table" [paginator]="r.lotti_a_rischio.length > 10" [rows]="10"
+            [tableStyle]="{ 'min-width': '44rem' }">
+            <ng-template #header>
+              <tr>
+                <th>{{ tx('aw.colDue') }}</th><th>{{ tx('aw.colPoint') }}</th><th>{{ tx('aw.colCategory') }}</th><th>{{ tx('aw.colDonation') }}</th>
+                <th class="num">{{ tx('aw.colLot') }}</th><th class="num">{{ tx('aw.colRisk') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-l>
+              <tr>
+                <td><p-tag [severity]="l.gia_scaduto ? 'danger' : 'warn'" [value]="when(l, r)" /></td>
+                <td>{{ l.nome_punto }}</td>
+                <td>{{ categoryLabel(l.categoria) }}</td>
+                <td>{{ l.id_donazione ? tx('aw.donationNo', { n: l.id_donazione }) : tx('aw.noDonation') }}@if (l.prodotto) { <small>{{ l.prodotto }}</small> }</td>
+                <td class="num">{{ kg(l.kg_lotto) }}</td>
+                <td class="num"><b>{{ kg(l.kg_a_rischio) }}</b></td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr appTableEmpty [columns]="6" [title]="tx('aw.noLots')" [text]="tx('aw.noLotsText')"></tr>
+            </ng-template>
+          </p-table>
+        </section>
+
+        <app-trends-panel />
+
+        <section class="card" aria-labelledby="points-title">
+          <h2 id="points-title">{{ tx('aw.pointsTitle') }}</h2>
+          <p-table [value]="rows()" class="b-table" rowGroupMode="subheader" groupRowsBy="id_punto" [tableStyle]="{ 'min-width': '50rem' }">
+            <ng-template #header>
+              <tr>
+                <th>{{ tx('aw.colCategory') }}</th><th class="num">{{ tx('aw.colStock') }}</th><th class="num">{{ tx('aw.colNeedDay') }}</th>
+                <th>{{ tx('aw.colBars', { days: r.orizzonte }) }}</th><th class="num">{{ tx('aw.colCover') }}</th>
+                <th class="num">{{ tx('aw.colRisk') }}</th><th class="num">{{ tx('aw.colUnmet') }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #groupheader let-row>
+              <tr class="group"><td colspan="7">{{ row.nome }}</td></tr>
+            </ng-template>
+            <ng-template #body let-c>
+              @let b = bars(c);
+              <tr [class]="c.tone">
+                <td>{{ categoryLabel(c.categoria) }}</td>
+                <td class="num">{{ kg(c.stock_kg) }}</td>
+                <td class="num">{{ kg(c.fabbisogno_giornaliero) }}</td>
+                <td><span class="bar" [attr.aria-label]="tx('aw.barLabel', { stock: kg(c.stock_kg), need: kg(c.fabbisogno_orizzonte) })">
+                  <i class="stock" [style.width.%]="b.stock"></i><i class="need" [style.width.%]="b.need"></i></span></td>
+                <td class="num">{{ c.giorni_copertura === null ? '—' : days(c.giorni_copertura) }}</td>
+                <td class="num">{{ c.kg_a_rischio + c.kg_scaduti ? kg(c.kg_a_rischio + c.kg_scaduti) : '—' }}</td>
+                <td class="num">{{ c.carenza_prevista_kg ? kg(c.carenza_prevista_kg) : '—' }}</td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr appTableEmpty [columns]="7" [title]="tx('aw.noStock')"></tr>
+            </ng-template>
+          </p-table>
+          <p class="legend"><i class="stock"></i> {{ tx('aw.colStock') }} <i class="need"></i> {{ tx('aw.needPeriod') }}</p>
+          <p class="note">{{ tx('aw.method', { days: r.metodo.finestra_giorni }) }}</p>
+        </section>
+      }
+    }
+  }
+</main>

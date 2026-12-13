@@ -186,11 +186,20 @@ Valide sulle tabelle `giacenze`, `donazioni` e `distribuzioni`:
 
 ## 4. Elenco Endpoint API (MVP)
 
-Prefisso comune: `/api/v1`. **Versione concordata (9 dicembre 2026): questo elenco segue il codice servito da `backend/main.py`** (verificato con `/openapi.json`); i test HTTP in `backend/test_*.py` ne fissano payload ed errori. Ogni rotta richiede una sessione (cookie `solid7_session`) salvo indicazione contraria e controlla una permission ([RBAC.md](RBAC.md)). Errori comuni: 401 senza sessione, 403 senza permission, 404 risorsa assente, 409 stato incompatibile, 422 payload non valido (`detail` FastAPI con `loc` per campo).
+Prefisso comune: `/api/v1`. **Versione concordata (9 dicembre 2026): questo elenco segue il codice servito da `backend/app/main.py`** (verificato con `/openapi.json`); i test HTTP in `backend/test_*.py` ne fissano payload ed errori. Ogni rotta richiede una sessione (cookie `solid7_session`) salvo indicazione contraria e controlla una permission ([RBAC.md](RBAC.md)). Errori comuni: 401 senza sessione, 403 senza permission, 404 risorsa assente, 409 stato incompatibile, 422 payload non valido (`detail` FastAPI con `loc` per campo).
 
 | Metodo | Percorso | Scopo | Attore | Caso d'uso | Riferimento |
 |---|---|---|---|---|---|
 | GET | `/kpi?dal&al&punto` | KPI di impatto, alert scorte, confronto periodo precedente, trend settimanale | Coordinatore | UC1, UC2 | §3, `test_reports.py` |
+| GET | `/anti-gaspillage?orizzonte&punto&data` | Previsione del fabbisogno per punto e categoria, lotti che scadranno prima di essere distribuiti (kg a rischio), carenza prevista; permesso `waste.read` (migrazione 17). Metodo in `data-ai-engine/anti_spreco.md` | Coordinatore | UC1, UC2 | `test_forecast.py` |
+| GET | `/anti-gaspillage/tendenze?mesi&categoria&data` | Previsione dei prossimi 1–6 mesi: fabbisogno e apporti per settimana (storico + previsione con fourchette 80 %), eccedenza per mese; modello appreso (Holt smorzato o media 28 giorni, scelto su 14 giorni di test) | Coordinatore | UC1, UC2 | `test_trends.py` |
+| GET | `/comunicazioni?tipo&stato&q` | Messaggi anonimizzati (e-mail donatori, messaggi volontari, note operatori) con proposta AI e stato di revisione; permesso `ai.read` (migrazione 18). Dettagli in [ai-messaggi.md](ai-messaggi.md) | Coordinatore | Fase 2 (#32) | `test_communications.py` |
+| GET | `/comunicazioni/{tipo}/{id}` | Dettaglio con storico delle revisioni | Coordinatore | Fase 2 | `test_communications.py` |
+| POST | `/comunicazioni` | Nuovo messaggio: anonimizzato sul server, salvato, analizzato; il testo originale non è conservato. Sostituisce `POST /ai/analizza-testo` di #34: l'analisi è legata al messaggio salvato | Coordinatore | Fase 2 (#34) | `test_communications.py` |
+| POST | `/comunicazioni/{tipo}/{id}/analizza` | Rilancia l'analisi (solo `DA_VALIDARE`) | Coordinatore | Fase 2 | `test_communications.py` |
+| POST | `/comunicazioni/{tipo}/{id}/revisione` | Approva (con correzioni) o rifiuta (con motivo); decisione unica, 409 al secondo tentativo; nessun effetto operativo automatico | Coordinatore | Fase 2 (HITL) | `test_communications.py` |
+| GET, POST | `/chat`, `/chat/messaggi`, `/chat/letti` | Conversazione del donatore o volontario con il coordinamento: testo anonimizzato, inviato anche alla revisione AI; permesso `chat.write` (migrazione 19). Dettagli in [chat.md](chat.md) | Donatore, Volontario | Fase 2 | `test_chat.py` |
+| GET, POST | `/chat/conversazioni`, `/chat/conversazioni/{id}`, `…/messaggi`, `…/letti` | Casella del coordinamento: elenco con non letti, thread con analisi AI, risposta; permesso `chat.manage` | Coordinatore | Fase 2 | `test_chat.py` |
 | GET | `/punti-ritiro` | Punti con giacenze per categoria, capacità, kg in arrivo, turni 7 g, équipe | Coordinatore | UC2 | [pickup-assignment.md](pickup-assignment.md) |
 | POST, PUT | `/punti-ritiro`, `/punti-ritiro/{id}`, `/punti-ritiro/{id}/soglie` | Creare e modificare punti e soglie minime | Coordinatore | UC2 | `test_settings.py` |
 | GET, POST | `/giacenze/rettifiche` | Storico e registrazione di rettifiche (scarto, inventario) | Coordinatore | UC2 | [offer-lifecycle.md](offer-lifecycle.md) |
@@ -220,7 +229,7 @@ Rotte di supporto (account, profilo, notifiche, foto, back-office, spazio demo) 
 
 **Stati del ciclo di vita.** Donazione: `IN_ATTESA → ACCETTATA → (assegnata) → RITIRATA_STOCCATA → DISTRIBUITA`, oppure `RIFIUTATA` / `SCADUTA`. Turno: `SCOPERTO → COPERTO → COMPLETATO`, oppure `ANNULLATO`.
 
-**Perimetro demo.** Tre ruoli operativi (donatore, volontario, coordinatore) con dati sintetici di `seed_demo.py`; l'amministratore resta fuori dallo spazio demo. Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, validazione AI / HITL) verranno definiti nella Fase 2. Responsabili per issue: vedere [SUIVI-ISSUES.md](SUIVI-ISSUES.md).
+**Perimetro demo.** Tre ruoli operativi (donatore, volontario, coordinatore) con dati sintetici di `scripts/seed_demo.py`; l'amministratore resta fuori dallo spazio demo. Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, validazione AI / HITL) sono in §4 (`/comunicazioni`, 11 dicembre 2026) e descritti in [ai-messaggi.md](ai-messaggi.md). Responsabili per issue: vedere [SUIVI-ISSUES.md](SUIVI-ISSUES.md).
 
 ---|---|---|---|---|
 | GET | `/kpi` | KPI di impatto e alert scorte (già definito al §3) | Coordinatore | UC1, UC2 |
@@ -236,7 +245,7 @@ Rotte di supporto (account, profilo, notifiche, foto, back-office, spazio demo) 
 | POST | `/turni/{id}/disdici` | Disdire un turno prenotato | Volontario | UC11 |
 | PATCH | `/turni/{id}/completa` | Segnare un turno come completato (rendicontazione) | Coordinatore | UC6 |
 
-Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, validazione AI / HITL) verranno definiti nella Fase 2.
+Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, validazione AI / HITL) sono ora in §4 sotto `/comunicazioni`.
 
 ---
 
@@ -258,7 +267,7 @@ Gli endpoint di Fase 2 (messaggi volontari, email donatori, note operatori, vali
 ### 5.3 Da rifinire in Fase 2
 - Uniformare i valori di `deperibilita` ("Alta (Fresco)" e "Immediata" si sovrappongono).
 - Aggiungere CHECK sui valori di `nlp_intent` anche in `email_donatori` e `note_operatori`.
-- Definire chi anonimizza i testi a runtime e come la pipeline AI scrive nel database (evitare doppi scrittori su SQLite).
+- ~~Definire chi anonimizza i testi a runtime e come la pipeline AI scrive nel database~~ Deciso (11 dic.): il backend anonimizza prima di salvare e scrive da solo; tabelle `ai_analisi` e `ai_revisioni` (migrazione 18), vedi [ai-messaggi.md](ai-messaggi.md).
 - Chiarire i canali esterni (Telegram, WhatsApp, SMS, email) nel diagramma C4.
 - Framework frontend: Angular 22 con PrimeNG (deciso e in uso).
 

@@ -1,23 +1,23 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <div class="grid">
     <span class="wide">
-      <label for="shift-point">Point de retrait</label>
+      <label for="shift-point">{{ tx('aw.point') }}</label>
       <p-select inputId="shift-point" formControlName="point" [options]="pointOptions()" optionValue="value"
-        placeholder="Choisir un point" appendTo="body" styleClass="full" />
+        [placeholder]="tx('df.choosePoint')" appendTo="body" styleClass="full" />
       @if (sent() && problems().point) { <small class="err">{{ problems().point }}</small> }
     </span>
     <span>
-      <label for="shift-day">Date</label>
+      <label for="shift-day">{{ tx('vo.date') }}</label>
       <input pInputText id="shift-day" type="date" formControlName="day" [min]="today()" />
       @if (sent() && problems().day) { <small class="err">{{ problems().day }}</small> }
     </span>
     <span class="times">
-      <span><label for="shift-start">Début</label><input pInputText id="shift-start" type="time" step="900" formControlName="start" /></span>
-      <span><label for="shift-end">Fin</label><input pInputText id="shift-end" type="time" step="900" formControlName="end" /></span>
+      <span><label for="shift-start">{{ tx('vo.start') }}</label><input pInputText id="shift-start" type="time" step="900" formControlName="start" /></span>
+      <span><label for="shift-end">{{ tx('vo.end') }}</label><input pInputText id="shift-end" type="time" step="900" formControlName="end" /></span>
       @if (sent() && problems().slot) { <small class="err">{{ problems().slot }}</small> }
     </span>
     <span class="wide">
-      <label for="shift-task">Mission</label>
+      <label for="shift-task">{{ tx('vo.task') }}</label>
       <input pInputText id="shift-task" formControlName="task" list="shift-tasks" maxlength="80" />
       <datalist id="shift-tasks">
         @for (t of tasks; track t) { <option [value]="t"></option> }
@@ -25,9 +25,9 @@
       @if (sent() && problems().task) { <small class="err">{{ problems().task }}</small> }
     </span>
     <span class="wide">
-      <label for="shift-volunteer">Bénévole <small>facultatif : sinon le créneau est proposé à tous</small></label>
+      <label for="shift-volunteer">{{ tx('vo.volunteer') }} <small>{{ tx('vo.volunteerHint') }}</small></label>
       <p-select inputId="shift-volunteer" formControlName="volunteer" [options]="volunteerOptions()" optionValue="value"
-        [showClear]="true" placeholder="Laisser ouvert" emptyMessage="Choisissez d’abord une date et un horaire valides"
+        [showClear]="true" [placeholder]="tx('vo.leaveOpen')" [emptyMessage]="tx('vo.pickFirst')"
         appendTo="body" styleClass="full" />
     </span>
   </div>
@@ -35,7 +35,7 @@
     <p-message severity="error" styleClass="msg">{{ error() }}</p-message>
   }
   <div class="buttons">
-    <button pButton type="button" [text]="true" severity="secondary" (click)="closed.emit()">Fermer</button>
-    <button pButton type="submit" [loading]="busy()">Planifier {{ slotLabel() ? '· ' + slotLabel() : '' }}</button>
+    <button pButton type="button" [text]="true" severity="secondary" (click)="closed.emit()">{{ tx('vo.close') }}</button>
+    <button pButton type="submit" [loading]="busy()">{{ tx('vo.plan') }} {{ slotLabel() ? '· ' + slotLabel() : '' }}</button>
   </div>
 </form>

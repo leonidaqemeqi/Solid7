@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import { serverErrors } from './server-errors.logic';
 
 describe('serverErrors', () => {
@@ -23,3 +24,7 @@ describe('serverErrors', () => {
     expect(serverErrors([{ loc: ['body', 'request_id'], type: 'uuid_parsing' }]).general).toEqual(['Valeur invalide.']);
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

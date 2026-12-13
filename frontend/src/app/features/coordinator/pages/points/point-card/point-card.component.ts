@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { AvatarStackComponent } from '../../../../../shared/ui/avatar-stack/avatar-stack.component';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Tag } from 'primeng/tag';
@@ -14,6 +16,7 @@ import { POINT_STATUS, capacityBar, pointPhoto, pointStatus, shortages } from '.
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PointCardComponent {
+  protected readonly tx = tCoordinator;
   readonly point = input.required<PickupPoint>();
   readonly selected = input(false);
   readonly choose = output<void>();
@@ -28,6 +31,6 @@ export class PointCardComponent {
   });
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

@@ -19,7 +19,7 @@ Variabili d'ambiente realmente lette dal codice (verificato con ricerca nel sorg
 | `SOLID7_DB` | Percorso del database SQLite |
 | `SOLID7_DEMO` | `1` attiva la pagina `/demo` (accesso in un clic agli account finti `@bubby.test`). Solo per uso locale. |
 | `SOLID7_SECURE_COOKIE` | `1` forza il cookie `Secure` (solo dietro HTTPS; in locale resta vuoto) |
-| `SEED_PASSWORD` | Password comune degli account demo creati da `seed_demo.py` / `seed_admin.py` |
+| `SEED_PASSWORD` | Password comune degli account demo creati da `scripts/seed_demo.py` / `scripts/seed_admin.py` |
 
 `AI_API_KEY` e `DATABASE_URL` presenti nel vecchio `.env.example` non sono usate da nessuna parte.
 
@@ -49,7 +49,7 @@ Sul PC girano container di altri progetti (es. `skillbuy_pro` su porte 80, 8000,
 ### Fase 1 – Immagine backend
 - [x] `backend/Dockerfile`: `python:3.13-slim`, contesto di build = radice del repo.
 - [x] Copia `backend/` e `database/`, installa `requirements.txt`, utente non-root.
-- [x] `SOLID7_DB=/data/buby.sqlite`, avvio `uvicorn main:app --host 0.0.0.0 --port 8000`, healthcheck su `/health`.
+- [x] `SOLID7_DB=/data/buby.sqlite`, avvio `uvicorn app.main:app --host 0.0.0.0 --port 8000`, healthcheck su `/health`.
 - [x] `.dockerignore` anticipato dalla fase 4 (serve per non inviare `node_modules` al build).
 - Verifica (9 dic): immagine `solid7-api` 201 MB; avvio isolato senza porte pubblicate → stato *healthy*, `/health` = ok, `/docs` = 200, utente `buby` (uid 10001), DB creato in `/data/buby.sqlite` (446 KB). Container di test rimosso; container `skillbuy_pro` intatti.
 
@@ -75,7 +75,7 @@ Sul PC girano container di altri progetti (es. `skillbuy_pro` su porte 80, 8000,
 - [x] `api` risulta *healthy*, http://localhost:7840 mostra il sito.
 - [x] Ricaricando una rotta interna (`/demo`, `/admin`) non si ottiene 404.
 - [x] `/api/...` dal sito risponde il backend.
-- [x] `seed_demo.py`, `seed_admin.py`, `seed_images.py` nel container (30 account + admin, 338 donazioni, 1 232 distribuzioni, 799 turni, 31 foto). Login via http://localhost:7840/api/v1/auth/login con admin, donatore e coordinatore → 200 e `/me` corretto (cookie attraverso nginx); password errata → 401; `/api/v1/demo` elenca i ruoli.
+- [x] `scripts/seed_demo.py`, `scripts/seed_admin.py`, `scripts/seed_images.py` nel container (30 account + admin, 338 donazioni, 1 232 distribuzioni, 799 turni, 31 foto). Login via http://localhost:7840/api/v1/auth/login con admin, donatore e coordinatore → 200 e `/me` corretto (cookie attraverso nginx); password errata → 401; `/api/v1/demo` elenca i ruoli.
 - [x] Dopo `docker compose restart` i dati sono ancora presenti (31 account, 338 donazioni).
 - [x] Test del backend nel container: 34 test (16 moduli) OK.
 - [x] I container di altri progetti risultano intatti; immagini di prova `:test` rimosse.
@@ -83,7 +83,7 @@ Sul PC girano container di altri progetti (es. `skillbuy_pro` su porte 80, 8000,
 ## Nota sui dati
 
 Il database non è nel repository (`*.sqlite` in `.gitignore`), e nemmeno `.env`: un clone parte sempre da un database vuoto.
-I dati demo si rigenerano con `seed_demo.py`, che è deterministico (`random.Random(2026)`): stessi nomi, account e quantità su ogni PC; cambiano solo le date, calcolate rispetto a oggi.
+I dati demo si rigenerano con `scripts/seed_demo.py`, che è deterministico (`random.Random(2026)`): stessi nomi, account e quantità su ogni PC; cambiano solo le date, calcolate rispetto a oggi.
 Il codice non legge alcun file `.env` (nessun `dotenv`): con Docker lo legge `docker compose`, senza Docker le variabili vanno impostate nel terminale.
 Per usare esattamente il database di un compagno serve il suo file `backend/demo.sqlite`, non il `.env`.
 
@@ -109,8 +109,8 @@ Verificato il 9 dic con il database del team: 41 account, 345 donazioni, integri
 docker compose up -d --build                     # costruisce e avvia
 docker compose ps                                # stato dei servizi
 docker compose logs -f api                       # log del backend
-docker compose exec api python seed_demo.py      # dati demo (una volta)
-docker compose exec api python seed_admin.py     # account admin demo
+docker compose exec api python -m scripts.seed_demo      # dati demo (una volta)
+docker compose exec api python -m scripts.seed_admin     # account admin demo
 docker compose down                              # ferma (i dati restano nel volume)
 docker compose down -v                           # ferma e cancella il database di questo progetto
 ```

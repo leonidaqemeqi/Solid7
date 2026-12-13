@@ -1,4 +1,4 @@
-<section aria-label="Votre engagement">
+<section [attr.aria-label]="tx('vm.label')">
   @for (item of items(); track item.label) {
     <article>
       <app-icon [name]="item.icon" size="xl" />

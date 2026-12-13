@@ -1,58 +1,57 @@
 <b-site-hero
-  crumb="Contact"
-  badge="Contactez-nous"
-  title="Restons"
-  highlight="en contact"
-  text="Une question, une suggestion, un partenariat ou l’envie de vous engager ? Notre équipe est à votre écoute !"
+  [crumb]="tx('hero.crumb')"
+  [badge]="tx('hero.badge')"
+  [title]="tx('hero.title')"
+  [highlight]="tx('hero.highlight')"
+  [text]="tx('hero.text')"
   image="images/contact.jpg"
-  alt="Une volontaire souriante échange avec une habitante"
+  [alt]="tx('hero.alt')"
 />
 
 <div class="frame page">
   <ul class="info">
-    <li><span class="bubble"><app-icon name="phone" /></span><div><b>Téléphone</b><a [href]="org.phoneHref">{{ org.phone }}</a></div></li>
-    <li><span class="bubble"><app-icon name="mail" /></span><div><b>E-mail</b><a [href]="'mailto:' + org.email">{{ org.email }}</a></div></li>
-    <li><span class="bubble"><app-icon name="pin" /></span><div><b>Ville</b><a [href]="map" target="_blank" rel="noopener">{{ org.city }}</a></div></li>
+    <li><span class="bubble"><app-icon name="phone" /></span><div><b>{{ tx('info.phone') }}</b><a [href]="org.phoneHref">{{ org.phone }}</a></div></li>
+    <li><span class="bubble"><app-icon name="mail" /></span><div><b>{{ tx('info.email') }}</b><a [href]="'mailto:' + org.email">{{ org.email }}</a></div></li>
+    <li><span class="bubble"><app-icon name="pin" /></span><div><b>{{ tx('info.city') }}</b><a [href]="map" target="_blank" rel="noopener">{{ org.city }}</a></div></li>
   </ul>
 
   <div class="main">
     <section class="panel form-panel">
-      <b-section-badge>Formulaire de contact</b-section-badge>
-      <h2>Envoyez-nous un message</h2>
+      <b-section-badge>{{ tx('form.badge') }}</b-section-badge>
+      <h2>{{ tx('form.title') }}</h2>
       @if (opened()) {
         <div class="done" role="status">
           <app-icon name="mail" />
-          <p><b>Votre messagerie s’est ouverte avec le message prêt à partir.</b> Envoyez-le depuis votre messagerie pour qu’il nous parvienne.
-            Rien n’est envoyé depuis cette page.</p>
-          <button type="button" class="link-button" (click)="again()">Écrire un autre message</button>
+          <p><b>{{ tx('form.opened') }}</b> {{ tx('form.sendIt') }}</p>
+          <button type="button" class="link-button" (click)="again()">{{ tx('form.again') }}</button>
         </div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="send()" novalidate>
           <div class="row">
-            <label><span>Nom complet <i aria-hidden="true">*</i></span>
-              <span class="input"><app-icon name="community" /><input formControlName="name" placeholder="Votre nom" autocomplete="name" [attr.aria-invalid]="invalid('name')" /></span>
-              @if (invalid('name')) { <small role="alert">Indiquez votre nom.</small> }
+            <label><span>{{ tx('form.name') }} <i aria-hidden="true">*</i></span>
+              <span class="input"><app-icon name="community" /><input formControlName="name" [placeholder]="tx('form.namePlaceholder')" autocomplete="name" [attr.aria-invalid]="invalid('name')" /></span>
+              @if (invalid('name')) { <small role="alert">{{ tx('form.nameError') }}</small> }
             </label>
-            <label><span>E-mail <i aria-hidden="true">*</i></span>
-              <span class="input"><app-icon name="mail" /><input type="email" formControlName="email" placeholder="votre@email.com" autocomplete="email" [attr.aria-invalid]="invalid('email')" /></span>
-              @if (invalid('email')) { <small role="alert">Indiquez une adresse e-mail valide.</small> }
+            <label><span>{{ tx('info.email') }} <i aria-hidden="true">*</i></span>
+              <span class="input"><app-icon name="mail" /><input type="email" formControlName="email" [placeholder]="tx('form.emailPlaceholder')" autocomplete="email" [attr.aria-invalid]="invalid('email')" /></span>
+              @if (invalid('email')) { <small role="alert">{{ tx('form.emailError') }}</small> }
             </label>
           </div>
-          <label><span>Sujet <i aria-hidden="true">*</i></span>
+          <label><span>{{ tx('form.subject') }} <i aria-hidden="true">*</i></span>
             <span class="input"><app-icon name="menu" />
               <select formControlName="subject" [attr.aria-invalid]="invalid('subject')">
-                <option value="" disabled>Choisissez un sujet</option>
+                <option value="" disabled>{{ tx('form.chooseSubject') }}</option>
                 @for (s of subjects; track s) { <option [value]="s">{{ s }}</option> }
               </select></span>
-            @if (invalid('subject')) { <small role="alert">Choisissez un sujet.</small> }
+            @if (invalid('subject')) { <small role="alert">{{ tx('form.subjectError') }}</small> }
           </label>
-          <label><span>Votre message <i aria-hidden="true">*</i></span>
-            <textarea formControlName="message" rows="5" maxlength="500" placeholder="Écrivez votre message ici…" [attr.aria-invalid]="invalid('message')"></textarea>
+          <label><span>{{ tx('form.message') }} <i aria-hidden="true">*</i></span>
+            <textarea formControlName="message" rows="5" maxlength="500" [placeholder]="tx('form.messagePlaceholder')" [attr.aria-invalid]="invalid('message')"></textarea>
             <span class="counter">{{ form.controls.message.value.length }} / 500</span>
-            @if (invalid('message')) { <small role="alert">Votre message doit contenir au moins 10 caractères.</small> }
+            @if (invalid('message')) { <small role="alert">{{ tx('form.messageError') }}</small> }
           </label>
-          <button class="button" type="submit">Préparer le message <app-icon class="arrow" name="arrow" /></button>
-          <p class="hint">Le bouton ouvre votre messagerie avec le message prêt à envoyer.</p>
+          <button class="button" type="submit">{{ tx('form.prepare') }} <app-icon class="arrow" name="arrow" /></button>
+          <p class="hint">{{ tx('form.hint') }}</p>
         </form>
       }
     </section>
@@ -61,25 +60,25 @@
       <a class="panel map" [href]="map" target="_blank" rel="noopener">
         <img src="images/van.jpg" alt="" loading="lazy" />
         <span class="pin"><app-icon name="pin" /> {{ org.city }}</span>
-        <span class="open">Voir sur OpenStreetMap <app-icon class="arrow" name="arrow" /></span>
+        <span class="open">{{ tx('map') }} <app-icon class="arrow" name="arrow" /></span>
       </a>
       <section class="panel seat">
         <div>
-          <b-section-badge>Notre siège</b-section-badge>
+          <b-section-badge>{{ tx('seat') }}</b-section-badge>
           <h3>{{ org.name }} – Torino</h3>
           <p><app-icon name="pin" /> {{ org.city }}</p>
           <p><app-icon name="phone" /> <a [href]="org.phoneHref">{{ org.phone }}</a></p>
           <p><app-icon name="mail" /> <a [href]="'mailto:' + org.email">{{ org.email }}</a></p>
         </div>
-        <img src="images/office.jpg" alt="Façade du siège de Buby Solidale" loading="lazy" />
+        <img src="images/office.jpg" [alt]="tx('seatAlt')" loading="lazy" />
       </section>
     </aside>
   </div>
 
   <section class="faq">
     <div>
-      <b-section-badge>Questions fréquentes</b-section-badge>
-      <h2>Vous avez une question ?</h2>
+      <b-section-badge>{{ tx('faq.badge') }}</b-section-badge>
+      <h2>{{ tx('faq.title') }}</h2>
       <p-accordion value="0">
         @for (f of faq; track f.q; let i = $index) {
           <p-accordion-panel [value]="'' + i">
@@ -89,18 +88,18 @@
         }
       </p-accordion>
     </div>
-    <img class="faq-photo" src="images/produce.webp" alt="Une caisse de légumes frais Buby Solidale" loading="lazy" />
+    <img class="faq-photo" src="images/produce.webp" [alt]="tx('faq.alt')" loading="lazy" />
   </section>
 
   <section class="help">
     <app-icon name="contact" class="help-icon" />
     <div>
-      <h2>Besoin d’une aide rapide ?</h2>
-      <p>Notre équipe répond à vos questions par téléphone pendant les heures d’ouverture.</p>
+      <h2>{{ tx('help.title') }}</h2>
+      <p>{{ tx('help.text') }}</p>
     </div>
     <div class="help-actions">
-      <a class="button button--light" [href]="org.phoneHref"><app-icon name="phone" /> Appeler {{ org.phone }}</a>
-      <a class="button" [routerLink]="register.path" [queryParams]="register.query">Devenir volontaire <app-icon class="arrow" name="arrow" /></a>
+      <a class="button button--light" [href]="org.phoneHref"><app-icon name="phone" /> {{ tx('help.call') }} {{ org.phone }}</a>
+      <a class="button" [routerLink]="register.path" [queryParams]="register.query">{{ tx('help.volunteer') }} <app-icon class="arrow" name="arrow" /></a>
     </div>
   </section>
 </div>

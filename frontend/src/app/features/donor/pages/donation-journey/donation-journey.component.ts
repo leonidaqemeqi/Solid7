@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tDonor } from '../../donor.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -23,6 +25,7 @@ const SHOWN = 6;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonationJourneyComponent {
+  protected readonly tx = tDonor;
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(DonorDashboardService);
   protected readonly back = accountPaths.myDonations;
@@ -54,5 +57,5 @@ export class DonationJourneyComponent {
   protected readonly initials = initials;
   protected readonly line = deliveryLine;
   protected day(iso: string) { return when(iso).date; }
-  protected num(v: number) { return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v); }
+  protected num(v: number) { return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v); }
 }

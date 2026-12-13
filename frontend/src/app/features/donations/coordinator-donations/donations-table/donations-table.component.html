@@ -10,20 +10,20 @@
   [rows]="8"
   [rowsPerPageOptions]="[8, 16, 32]"
   [showCurrentPageReport]="true"
-  currentPageReportTemplate="{first}–{last} sur {totalRecords} dons"
+  [currentPageReportTemplate]="tx('cd.page')"
   paginatorDropdownAppendTo="body"
 >
   <ng-template #header>
     <tr>
-      <th pSortableColumn="product">Produit <p-sorticon field="product" /></th>
-      <th class="donor" pSortableColumn="nome_donatore">Donateur <p-sorticon field="nome_donatore" /></th>
-      <th pSortableColumn="quantita_kg">Quantité <p-sorticon field="quantita_kg" /></th>
-      <th pSortableColumn="data_scadenza">Péremption <p-sorticon field="data_scadenza" /></th>
-      <th>Statut</th>
+      <th pSortableColumn="product">{{ tx('dt.product') }} <p-sorticon field="product" /></th>
+      <th class="donor" pSortableColumn="nome_donatore">{{ tx('dt.donor') }} <p-sorticon field="nome_donatore" /></th>
+      <th pSortableColumn="quantita_kg">{{ tx('ap.quantity') }} <p-sorticon field="quantita_kg" /></th>
+      <th pSortableColumn="data_scadenza">{{ tx('ap.expiry') }} <p-sorticon field="data_scadenza" /></th>
+      <th>{{ tx('dt.status') }}</th>
     </tr>
   </ng-template>
   <ng-template #body let-r>
-    <tr [pSelectableRow]="r" [attr.aria-label]="'Don nº ' + r.id_donazione + ', ' + r.product">
+    <tr [pSelectableRow]="r" [attr.aria-label]="tx('dt.row', { n: r.id_donazione, product: r.product })">
       <td>
         <div class="product">
           <img [src]="image(r.categoria)" alt="" />
@@ -49,7 +49,7 @@
     <tr>
       <td colspan="5" class="empty">
         <img src="images/dashboard/crate.png" alt="" />
-        <p>Aucun don ne correspond à ces critères.</p>
+        <p>{{ tx('dt.none') }}</p>
       </td>
     </tr>
   </ng-template>

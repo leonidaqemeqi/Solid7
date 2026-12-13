@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tDonations } from '../../donations.i18n';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { LowerCasePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +23,7 @@ import { HYGIENE, REFUSAL_REASONS, STAGES, categoryImage, categoryLabel, refusal
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignmentPanelComponent {
+  protected readonly tx = tDonations;
   readonly offer = input.required<CoordinatorOffer>();
   readonly points = input.required<readonly RankedPoint[]>();
   readonly pointsUnavailable = input(false);
@@ -36,7 +39,7 @@ export class AssignmentPanelComponent {
   protected readonly label = categoryLabel;
   protected readonly storage = storageLabel;
   protected readonly refusal = refusalText;
-  protected readonly reasons = Object.entries(REFUSAL_REASONS).map(([value, label]) => ({ value, label }));
+  protected get reasons() { return Object.entries(REFUSAL_REASONS).map(([value, label]) => ({ value, label })); }
   protected readonly stageKey = computed(() => stageOf(this.offer()));
   protected readonly stage = computed(() => STAGES[this.stageKey()]);
   protected readonly hygiene = computed(() => this.offer().categoria === HYGIENE);
@@ -63,12 +66,12 @@ export class AssignmentPanelComponent {
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 
   protected date(d: string | null) {
     return d
-      ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      ? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
           new Date(d.slice(0, 10) + 'T12:00:00Z'),
         )
       : '—';

@@ -1,0 +1,97 @@
+<section class="card" aria-labelledby="trends-title">
+  <div class="head">
+    <div>
+      <h2 id="trends-title">{{ tx('tr.title') }}</h2>
+      <p class="lead">{{ tx('tr.lead') }}</p>
+    </div>
+    <div class="filters">
+      <p-selectbutton [options]="monthOptions" optionValue="value" [allowEmpty]="false" [ariaLabel]="tx('tr.horizon')"
+        [ngModel]="months()" (ngModelChange)="setMonths($event)" />
+      <p-select [options]="categories()" optionLabel="label" optionValue="value" [placeholder]="tx('tr.allCategories')" [showClear]="true"
+        [ariaLabel]="tx('tr.category')" [ngModel]="category()" (ngModelChange)="setCategory($event)" />
+    </div>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="tiles" aria-busy="true" [attr.aria-label]="tx('common.loading')">
+        @for (i of [1, 2, 3]; track i) { <p-skeleton height="5rem" borderRadius="1rem" /> }
+      </div>
+      <div class="weekly"><p-skeleton height="19rem" borderRadius="1rem" /><p-skeleton height="19rem" borderRadius="1rem" /></div>
+    }
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>{{ tx('tr.error') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
+      </p-message>
+    }
+    @default {
+      @if (report(); as r) {
+        @if (nextMonth(r.mesi); as m) {
+          <div class="tiles" [attr.aria-label]="tx('tr.forecastFor', { month: month(m.mese, m.parziale, m.dal) })" role="group">
+            <article class="need">
+              <span class="cap">{{ tx('tr.needIn', { month: month(m.mese, m.parziale, m.dal) }) }}</span>
+              <strong>{{ kg(m.fabbisogno) }}</strong>
+              <small>{{ tx('tr.between', { min: kg(m.fabbisogno_min), max: kg(m.fabbisogno_max) }) }}</small>
+            </article>
+            <article class="supply">
+              <span class="cap">{{ tx('tr.supplyIn', { month: month(m.mese, m.parziale, m.dal) }) }}</span>
+              <strong>{{ kg(m.apporti) }}</strong>
+              <small>{{ tx('tr.between', { min: kg(m.apporti_min), max: kg(m.apporti_max) }) }}</small>
+            </article>
+            <article class="surplus" [class.over]="m.eccedenza > 0">
+              <span class="cap">{{ tx('tr.surplus') }}</span>
+              <strong>{{ m.eccedenza > 0 ? '+' : '' }}{{ kg(m.eccedenza) }}</strong>
+              <small>{{ surplusAdvice(m.eccedenza) }}</small>
+            </article>
+          </div>
+        }
+
+        @if (r.fabbisogno && r.apporti) {
+          <h3>{{ tx('tr.weekly') }}</h3>
+          <div class="weekly">
+            <figure>
+              <figcaption><b>{{ tx('tr.need') }}</b> : {{ tx('tr.needCaption') }}</figcaption>
+              <app-forecast-chart [series]="r.fabbisogno" measure="need" [label]="tx('tr.need')" />
+              <p class="model">{{ modelSentence(r.fabbisogno.metodo) }}</p>
+            </figure>
+            <figure>
+              <figcaption><b>{{ tx('tr.supply') }}</b> : {{ tx('tr.supplyCaption') }}</figcaption>
+              <app-forecast-chart [series]="r.apporti" measure="supply" [label]="tx('tr.supply')" />
+              <p class="model">{{ modelSentence(r.apporti.metodo) }}</p>
+            </figure>
+          </div>
+        }
+
+        <h3>{{ tx('tr.monthly') }}</h3>
+        <div class="monthly">
+          @if (r.mesi.length) {
+            <figure>
+              <app-month-chart [months]="r.mesi" />
+              @if (r.mesi[0].parziale) { <p class="model">{{ tx('tr.partial') }}</p> }
+            </figure>
+          }
+          <p-table [value]="[...r.mesi]" class="b-table b-table--compact" [tableStyle]="{ 'min-width': '40rem' }">
+            <ng-template #header>
+              <tr><th>{{ tx('tr.colMonth') }}</th><th class="num">{{ tx('tr.need') }}</th><th class="num">{{ tx('tr.supply') }}</th><th class="num">{{ tx('tr.colSurplus') }}</th><th>{{ tx('tr.colTodo') }}</th></tr>
+            </ng-template>
+            <ng-template #body let-m>
+              <tr>
+                <td>{{ month(m.mese, m.parziale, m.dal) }}</td>
+                <td class="num"><b>{{ kg(m.fabbisogno) }}</b><small>{{ kg(m.fabbisogno_min) }} – {{ kg(m.fabbisogno_max) }}</small></td>
+                <td class="num"><b>{{ kg(m.apporti) }}</b><small>{{ kg(m.apporti_min) }} – {{ kg(m.apporti_max) }}</small></td>
+                <td class="num" [class.over]="m.eccedenza > 0">{{ m.eccedenza > 0 ? '+' : '' }}{{ kg(m.eccedenza) }}</td>
+                <td><small>{{ surplusAdvice(m.eccedenza) }}</small></td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr appTableEmpty [columns]="5" [title]="tx('tr.noHistory')" [text]="tx('tr.noHistoryText')"></tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <p class="note">{{ tx('tr.note', { from: r.dal ?? '—', to: r.riferimento }) }}</p>
+      }
+    }
+  }
+</section>

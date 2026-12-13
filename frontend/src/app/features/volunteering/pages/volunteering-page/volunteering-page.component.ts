@@ -1,3 +1,4 @@
+import { tVolunteering } from '../../volunteering.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -18,6 +19,7 @@ import { VolunteeringService } from '../../data-access/volunteering.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VolunteeringPageComponent {
+  protected readonly tx = tVolunteering;
   private readonly api = inject(VolunteeringService);
   protected readonly stats = rxResource({ stream: () => this.api.stats() });
   protected readonly figures = computed(() => (this.stats.value() ? figures(this.stats.value()!) : []));
@@ -25,16 +27,11 @@ export class VolunteeringPageComponent {
   /** Registration with the volunteer role chosen, then straight to the open missions. */
   protected readonly join = { path: accountPaths.register, query: { role: 'volunteer', returnUrl: accountPaths.missions } };
   protected readonly missionsPath = accountPaths.missions;
-  protected readonly reasons = [
-    'Agir concrètement contre le gaspillage',
-    'Soutenir les personnes vulnérables',
-    'Vivre une expérience humaine enrichissante',
-    'Faire partie d’une communauté engagée',
-  ];
+  protected readonly reasons = computed(() => [tVolunteering('vg.r1'), tVolunteering('vg.r2'), tVolunteering('vg.r3'), tVolunteering('vg.r4')]);
   protected readonly steps = [
-    { icon: 'contact', title: 'Je m’inscris', text: 'en ligne' },
-    { icon: 'volunteers', title: 'Je choisis', text: 'une mission' },
-    { icon: 'calendar', title: 'Je planifie', text: 'mes disponibilités' },
-    { icon: 'check', title: 'Je m’engage', text: 'sur le terrain' },
+    { icon: 'contact', get title() { return tVolunteering('vg.s1'); }, get text() { return tVolunteering('vg.x1'); } },
+    { icon: 'volunteers', get title() { return tVolunteering('vg.s2'); }, get text() { return tVolunteering('vg.x2'); } },
+    { icon: 'calendar', get title() { return tVolunteering('vg.s3'); }, get text() { return tVolunteering('vg.x3'); } },
+    { icon: 'check', get title() { return tVolunteering('vg.s4'); }, get text() { return tVolunteering('vg.x4'); } },
   ] as const;
 }

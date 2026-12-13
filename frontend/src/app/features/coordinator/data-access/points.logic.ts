@@ -1,3 +1,4 @@
+import { tCoordinator } from '../coordinator.i18n';
 import type { CoordinatorOffer, PickupPoint } from '../../donations/data-access/coordinator-donations.model';
 import { categoryLabel } from '../../donations/data-access/coordinator-donations.logic';
 
@@ -8,9 +9,9 @@ export type PointSort = 'free' | 'shortage' | 'name';
 export const ALMOST_FULL = 0.85;
 
 export const POINT_STATUS: Record<PointStatus, { label: string; severity: 'danger' | 'warn' | 'success' }> = {
-  full: { label: 'Complet', severity: 'danger' },
-  almost: { label: 'Presque plein', severity: 'warn' },
-  ok: { label: 'Disponible', severity: 'success' },
+  full: { get label() { return tCoordinator('pt.full'); }, severity: 'danger' },
+  almost: { get label() { return tCoordinator('pt.almost'); }, severity: 'warn' },
+  ok: { get label() { return tCoordinator('pt.ok'); }, severity: 'success' },
 };
 
 /** Activity fields of a point with nothing planned or recorded (used by tests and as a safe default). */

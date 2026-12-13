@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tDonations } from '../../donations.i18n';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { Stage } from '../../data-access/coordinator-donations.model';
 import type { summary } from '../../data-access/coordinator-donations.logic';
@@ -10,11 +12,12 @@ import type { summary } from '../../data-access/coordinator-donations.logic';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryCardsComponent {
+  protected readonly tx = tDonations;
   readonly data = input.required<ReturnType<typeof summary>>();
   readonly active = input<Stage | '' | 'urgent'>('');
   readonly pick = output<Stage | 'urgent'>();
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

@@ -1,3 +1,5 @@
+import { locale } from '../../../core/i18n';
+import { tDonor } from '../donor.i18n';
 import type { Offer } from './dashboard.service';
 
 /**
@@ -15,22 +17,22 @@ export const IMPACT_FACTORS = {
 const RESCUED = ['RITIRATA_STOCCATA', 'DISTRIBUITA'];
 
 const CATEGORY_LABELS: Record<string, string> = {
-  'Prodotti da Forno': 'Pain & boulangerie',
-  'Latticini e Formaggi': 'Produits laitiers',
-  'Frutta e Verdura': 'Fruits & légumes',
-  'Scatolame e Legumi': 'Conserves & légumineuses',
-  'Pasta e Cereali': 'Pâtes & céréales',
-  'Beni Prima Necessità (Igiene)': 'Hygiène',
-  'Prodotti Infanzia': 'Enfance',
+  get 'Prodotti da Forno'() { return tDonor('cat.bakery'); },
+  get 'Latticini e Formaggi'() { return tDonor('cat.dairy'); },
+  get 'Frutta e Verdura'() { return tDonor('cat.fruit'); },
+  get 'Scatolame e Legumi'() { return tDonor('cat.tins'); },
+  get 'Pasta e Cereali'() { return tDonor('cat.pasta'); },
+  get 'Beni Prima Necessità (Igiene)'() { return tDonor('cat.hygiene'); },
+  get 'Prodotti Infanzia'() { return tDonor('cat.baby'); },
 };
 const COLORS = ['#00573e', '#ffca08', '#a9d58b', '#3fae49', '#d9ecc9'];
 
 /** Donor tiers, from first donation to long-term support. `months` counts distinct active months. */
 export const BADGES = [
-  { title: 'Premier don', text: 'Votre première offre est enregistrée.', donations: 1, months: 1 },
-  { title: 'Donateur engagé', text: 'Au moins 5 dons sur 2 mois différents.', donations: 5, months: 2 },
-  { title: 'Donateur fidèle', text: 'Des dons sur au moins 6 mois différents.', donations: 10, months: 6 },
-  { title: 'Pilier solidaire', text: 'Des dons sur au moins 12 mois différents.', donations: 20, months: 12 },
+  { get title() { return tDonor('bd.t1'); }, get text() { return tDonor('bd.x1'); }, donations: 1, months: 1 },
+  { get title() { return tDonor('bd.t2'); }, get text() { return tDonor('bd.x2'); }, donations: 5, months: 2 },
+  { get title() { return tDonor('bd.t3'); }, get text() { return tDonor('bd.x3'); }, donations: 10, months: 6 },
+  { get title() { return tDonor('bd.t4'); }, get text() { return tDonor('bd.x4'); }, donations: 20, months: 12 },
 ] as const;
 
 const round = (v: number, digits = 1) => Math.round(v * 10 ** digits) / 10 ** digits;
@@ -61,7 +63,7 @@ export function donorImpact(rows: readonly Offer[], months: number, now = new Da
     const month = monthKey(i + 1 - months);
     return {
       month,
-      label: new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' }).format(
+      label: new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' }).format(
         new Date(month + '-01T12:00:00Z'),
       ),
       kg: round(kg(period.filter((o) => o.data_ricezione.startsWith(month)))),
@@ -74,7 +76,7 @@ export function donorImpact(rows: readonly Offer[], months: number, now = new Da
     .map((c) => ({ label: CATEGORY_LABELS[c] ?? c, kg: kg(period.filter((o) => o.categoria === c)) }))
     .sort((a, b) => b.kg - a.kg);
   const groups = byCategory.length > 5
-    ? [...byCategory.slice(0, 4), { label: 'Autres', kg: byCategory.slice(4).reduce((s, c) => s + c.kg, 0) }]
+    ? [...byCategory.slice(0, 4), { label: tDonor('im.others'), kg: byCategory.slice(4).reduce((s, c) => s + c.kg, 0) }]
     : byCategory;
   let start = 0;
   const slices = groups.map((g, i) => {

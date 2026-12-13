@@ -1,6 +1,6 @@
 <p-toast />
 <main>
-  <app-page-header title="Paramètres" description="Réglez le réseau de points, les seuils de stock et la sécurité de votre compte."></app-page-header>
+  <app-page-header [title]="tx('nav.settings')" [description]="tx('st.description')"></app-page-header>
 
   @switch (state()) {
     @case ('loading') {
@@ -11,17 +11,17 @@
     }
     @case ('error') {
       <p-message severity="error" styleClass="notice">
-        <span>Impossible de charger les paramètres.</span>
-        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+        <span>{{ tx('st.loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
       </p-message>
     }
     @case ('denied') {
-      <p-message severity="warn" styleClass="notice">Votre compte ne peut pas consulter ces paramètres.</p-message>
+      <p-message severity="warn" styleClass="notice">{{ tx('st.denied') }}</p-message>
     }
     @default {
       @if (settings(); as s) {
         <div class="layout">
-          <nav class="card menu" aria-label="Sections des paramètres">
+          <nav class="card menu" [attr.aria-label]="tx('st.sectionsLabel')">
             @for (x of sections; track x.id) {
               <button type="button" [class.on]="section() === x.id" [attr.aria-current]="section() === x.id ? 'page' : null"
                 (click)="section.set(x.id)">
@@ -31,7 +31,7 @@
             }
             <a [routerLink]="profilePath" class="profile">
               <app-icon name="contact" />
-              <span><b>Mon profil</b><small>Nom, photo, coordonnées</small></span>
+              <span><b>{{ tx('st.myProfile') }}</b><small>{{ tx('st.profileHint') }}</small></span>
             </a>
           </nav>
 
@@ -45,7 +45,7 @@
                 <app-threshold-settings [points]="s.punti" [fallback]="s.soglia_predefinita_kg" (saved)="saved($event)" />
               }
               @case ('mine') {
-                <p class="lead">Les points cochés affichent votre nom comme référent sur la page « Points de retrait ».</p>
+                <p class="lead">{{ tx('st.mineLead') }}</p>
                 <ul class="mine">
                   @for (p of s.punti; track p.id_punto) {
                     <li>
@@ -53,11 +53,11 @@
                       <label [for]="'mine-' + p.id_punto"><b>{{ p.nome }}</b><small>{{ p.quartiere }}</small></label>
                     </li>
                   } @empty {
-                    <li>Aucun point de retrait enregistré.</li>
+                    <li>{{ tx('st.noPoints') }}</li>
                   }
                 </ul>
                 <div class="buttons">
-                  <button pButton (click)="saveMine()" [loading]="savingMine()" [disabled]="!mineChanged()">Enregistrer</button>
+                  <button pButton (click)="saveMine()" [loading]="savingMine()" [disabled]="!mineChanged()">{{ tx('df.save') }}</button>
                 </div>
               }
               @case ('security') {

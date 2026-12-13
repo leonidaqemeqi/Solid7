@@ -1,11 +1,11 @@
 <section>
-  <h2>Calendrier des missions</h2>
+  <h2>{{ tx('cal.title') }}</h2>
   <header>
-    <button aria-label="Mois précédent" (click)="move(-1)">‹</button><strong>{{ title() }}</strong
-    ><button aria-label="Mois suivant" (click)="move(1)">›</button>
+    <button [attr.aria-label]="tx('cal.prev')" (click)="move(-1)">‹</button><strong>{{ title() }}</strong
+    ><button [attr.aria-label]="tx('cal.next')" (click)="move(1)">›</button>
   </header>
   <div class="grid">
-    @for (d of ['L', 'M', 'M', 'J', 'V', 'S', 'D']; track $index) {
+    @for (d of tx('cal.letters').split(','); track $index) {
       <small>{{ d }}</small>
     }
     @for (d of grid(); track $index) {

@@ -1,4 +1,4 @@
-<section class="frame impact-strip" aria-label="Buby Solidale en chiffres">
+<section class="frame impact-strip" [attr.aria-label]="tx('ai.label')">
   <ul>
     @for (metric of metrics; track metric.label) {
       <li>

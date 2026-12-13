@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -17,6 +18,7 @@ import { NeedCardComponent } from '../need-card/need-card.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CurrentNeedsComponent {
+  protected readonly tx = tHome;
   protected readonly dialogs = inject(DialogService);
   private readonly http = inject(HttpClient);
   protected readonly refresh = new Subject<void>();
@@ -55,13 +57,13 @@ export class CurrentNeedsComponent {
     const remaining = this.needs()
       .map(
         (need) =>
-          `${need.area} : ${Math.max(0, need.target - need.current)} ${need.unit} (${need.title})`,
+          tHome('nd.remaining', { area: need.area, n: Math.max(0, need.target - need.current), unit: need.unit, title: need.title }),
       )
       .join(' · ');
     this.dialogs.open({
-      title: 'Besoins de la semaine',
-      text: remaining + '. Ces besoins sont présentés à titre d’exemple.',
-      links: [{ label: 'Revenir aux collectes', section: 'needs' }],
+      title: tHome('nd.weekTitle'),
+      text: tHome('nd.example', { list: remaining }),
+      links: [{ get label() { return tHome('nd.back'); }, section: 'needs' }],
     });
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_CARDS, demoCards } from './demo.logic';
+import { demoCards, demoCardsText } from './demo.logic';
 
 describe('demoCards', () => {
   it('keeps the three roles in order and attaches the available accounts', () => {
@@ -7,6 +7,6 @@ describe('demoCards', () => {
     expect(cards.map((c) => c.role)).toEqual(['donor', 'volunteer', 'coordinator']);
     expect(cards[1].account?.name).toBe('Noé');
     expect(cards[0].account).toBeNull();
-    expect(DEMO_CARDS.every((c) => c.points.length === 3)).toBe(true);
+    expect(demoCardsText().every((c) => c.points.length === 3)).toBe(true);
   });
 });

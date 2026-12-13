@@ -1,0 +1,5 @@
+# feature: admin
+@ pages/users/user-detail/user-detail.component.ts
+R header: suspend ? 'Suspendre le compte' : 'Réactiver le compte', >>> header: suspend ? TX('ud.suspendTitle') : TX('ud.reactivateTitle'),
+K ud.suspendTitle | Suspendre le compte | Sospendi l’account | Suspend the account
+K ud.reactivateTitle | Réactiver le compte | Riattiva l’account | Reactivate the account

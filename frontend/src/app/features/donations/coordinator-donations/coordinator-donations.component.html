@@ -1,14 +1,14 @@
 <p-toast position="top-right" />
 <main>
-  <app-page-header title="Dons et collectes" description="Examinez les offres, acceptez-les et affectez-les au bon point de retrait.">
+  <app-page-header [title]="tx('cd.title')" [description]="tx('cd.description')">
     @if (canCreate()) {
-    <a pButton class="cta" [routerLink]="paths.donor"><app-icon name="donation-boxes" size="md" /> Enregistrer un don</a>
+    <a pButton class="cta" [routerLink]="paths.donor"><app-icon name="donation-boxes" size="md" /> {{ tx('cd.record') }}</a>
     }
   </app-page-header>
 
   @switch (state()) {
     @case ('loading') {
-      <div class="cards-skeleton" aria-busy="true" aria-label="Chargement">
+      <div class="cards-skeleton" aria-busy="true" [attr.aria-label]="tx('cd.loading')">
         @for (i of [1, 2, 3, 4]; track i) {
           <p-skeleton height="5.5rem" borderRadius="1rem" />
         }
@@ -20,15 +20,15 @@
     }
     @case ('error') {
       <p-message severity="error" styleClass="notice">
-        <span>Impossible de charger les dons.</span>
-        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+        <span>{{ tx('cd.loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('cd.retry') }}</button>
       </p-message>
     }
     @default {
       <app-summary-cards [data]="totals()" [active]="filter()" (pick)="setFilter($event)" />
 
       <div class="layout">
-        <section class="card list" aria-label="Liste des dons">
+        <section class="card list" [attr.aria-label]="tx('cd.list')">
           <p-selectbutton
             [options]="tabs()"
             optionValue="value"
@@ -41,7 +41,7 @@
               <span>{{ t.label }}</span><span class="count">{{ t.count }}</span>
             </ng-template>
           </p-selectbutton>
-          <span id="tabs-label" class="sr-only">Étape du traitement</span>
+          <span id="tabs-label" class="sr-only">{{ tx('cd.stage') }}</span>
 
           <div class="filters">
             <p-iconfield class="search">
@@ -50,8 +50,8 @@
                 pInputText
                 type="search"
                 [fluid]="true"
-                aria-label="Rechercher un don"
-                placeholder="Rechercher un produit, un donateur, un numéro…"
+                [attr.aria-label]="tx('cd.search')"
+                [placeholder]="tx('cd.searchPh')"
                 [ngModel]="query()"
                 (ngModelChange)="query.set($event)"
               />
@@ -60,8 +60,8 @@
               [options]="categories()"
               optionLabel="label"
               optionValue="value"
-              placeholder="Toutes les catégories"
-              ariaLabel="Catégorie"
+              [placeholder]="tx('cd.allCategories')"
+              [ariaLabel]="tx('ap.category')"
               appendTo="body"
               [showClear]="!!category()"
               [ngModel]="category() || null"
@@ -71,8 +71,8 @@
               [options]="pointOptions()"
               optionLabel="label"
               optionValue="value"
-              placeholder="Tous les points"
-              ariaLabel="Point de retrait"
+              [placeholder]="tx('cd.allPoints')"
+              [ariaLabel]="tx('ap.point')"
               appendTo="body"
               [showClear]="point() !== null"
               [ngModel]="point()"
@@ -81,15 +81,15 @@
           </div>
           @if (hasFilters()) {
             <p class="result" aria-live="polite">
-              {{ visible().length }} don{{ visible().length > 1 ? 's' : '' }}
-              <button pButton [text]="true" size="small" (click)="reset()">Effacer les filtres</button>
+              {{ tx('cd.count', { n: visible().length }) }}
+              <button pButton [text]="true" size="small" (click)="reset()">{{ tx('cd.clear') }}</button>
             </p>
           }
 
           <app-donations-table [offers]="visible()" [selectedId]="selected()?.id_donazione ?? null" [day]="day" (selected)="select($event)" />
         </section>
 
-        <aside #panel class="card panel" aria-label="Don sélectionné">
+        <aside #panel class="card panel" [attr.aria-label]="tx('cd.selected')">
           @if (selected(); as o) {
             <app-assignment-panel
               [offer]="o"
@@ -106,7 +106,7 @@
           } @else {
             <div class="empty">
               <img src="images/dashboard/crate.png" alt="" />
-              <p>Sélectionnez un don pour voir ses détails.</p>
+              <p>{{ tx('cd.pick') }}</p>
             </div>
           }
         </aside>

@@ -1,3 +1,4 @@
+import { tCore } from '../../../../core/i18n';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,6 +25,7 @@ const normalize = (value: string) =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchDialogComponent {
+  protected readonly tCore = tCore;
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   protected readonly query = signal('');
   protected readonly results = computed(() => {

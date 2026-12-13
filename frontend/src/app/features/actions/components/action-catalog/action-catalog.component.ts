@@ -1,3 +1,4 @@
+import { tActions } from '../../actions.i18n';
 import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@angular/core';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 import { DialogService } from '../../../../core/services/dialog.service';
@@ -10,6 +11,7 @@ import { actions, SolidarityAction } from '../../data/actions.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActionCatalogComponent {
+  protected readonly tx = tActions;
   private readonly dialogs = inject(DialogService);
   protected readonly categories = actions.slice(0, 4);
   protected readonly selected = signal('');

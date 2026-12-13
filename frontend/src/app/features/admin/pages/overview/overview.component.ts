@@ -1,3 +1,5 @@
+import { tAdmin } from '../../admin.i18n';
+import { locale } from '../../../../core/i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -11,8 +13,8 @@ import { AREAS, actionLabel, stamp } from '../../data-access/admin.logic';
 import { AdminService } from '../../data-access/admin.service';
 
 const STATES: Record<string, string> = {
-  IN_ATTESA: 'En attente', ACCETTATA: 'Acceptés', RIFIUTATA: 'Refusés',
-  RITIRATA_STOCCATA: 'En stock', DISTRIBUITA: 'Distribués', SCADUTA: 'Expirés',
+  get IN_ATTESA() { return tAdmin('ds.waiting'); }, get ACCETTATA() { return tAdmin('ds.accepted'); }, get RIFIUTATA() { return tAdmin('ds.refused'); },
+  get RITIRATA_STOCCATA() { return tAdmin('ds.stored'); }, get DISTRIBUITA() { return tAdmin('ds.given'); }, get SCADUTA() { return tAdmin('ds.expired'); },
 };
 
 /** Administrator home: the whole platform at a glance, with shortcuts to each area. */
@@ -23,17 +25,18 @@ const STATES: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OverviewComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   protected readonly data = rxResource({ stream: () => this.api.overview() });
   protected readonly paths = accountPaths;
   protected readonly action = actionLabel;
   protected readonly stamp = stamp;
   protected readonly roles: Role[] = ['administrator', 'coordinator', 'donor', 'volunteer'];
-  protected readonly states = Object.entries(STATES);
-  protected readonly areas = Object.entries(AREAS).map(([key, a]) => ({ key, title: a.title }));
+  protected get states() { return Object.entries(STATES); }
+  protected readonly areas = Object.entries(AREAS).map(([key, a]) => ({ key, get title() { return a.title; } }));
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 
   protected denied() {

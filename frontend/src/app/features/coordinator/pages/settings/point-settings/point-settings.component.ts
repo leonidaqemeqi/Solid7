@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -18,6 +20,7 @@ import { SettingsService } from '../../../data-access/settings.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PointSettingsComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(SettingsService);
   readonly points = input.required<readonly PointSetting[]>();
   readonly saved = output<string>();
@@ -91,17 +94,17 @@ export class PointSettingsComponent {
         this.creating = false;
         this.editing.set(p.id_punto);
         this.form.markAsPristine();
-        this.saved.emit(id === null ? `Point « ${p.nome} » ajouté.` : `Point « ${p.nome} » enregistré.`);
+        this.saved.emit(id === null ? tCoordinator('st.pointAdded', { name: p.nome }) : tCoordinator('st.pointSaved', { name: p.nome }));
       },
       error: (e: { status?: number; error?: { detail?: unknown } }) => {
         this.busy.set(false);
         const d = e.error?.detail;
-        this.error.set(typeof d === 'string' ? d : e.status === 422 ? 'Vérifiez les champs.' : 'Non enregistré. Réessayez.');
+        this.error.set(typeof d === 'string' ? d : e.status === 422 ? tCoordinator('st.checkFields') : tCoordinator('st.notSaved'));
       },
     });
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

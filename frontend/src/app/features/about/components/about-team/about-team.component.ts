@@ -1,3 +1,4 @@
+import { tAbout } from '../../about.i18n';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { ORGANIZATION } from '../../../../core/tokens/organization.token';
@@ -13,14 +14,15 @@ import { SectionBadgeComponent } from '../../../../shared/ui/section-badge/secti
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutTeamComponent {
+  protected readonly tx = tAbout;
   private readonly dialogs = inject(DialogService);
   private readonly organization = inject(ORGANIZATION);
 
   protected meetTeam(): void {
     this.dialogs.open({
-      title: 'Rencontrer notre équipe',
-      text: 'Notre équipe réunit les volontaires, les partenaires et les professionnels qui font vivre les collectes à Torino. Écrivez-nous pour faire connaissance.',
-      links: [{ label: 'Écrire à notre équipe', href: `mailto:${this.organization.email}` }],
+      title: tAbout('at.meet'),
+      text: tAbout('at.dlgText'),
+      links: [{ get label() { return tAbout('at.write'); }, href: `mailto:${this.organization.email}` }],
     });
   }
 }

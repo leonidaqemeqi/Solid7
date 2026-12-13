@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import { centerCrop, centerSquare, photoProblem } from './profile-photo.logic';
 
 describe('profile photo', () => {
@@ -19,3 +20,7 @@ describe('profile photo', () => {
     expect(photoProblem({ type: 'image/jpeg', size: 20 * 1024 * 1024 })).toContain('15 Mo');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

@@ -1,16 +1,16 @@
 <main>
-  <app-page-header title="Mes dons" description="Suivez et gérez toutes vos propositions de don.">
+  <app-page-header [title]="tx('md.title')" [description]="tx('md.lead')">
     @if (user()?.permissions?.includes('donations.create')) {
     <a pButton class="cta" [routerLink]="paths.donor">
     <app-icon name="donation-boxes" size="md" />
-    Proposer un don
+    {{ tx('md.offer') }}
     </a>
     }
   </app-page-header>
 
   @switch (state()) {
     @case ('loading') {
-      <section class="stats" aria-busy="true" aria-label="Chargement">
+      <section class="stats" aria-busy="true" [attr.aria-label]="tx('common.loading')">
         @for (i of [1, 2, 3, 4]; track i) {
           <p-skeleton height="6.5rem" borderRadius="1.1rem" />
         }
@@ -22,45 +22,45 @@
     }
     @case ('error') {
       <p-message severity="error" styleClass="notice">
-        <span>Impossible de charger votre historique de dons.</span>
-        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">Réessayer</button>
+        <span>{{ tx('md.error') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('common.retry') }}</button>
       </p-message>
     }
     @case ('denied') {
       <p-message severity="warn" styleClass="notice">
-        Votre compte ne peut pas consulter cet historique.
+        {{ tx('md.denied') }}
       </p-message>
     }
     @default {
-      <section class="stats" aria-label="Bilan de vos dons">
+      <section class="stats" [attr.aria-label]="tx('md.summary')">
         <article>
           <span class="ico"><app-icon name="donation-boxes" size="xl" /></span>
-          <div><strong>{{ stats().total }}</strong><span>Dons proposés</span></div>
+          <div><strong>{{ stats().total }}</strong><span>{{ tx('db.cOffered') }}</span></div>
         </article>
         <article>
           <span class="ico"><app-icon name="food-baskets" size="xl" /></span>
-          <div><strong>{{ stats().kg }} kg</strong><span>Quantité offerte</span></div>
+          <div><strong>{{ stats().kg }} kg</strong><span>{{ tx('md.qty') }}</span></div>
         </article>
         <article>
           <span class="ico"><app-icon name="transportation" size="xl" /></span>
-          <div><strong>{{ stats().active }}</strong><span>En cours de traitement</span></div>
+          <div><strong>{{ stats().active }}</strong><span>{{ tx('md.active') }}</span></div>
         </article>
         <article>
           <span class="ico"><app-icon name="distribution" size="xl" /></span>
           <div>
-            <strong>{{ stats().distributed }}</strong><span>Distribués · {{ stats().distributedKg }} kg</span>
+            <strong>{{ stats().distributed }}</strong><span>{{ tx('md.given', { kg: stats().distributedKg }) }}</span>
             <p-progressbar
               [value]="stats().share"
               [showValue]="false"
-              [pTooltip]="stats().share + ' % de vos dons ont été distribués'"
+              [pTooltip]="tx('md.shareTip', { pct: stats().share })"
               tooltipPosition="bottom"
-              [attr.aria-label]="stats().share + ' % distribués'"
+              [attr.aria-label]="tx('md.shareAria', { pct: stats().share })"
             />
           </div>
         </article>
       </section>
 
-      <section class="toolbar" aria-label="Filtrer les dons">
+      <section class="toolbar" [attr.aria-label]="tx('md.filter')">
         <p-selectbutton
           [options]="statusOptions()"
           optionValue="value"
@@ -73,7 +73,7 @@
             <span>{{ o.label }}</span><span class="count">{{ o.count }}</span>
           </ng-template>
         </p-selectbutton>
-        <span id="status-label" class="sr-only">Statut des dons</span>
+        <span id="status-label" class="sr-only">{{ tx('md.statusLabel') }}</span>
 
         <div class="filters">
           <p-iconfield class="search">
@@ -82,8 +82,8 @@
               pInputText
               type="search"
               [fluid]="true"
-              aria-label="Rechercher un don"
-              placeholder="Rechercher un produit, une catégorie, un numéro…"
+              [attr.aria-label]="tx('md.search')"
+              [placeholder]="tx('md.searchPh')"
               [ngModel]="query()"
               (ngModelChange)="query.set($event); first.set(0)"
             />
@@ -92,7 +92,7 @@
             [options]="periods"
             optionLabel="label"
             optionValue="value"
-            ariaLabel="Période"
+            [ariaLabel]="tx('im.period')"
             appendTo="body"
             [ngModel]="period()"
             (ngModelChange)="period.set($event ?? ''); first.set(0)"
@@ -101,8 +101,8 @@
             [options]="categories()"
             optionLabel="label"
             optionValue="value"
-            placeholder="Toutes les catégories"
-            ariaLabel="Catégorie"
+            [placeholder]="tx('md.allCats')"
+            [ariaLabel]="tx('md.category')"
             appendTo="body"
             [showClear]="!!category()"
             [ngModel]="category() || null"
@@ -112,8 +112,8 @@
             [options]="points()"
             optionLabel="label"
             optionValue="value"
-            placeholder="Tous les points"
-            ariaLabel="Point de retrait"
+            [placeholder]="tx('md.allPoints')"
+            [ariaLabel]="tx('md.point')"
             appendTo="body"
             [showClear]="!!point()"
             [ngModel]="point() || null"
@@ -123,7 +123,7 @@
             [options]="orders"
             optionLabel="label"
             optionValue="value"
-            ariaLabel="Trier"
+            [ariaLabel]="tx('md.sort')"
             appendTo="body"
             [ngModel]="order()"
             (ngModelChange)="order.set($event); first.set(0)"
@@ -131,8 +131,8 @@
         </div>
         @if (hasFilters()) {
           <p class="result" aria-live="polite">
-            {{ filtered().length }} don{{ filtered().length > 1 ? 's' : '' }} trouvé{{ filtered().length > 1 ? 's' : '' }}
-            <button pButton [text]="true" size="small" (click)="reset()">Effacer les filtres</button>
+            {{ tx('md.found', { n: filtered().length }) }}
+            <button pButton [text]="true" size="small" (click)="reset()">{{ tx('md.clear') }}</button>
           </p>
         }
       </section>
@@ -145,7 +145,7 @@
         (onPage)="onPage($event)"
         [rowsPerPageOptions]="[6, 12, 24]"
         [showCurrentPageReport]="true"
-        currentPageReportTemplate="{first}–{last} sur {totalRecords} dons"
+        [currentPageReportTemplate]="tx('md.page')"
         paginatorDropdownAppendTo="body"
       >
         <ng-template #list let-items>
@@ -159,10 +159,10 @@
                   <span class="muted"><app-icon name="pin" size="xs" /> {{ location(o) }}</span>
                 </div>
                 <dl>
-                  <div><dt>Proposé le</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
-                  <div><dt>Quantité</dt><dd>{{ o.quantita_kg }} kg</dd></div>
+                  <div><dt>{{ tx('md.offeredOn') }}</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
+                  <div><dt>{{ tx('md.quantity') }}</dt><dd>{{ o.quantita_kg }} kg</dd></div>
                   <div>
-                    <dt>Péremption</dt>
+                    <dt>{{ tx('md.expiry') }}</dt>
                     <dd>
                       {{ date(o.data_scadenza) }}
                       @if (expiryHint(o); as h) {
@@ -181,10 +181,10 @@
                   pButton
                   [outlined]="true"
                   size="small"
-                  [attr.aria-label]="'Voir le détail du don nº ' + o.id_donazione"
+                  [attr.aria-label]="tx('md.detailAria', { n: o.id_donazione })"
                   (click)="selected.set(o)"
                 >
-                  Détails <app-icon name="arrow" size="sm" />
+                  {{ tx('md.details') }} <app-icon name="arrow" size="sm" />
                 </button>
               </li>
             }
@@ -193,14 +193,14 @@
         <ng-template #emptymessage>
           <div class="empty">
             <img src="images/dashboard/crate.png" alt="" />
-            <h2>{{ rows().length ? 'Aucun don ne correspond à vos filtres' : 'Aucun don enregistré pour le moment' }}</h2>
+            <h2>{{ rows().length ? tx('md.noMatch') : tx('md.noneYet') }}</h2>
             <p class="muted">
-              {{ rows().length ? 'Modifiez ou effacez les filtres pour revoir tous vos dons.' : 'Vos propositions apparaîtront ici dès leur envoi.' }}
+              {{ rows().length ? tx('md.editFilters') : tx('md.appear') }}
             </p>
             @if (rows().length) {
-              <button pButton [outlined]="true" (click)="reset()">Effacer les filtres</button>
+              <button pButton [outlined]="true" (click)="reset()">{{ tx('md.clear') }}</button>
             } @else if (user()?.permissions?.includes('donations.create')) {
-              <a pButton class="cta" [routerLink]="paths.donor">Proposer mon premier don</a>
+              <a pButton class="cta" [routerLink]="paths.donor">{{ tx('md.first') }}</a>
             }
           </div>
         </ng-template>
@@ -214,7 +214,7 @@
   styleClass="donation-drawer"
   [visible]="!!selected()"
   (visibleChange)="!$event && selected.set(null)"
-  [header]="selected()?.descrizione_prodotto || 'Détail du don'"
+  [header]="selected()?.descrizione_prodotto || tx('md.detailTitle')"
 >
   @if (selected(); as o) {
     <div class="drawer-head">
@@ -222,24 +222,24 @@
       <p-tag [value]="meta[o.stato]?.label || o.stato" [severity]="meta[o.stato]?.severity || 'secondary'" [rounded]="true" />
     </div>
     @if (o.stato === 'IN_ATTESA') {
-      <p-message severity="info" size="small">Un coordinateur va examiner votre offre et organiser la collecte.</p-message>
+      <p-message severity="info" size="small">{{ tx('md.pending') }}</p-message>
     } @else if (o.stato === 'RIFIUTATA') {
-      <p-message severity="secondary" size="small">Offre non retenue : {{ refusal(o) }}<br />Merci pour votre générosité.</p-message>
+      <p-message severity="secondary" size="small">{{ tx('md.refused', { why: refusal(o) }) }}<br />{{ tx('md.thanks') }}</p-message>
     } @else if (o.stato === 'SCADUTA') {
-      <p-message severity="error" size="small">La date de péremption est passée avant la collecte.</p-message>
+      <p-message severity="error" size="small">{{ tx('md.expired') }}</p-message>
     }
     <dl class="facts">
-      <div><dt>Numéro de don</dt><dd>nº {{ o.id_donazione }}</dd></div>
-      <div><dt>Catégorie</dt><dd>{{ label(o.categoria) }}</dd></div>
-      <div><dt>Quantité</dt><dd>{{ o.quantita_kg }} kg</dd></div>
-      <div><dt>Conservation</dt><dd>{{ storage(o.deperibilita) }}</dd></div>
-      <div><dt>Proposé le</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
-      <div><dt>Péremption</dt><dd>{{ date(o.data_scadenza) }}</dd></div>
+      <div><dt>{{ tx('md.number') }}</dt><dd>nº {{ o.id_donazione }}</dd></div>
+      <div><dt>{{ tx('md.category') }}</dt><dd>{{ label(o.categoria) }}</dd></div>
+      <div><dt>{{ tx('md.quantity') }}</dt><dd>{{ o.quantita_kg }} kg</dd></div>
+      <div><dt>{{ tx('md.storage') }}</dt><dd>{{ storage(o.deperibilita) }}</dd></div>
+      <div><dt>{{ tx('md.offeredOn') }}</dt><dd>{{ date(o.data_ricezione) }}</dd></div>
+      <div><dt>{{ tx('md.expiry') }}</dt><dd>{{ date(o.data_scadenza) }}</dd></div>
       <div class="wide"><dt>Point de retrait</dt><dd>{{ location(o) }}</dd></div>
     </dl>
     <div class="track-row">
-      <h3>Suivi du don</h3>
-      <a pButton size="small" [routerLink]="[paths.myDonations, o.id_donazione]">Suivre jusqu’aux familles →</a>
+      <h3>{{ tx('md.track') }}</h3>
+      <a pButton size="small" [routerLink]="[paths.myDonations, o.id_donazione]">{{ tx('md.follow') }}</a>
     </div>
     <p-timeline [value]="timeline()">
       <ng-template #marker let-s>
@@ -248,7 +248,7 @@
       <ng-template #content let-s>
         <div class="step" [attr.data-state]="s.state">
           <strong>{{ s.label }}</strong>
-          <small class="muted">{{ s.state === 'todo' ? 'À venir' : s.hint }}</small>
+          <small class="muted">{{ s.state === 'todo' ? tx('jr.later') : s.hint }}</small>
         </div>
       </ng-template>
     </p-timeline>

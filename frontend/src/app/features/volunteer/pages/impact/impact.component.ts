@@ -1,3 +1,4 @@
+import { tVolunteer } from '../../volunteer.i18n';
 import { TableModule } from 'primeng/table';
 import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
@@ -11,6 +12,7 @@ import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.compon
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImpactComponent {
+  protected readonly tx = tVolunteer;
   private api = inject(BookingsService);
   private rows = signal<Booking[]>([]);
   protected months = signal(6);
@@ -19,10 +21,10 @@ export class ImpactComponent {
   protected data = computed(() => impact(this.rows(), this.months()));
   protected date = formatDay;
   protected cards = [
-    { label: 'Missions accomplies', icon: 'partnerships' },
-    { label: 'Heures vérifiées', icon: 'charity' },
-    { label: 'Lieux d’intervention', icon: 'pin' },
-    { label: 'Jours de bénévolat', icon: 'volunteers' },
+    { get label() { return tVolunteer('vh.done'); }, icon: 'partnerships' },
+    { get label() { return tVolunteer('vh.verified'); }, icon: 'charity' },
+    { get label() { return tVolunteer('vi.places'); }, icon: 'pin' },
+    { get label() { return tVolunteer('vi.days'); }, icon: 'volunteers' },
   ] as const;
   constructor() {
     this.load();

@@ -1,3 +1,4 @@
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Message } from 'primeng/message';
@@ -16,6 +17,7 @@ import { when } from '../../../../donor/data-access/journey.logic';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdjustHistoryComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(StockAdjustService);
   readonly pointId = input.required<number>();
   /** Bumped by the page after each correction, to reload the list. */

@@ -1,12 +1,14 @@
+import { locale } from '../../../core/i18n';
+import { tCoordinator } from '../coordinator.i18n';
 import type { AdjustKind } from './stock-adjust.model';
 
 /** Reasons for a stock correction (same codes as the API). */
 export const ADJUST_REASONS: Record<string, string> = {
-  avarie: 'Produit abîmé',
-  perime: 'Produit périmé',
-  perte: 'Perte ou casse',
-  inventaire: 'Inventaire physique',
-  autre: 'Autre raison',
+  get avarie() { return tCoordinator('sa.avarie'); },
+  get perime() { return tCoordinator('sa.perime'); },
+  get perte() { return tCoordinator('sa.perte'); },
+  get inventaire() { return tCoordinator('sa.inventaire'); },
+  get autre() { return tCoordinator('sa.autre'); },
 };
 
 /** A write-off needs a cause; a count is an inventory (or another reason, explained). */
@@ -26,16 +28,16 @@ export function stockAfter(before: number, kind: AdjustKind, kg: number | null):
 
 /** First thing stopping the form from being sent, or '' when it is ready. */
 export function adjustProblem(before: number, kind: AdjustKind, kg: number | null, reason: string | null, note: string): string {
-  if (kg === null) return kind === 'sortie' ? 'Indiquez la quantité à retirer.' : 'Indiquez la quantité comptée.';
-  if (kind === 'sortie' && kg <= 0) return 'Indiquez la quantité à retirer.';
-  if (kind === 'sortie' && kg > before + 1e-9) return `Il n’y a que ${fmt(before)} en stock.`;
-  if (kind === 'inventaire' && Math.abs(kg - before) < 1e-9) return 'Le stock est déjà à cette quantité.';
-  if (!reason) return 'Choisissez une raison.';
-  if (reason === 'autre' && !note.trim()) return 'Précisez la raison.';
+  if (kg === null) return kind === 'sortie' ? tCoordinator('sa.qtyRemove') : tCoordinator('sa.qtyCounted');
+  if (kind === 'sortie' && kg <= 0) return tCoordinator('sa.qtyRemove');
+  if (kind === 'sortie' && kg > before + 1e-9) return tCoordinator('sa.onlyStock', { kg: fmt(before) });
+  if (kind === 'inventaire' && Math.abs(kg - before) < 1e-9) return tCoordinator('sa.already');
+  if (!reason) return tCoordinator('sa.chooseReason');
+  if (reason === 'autre' && !note.trim()) return tCoordinator('sa.explain');
   return '';
 }
 
-export const fmt = (v: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+export const fmt = (v: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
 
 /** « +3 kg » or « −5 kg ». */
 export const deltaLabel = (delta: number) => (delta > 0 ? '+' : '−') + fmt(Math.abs(delta));

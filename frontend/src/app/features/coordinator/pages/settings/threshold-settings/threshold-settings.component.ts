@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { TableModule } from 'primeng/table';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +22,7 @@ import { SettingsService } from '../../../data-access/settings.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThresholdSettingsComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(SettingsService);
   readonly points = input.required<readonly PointSetting[]>();
   readonly fallback = input.required<number>();
@@ -59,7 +62,7 @@ export class ThresholdSettingsComponent {
     const value = this.draft()[row.categoria] ?? null;
     if (!row.configurata && value === row.soglia_minima_kg) return null;
     const s = thresholdState(row.disponibile_kg, value);
-    return s === 'short' ? { label: 'Manque', severity: 'danger' as const } : s === 'ok' ? { label: 'Suffisant', severity: 'success' as const } : null;
+    return s === 'short' ? { label: tCoordinator('st.short'), severity: 'danger' as const } : s === 'ok' ? { label: tCoordinator('st.enough'), severity: 'success' as const } : null;
   }
 
   protected save() {
@@ -70,17 +73,17 @@ export class ThresholdSettingsComponent {
     this.api.saveThresholds(p.id_punto, this.changes()).subscribe({
       next: () => {
         this.busy.set(false);
-        this.saved.emit(`Seuils de ${p.nome} enregistrés.`);
+        this.saved.emit(tCoordinator('st.thresholdsSaved', { name: p.nome }));
       },
       error: (e: { error?: { detail?: unknown } }) => {
         this.busy.set(false);
         const d = e.error?.detail;
-        this.error.set(typeof d === 'string' ? d : 'Seuils non enregistrés. Réessayez.');
+        this.error.set(typeof d === 'string' ? d : tCoordinator('st.thresholdsNotSaved'));
       },
     });
   }
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

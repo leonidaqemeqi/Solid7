@@ -1,3 +1,4 @@
+import { tCoordinator } from '../coordinator.i18n';
 import type { PlannedShift, RosterVolunteer } from './volunteers.model';
 
 export type ShiftFilter = 'open' | 'todo' | 'all';
@@ -9,10 +10,10 @@ export const canCancel = (s: PlannedShift, today: string) =>
   (s.stato === 'SCOPERTO' || s.stato === 'COPERTO') && s.data_turno >= today;
 
 export const SHIFT_STATE: Record<PlannedShift['stato'], { label: string; severity: 'warn' | 'success' | 'info' | 'secondary' }> = {
-  SCOPERTO: { label: 'À pourvoir', severity: 'warn' },
-  COPERTO: { label: 'Pourvu', severity: 'success' },
-  COMPLETATO: { label: 'Validé', severity: 'info' },
-  ANNULLATO: { label: 'Annulé', severity: 'secondary' },
+  SCOPERTO: { get label() { return tCoordinator('pt.open'); }, severity: 'warn' },
+  COPERTO: { get label() { return tCoordinator('vo.filled'); }, severity: 'success' },
+  COMPLETATO: { get label() { return tCoordinator('vo.validated'); }, severity: 'info' },
+  ANNULLATO: { get label() { return tCoordinator('vo.cancelled'); }, severity: 'secondary' },
 };
 
 export function filterShifts(shifts: readonly PlannedShift[], filter: ShiftFilter, point: number | null, today: string) {
@@ -42,8 +43,8 @@ export function planningSummary(shifts: readonly PlannedShift[], roster: readonl
   };
 }
 
-const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-export const weekdays = (days: readonly number[]) => days.map((d) => DAYS[d - 1]).filter(Boolean).join(', ');
+const DAYS = () => tCoordinator('vo.days').split(',');
+export const weekdays = (days: readonly number[]) => days.map((d) => DAYS()[d - 1]).filter(Boolean).join(', ');
 
 export const initials = (name: string) =>
   name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?';

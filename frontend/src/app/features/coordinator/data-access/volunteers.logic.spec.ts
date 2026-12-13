@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { PlannedShift, RosterVolunteer } from './volunteers.model';
 import { availableFor, byDay, canCancel, canComplete, filterShifts, initials, planningSummary, slot, weekdays } from './volunteers.logic';
 
@@ -45,3 +46,7 @@ describe('volunteer planning logic', () => {
     expect(free.map((v) => v.nome)).toEqual(['Carla', 'Bruno']);
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

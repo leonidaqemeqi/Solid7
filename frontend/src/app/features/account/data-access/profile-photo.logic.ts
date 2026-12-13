@@ -1,11 +1,12 @@
+import { tAccount } from '../account.i18n';
 /** Accepted picture files, before resizing. */
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PHOTO_MAX_INPUT = 15 * 1024 * 1024;
 
 /** Why a chosen file cannot be used, in French, or '' when it is fine. */
 export function photoProblem(file: { type: string; size: number }): string {
-  if (!PHOTO_TYPES.includes(file.type)) return 'Choisissez une image JPEG, PNG ou WebP.';
-  if (file.size > PHOTO_MAX_INPUT) return 'Image trop lourde : 15 Mo au maximum.';
+  if (!PHOTO_TYPES.includes(file.type)) return tAccount('pf.badType');
+  if (file.size > PHOTO_MAX_INPUT) return tAccount('pf.tooBig');
   return '';
 }
 

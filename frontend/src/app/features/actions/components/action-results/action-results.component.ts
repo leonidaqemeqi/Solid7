@@ -1,3 +1,5 @@
+import { tActions } from '../../actions.i18n';
+import { locale } from '../../../../core/i18n';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { OrganicImageComponent } from '../../../../shared/ui/organic-image/organic-image.component';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
@@ -13,16 +15,18 @@ import { processSteps } from '../../data/actions.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActionResultsComponent {
+  protected readonly tx = tActions;
+  protected readonly locale = locale;
   protected readonly dialogs = inject(DialogService);
   protected readonly metrics = communityImpact;
   protected readonly steps = processSteps;
   protected report() {
     this.dialogs.open({
-      title: 'Notre rapport d’impact',
+      title: tActions('ax.reportTitle'),
       text: this.metrics
         .map(
           (m) =>
-            m.value.toLocaleString('fr-FR') + ('suffix' in m ? m.suffix : '') + ' · ' + m.label,
+            m.value.toLocaleString(locale()) + ('suffix' in m ? m.suffix : '') + ' · ' + m.label,
         )
         .join('\n'),
     });

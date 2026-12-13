@@ -1,3 +1,4 @@
+import { tCoordinator } from '../coordinator.i18n';
 import type { CoordinatorOffer, PickupPoint } from '../../donations/data-access/coordinator-donations.model';
 import { stageOf } from '../../donations/data-access/coordinator-donations.logic';
 import type { DistributionRow, Household } from './distributions.model';
@@ -64,16 +65,16 @@ export interface LineDraft {
 /** The message to show under each line, or '' when the line can be sent. */
 export function lineProblems(lines: readonly LineDraft[], point: PickupPoint | undefined): string[] {
   return lines.map((l, i) => {
-    if (!l.categoria) return 'Choisissez une catégorie.';
-    if (lines.findIndex((o) => o.categoria === l.categoria) !== i) return 'Catégorie déjà ajoutée.';
-    if (!l.kg || l.kg <= 0) return 'Indiquez une quantité.';
+    if (!l.categoria) return tCoordinator('df.chooseCategory');
+    if (lines.findIndex((o) => o.categoria === l.categoria) !== i) return tCoordinator('df.duplicate');
+    if (!l.kg || l.kg <= 0) return tCoordinator('df.enterQty');
     const max = available(point, l.categoria);
-    return l.kg > max + 1e-9 ? `Seulement ${round(max)} kg en stock.` : '';
+    return l.kg > max + 1e-9 ? tCoordinator('df.onlyStock', { kg: round(max) }) : '';
   });
 }
 
 export const householdLabel = (h: Pick<Household, 'id_beneficiario_anonimo' | 'componenti_nucleo' | 'fascia_eta'>) =>
-  [`Foyer nº ${h.id_beneficiario_anonimo}`, h.componenti_nucleo ? `${h.componenti_nucleo} pers.` : '', h.fascia_eta ?? '']
+  [tCoordinator('ds.householdNo', { n: h.id_beneficiario_anonimo }), h.componenti_nucleo ? tCoordinator('ds.persons', { n: h.componenti_nucleo }) : '', h.fascia_eta ?? '']
     .filter(Boolean).join(' · ');
 
 const round = (v: number) => Math.round(v * 1000) / 1000;

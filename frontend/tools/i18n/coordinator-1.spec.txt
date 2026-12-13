@@ -1,0 +1,159 @@
+# feature: coordinator
+@ pages/anti-waste/anti-waste.component.html
+A title aw.title | Anti-gaspillage | Anti-spreco | Anti-waste
+A description aw.description | Ce que chaque point va distribuer, et les denrées qui risquent de périmer avant de sortir. Agissez avant la date. | Cosa distribuirà ogni punto e quali alimenti rischiano di scadere prima di uscire. Agisci prima della data. | What each point will give out, and the food that may expire before it leaves. Act before the date.
+A ariaLabel aw.horizon | Horizon de la prévision | Orizzonte della previsione | Forecast horizon
+A placeholder aw.allPoints | Tous les points | Tutti i punti | All points
+A ariaLabel aw.point | Point de retrait | Punto di ritiro | Pickup point
+R Situation au {{ date(r.riferimento) }}, prévision sur {{ r.orizzonte }} jours >>> {{ TX('aw.period', { date: date(r.riferimento), days: r.orizzonte }) }}
+K aw.period | Situation au {date}, prévision sur {days} jours | Situazione al {date}, previsione su {days} giorni | Situation on {date}, forecast over {days} days
+A aria-label common.loading | Chargement | Caricamento | Loading
+T aw.loadError | Impossible de charger la prévision. | Impossibile caricare la previsione. | Could not load the forecast.
+T common.retry | Réessayer | Riprova | Try again
+T aw.denied | Votre compte ne peut pas consulter la prévision anti-gaspillage. | Il tuo account non può consultare la previsione anti-spreco. | Your account cannot view the anti-waste forecast.
+R             Aucune distribution n’est enregistrée depuis 28 jours : la prévision part de la dernière, le {{ date(r.riferimento) }}. >>>             {{ TX('aw.historical', { date: date(r.riferimento) }) }}
+K aw.historical | Aucune distribution n’est enregistrée depuis 28 jours : la prévision part de la dernière, le {date}. | Nessuna distribuzione registrata da 28 giorni: la previsione parte dall’ultima, del {date}. | No distribution recorded in the last 28 days: the forecast starts from the last one, on {date}.
+A aria-label aw.keyFigures | Chiffres clés | Cifre chiave | Key figures
+R Risquent de périmer sous {{ r.orizzonte }} jours >>> {{ TX('aw.kpiRisk', { days: r.orizzonte }) }}
+K aw.kpiRisk | Risquent de périmer sous {days} jours | Rischiano di scadere entro {days} giorni | May expire within {days} days
+T aw.kpiExpired | Déjà périmés en stock | Già scaduti in magazzino | Already expired in stock
+T aw.kpiShort | Besoin non couvert prévu | Fabbisogno scoperto previsto | Forecast unmet need
+T aw.kpiPoints | Points avec des denrées à risque | Punti con alimenti a rischio | Points with food at risk
+T aw.lotsTitle | Lots à risque : d’abord ce qui peut encore être sauvé, puis les denrées déjà périmées | Lotti a rischio: prima ciò che si può ancora salvare, poi gli alimenti già scaduti | Lots at risk: first what can still be saved, then food already expired
+T aw.colDue | Échéance | Scadenza | Due
+T aw.colPoint | Point | Punto | Point
+T aw.colCategory | Catégorie | Categoria | Category
+T aw.colDonation | Don | Donazione | Donation
+T aw.colLot | Lot | Lotto | Lot
+T aw.colRisk | À risque | A rischio | At risk
+R {{ l.id_donazione ? 'Don n° ' + l.id_donazione : 'Stock sans don connu' }} >>> {{ l.id_donazione ? TX('aw.donationNo', { n: l.id_donazione }) : TX('aw.noDonation') }}
+K aw.donationNo | Don n° {n} | Donazione n. {n} | Donation no. {n}
+K aw.noDonation | Stock sans don connu | Scorta senza donazione nota | Stock with no known donation
+A title aw.noLots | Aucun lot à risque | Nessun lotto a rischio | No lots at risk
+A text aw.noLotsText | Le stock prévu sera distribué avant sa date. | Le scorte previste saranno distribuite prima della scadenza. | The forecast stock will be given out before its date.
+T aw.pointsTitle | Besoin prévu et stock, par point | Fabbisogno previsto e scorte, per punto | Forecast need and stock, by point
+T aw.colStock | Stock | Scorte | Stock
+T aw.colNeedDay | Besoin / jour | Fabbisogno / giorno | Need / day
+R <th>Stock et besoin sur {{ r.orizzonte }} j</th> >>> <th>{{ TX('aw.colBars', { days: r.orizzonte }) }}</th>
+K aw.colBars | Stock et besoin sur {days} j | Scorte e fabbisogno su {days} g | Stock and need over {days} d
+T aw.colCover | Couverture | Copertura | Cover
+T aw.colUnmet | Non couvert | Scoperto | Unmet
+R [attr.aria-label]="'Stock ' + kg(c.stock_kg) + ', besoin ' + kg(c.fabbisogno_orizzonte)" >>> [attr.aria-label]="TX('aw.barLabel', { stock: kg(c.stock_kg), need: kg(c.fabbisogno_orizzonte) })"
+K aw.barLabel | Stock {stock}, besoin {need} | Scorte {stock}, fabbisogno {need} | Stock {stock}, need {need}
+A title aw.noStock | Aucun stock ni distribution récente | Nessuna scorta né distribuzione recente | No stock and no recent distribution
+R <i class="need"></i> Besoin prévu sur la période</p> >>> <i class="need"></i> {{ TX('aw.needPeriod') }}</p>
+K aw.needPeriod | Besoin prévu sur la période | Fabbisogno previsto nel periodo | Forecast need over the period
+R <p class="note">Besoin = kg distribués en moyenne par jour sur les {{ r.metodo.finestra_giorni }} derniers jours (méthode choisie par
+            un backtest sur les données). Le stock est formé des derniers dons collectés ; chaque jour, on sert d’abord ce qui périme le
+            plus tôt. À risque : ce qui reste à la date de péremption. Méthode : data-ai-engine/anti_spreco.md.</p> >>> <p class="note">{{ TX('aw.method', { days: r.metodo.finestra_giorni }) }}</p>
+K aw.method | Besoin = kg distribués en moyenne par jour sur les {days} derniers jours (méthode choisie par un backtest sur les données). Le stock est formé des derniers dons collectés ; chaque jour, on sert d’abord ce qui périme le plus tôt. À risque : ce qui reste à la date de péremption. Méthode : data-ai-engine/anti_spreco.md. | Fabbisogno = kg distribuiti in media al giorno negli ultimi {days} giorni (metodo scelto con un backtest sui dati). Le scorte sono le ultime donazioni ritirate; ogni giorno si serve prima ciò che scade prima. A rischio: ciò che resta alla data di scadenza. Metodo: data-ai-engine/anti_spreco.md. | Need = average kg given out per day over the last {days} days (method chosen by a backtest on the data). Stock is made of the latest collected donations; each day, what expires first is served first. At risk: what is left on the expiry date. Method: data-ai-engine/anti_spreco.md.
+@ pages/anti-waste/anti-waste.component.ts
+R new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(v) + ' j'; >>> TX('aw.daysShort', { n: Math.round(v) });
+K aw.daysShort | {n} j | {n} g | {n} d
+R   protected readonly horizons = HORIZONS.map((h) => ({ ...h })); >>>   protected readonly horizons = [...HORIZONS];
+@ data-access/anti-waste.logic.ts
+L aw.h3 | 3 jours | 3 giorni | 3 days
+L aw.h7 | 7 jours | 7 giorni | 7 days
+L aw.h14 | 14 jours | 14 giorni | 14 days
+R     return ago === 0 ? 'Périme aujourd’hui' : `Périmé depuis ${ago} jour${ago > 1 ? 's' : ''}`; >>>     return ago === 0 ? TX('aw.expiresToday') : ago === 1 ? TX('aw.expiredOne') : TX('aw.expiredSince', { n: ago });
+K aw.expiresToday | Périme aujourd’hui | Scade oggi | Expires today
+K aw.expiredOne | Périmé depuis 1 jour | Scaduto da 1 giorno | Expired 1 day ago
+K aw.expiredSince | Périmé depuis {n} jours | Scaduto da {n} giorni | Expired {n} days ago
+R   return n === 1 ? 'Périme demain' : `Périme dans ${n} jours`; >>>   return n === 1 ? TX('aw.expiresTomorrow') : TX('aw.expiresIn', { n });
+K aw.expiresTomorrow | Périme demain | Scade domani | Expires tomorrow
+K aw.expiresIn | Périme dans {n} jours | Scade tra {n} giorni | Expires in {n} days
+@ pages/anti-waste/forecast-chart/forecast-chart.component.html
+A aria-label fc.legend | Légende | Legenda | Legend
+T fc.observed | Observé | Osservato | Observed
+T fc.forecast | Prévision | Previsione | Forecast
+T fc.band | Fourchette 80 % | Forbice 80 % | 80 % range
+S common.showChart | Voir le graphique | Vedi il grafico | Show the chart
+S common.showData | Voir les données | Vedi i dati | Show the data
+R {{ label() }} par semaine, observé puis prévu >>> {{ TX('fc.caption', { label: label() }) }}
+K fc.caption | {label} par semaine, observé puis prévu | {label} per settimana, osservato poi previsto | {label} per week, observed then forecast
+T fc.weekTo | Semaine jusqu’au | Settimana fino al | Week ending
+T fc.range | Fourchette | Forbice | Range
+S fc.planned | Prévu | Previsto | Forecast
+S fc.observed | Observé | Osservato | Observed
+R [ariaLabel]="label() + ' par semaine : ' + series().storico.length + ' semaines observées puis ' + series().previsione.length + ' semaines prévues'" >>> [ariaLabel]="TX('fc.aria', { label: label(), past: series().storico.length, ahead: series().previsione.length })"
+K fc.aria | {label} par semaine : {past} semaines observées puis {ahead} semaines prévues | {label} per settimana: {past} settimane osservate poi {ahead} previste | {label} per week: {past} weeks observed then {ahead} forecast
+@ pages/anti-waste/forecast-chart/forecast-chart.component.ts
+S fc.lastData | Dernière donnée | Ultimo dato | Last data
+@ pages/anti-waste/trends-panel/trends-panel.component.html
+T tr.title | Tendances des prochains mois | Tendenze dei prossimi mesi | Trends for the coming months
+T tr.lead | Ce que le réseau va recevoir et distribuer, appris sur l’historique. | Ciò che la rete riceverà e distribuirà, appreso dallo storico. | What the network will receive and give out, learned from history.
+A ariaLabel tr.horizon | Horizon en mois | Orizzonte in mesi | Horizon in months
+A placeholder tr.allCategories | Toutes catégories | Tutte le categorie | All categories
+A ariaLabel tr.category | Catégorie | Categoria | Category
+A aria-label common.loading | Chargement | Caricamento | Loading
+T tr.error | Impossible de calculer les tendances. | Impossibile calcolare le tendenze. | Could not compute the trends.
+T common.retry | Réessayer | Riprova | Try again
+R [attr.aria-label]="'Prévision pour ' + month(m.mese, m.parziale, m.dal)" >>> [attr.aria-label]="TX('tr.forecastFor', { month: month(m.mese, m.parziale, m.dal) })"
+K tr.forecastFor | Prévision pour {month} | Previsione per {month} | Forecast for {month}
+R Besoin prévu · {{ month(m.mese, m.parziale, m.dal) }} >>> {{ TX('tr.needIn', { month: month(m.mese, m.parziale, m.dal) }) }}
+K tr.needIn | Besoin prévu · {month} | Fabbisogno previsto · {month} | Forecast need · {month}
+R Apports prévus · {{ month(m.mese, m.parziale, m.dal) }} >>> {{ TX('tr.supplyIn', { month: month(m.mese, m.parziale, m.dal) }) }}
+K tr.supplyIn | Apports prévus · {month} | Apporti previsti · {month} | Forecast supply · {month}
+R <small>entre {{ kg(m.fabbisogno_min) }} et {{ kg(m.fabbisogno_max) }}</small> >>> <small>{{ TX('tr.between', { min: kg(m.fabbisogno_min), max: kg(m.fabbisogno_max) }) }}</small>
+R <small>entre {{ kg(m.apporti_min) }} et {{ kg(m.apporti_max) }}</small> >>> <small>{{ TX('tr.between', { min: kg(m.apporti_min), max: kg(m.apporti_max) }) }}</small>
+K tr.between | entre {min} et {max} | tra {min} e {max} | between {min} and {max}
+T tr.surplus | Excédent prévu | Eccedenza prevista | Forecast surplus
+T tr.weekly | Semaine par semaine | Settimana per settimana | Week by week
+R <figcaption><b>Besoin</b> : kg distribués par semaine</figcaption> >>> <figcaption><b>{{ TX('tr.need') }}</b> : {{ TX('tr.needCaption') }}</figcaption>
+K tr.need | Besoin | Fabbisogno | Need
+K tr.needCaption | kg distribués par semaine | kg distribuiti per settimana | kg given out per week
+R <figcaption><b>Apports</b> : kg collectés par semaine</figcaption> >>> <figcaption><b>{{ TX('tr.supply') }}</b> : {{ TX('tr.supplyCaption') }}</figcaption>
+K tr.supply | Apports | Apporti | Supply
+K tr.supplyCaption | kg collectés par semaine | kg raccolti per settimana | kg collected per week
+R measure="need" label="Besoin" >>> measure="need" [label]="TX('tr.need')"
+R measure="supply" label="Apports" >>> measure="supply" [label]="TX('tr.supply')"
+T tr.monthly | Mois par mois | Mese per mese | Month by month
+T tr.partial | * Mois en cours : à partir du lendemain de la dernière donnée. | * Mese in corso: dal giorno dopo l’ultimo dato. | * Current month: from the day after the last data.
+T tr.colMonth | Mois | Mese | Month
+R <th class="num">Besoin</th><th class="num">Apports</th><th class="num">Excédent</th><th>À faire</th> >>> <th class="num">{{ TX('tr.need') }}</th><th class="num">{{ TX('tr.supply') }}</th><th class="num">{{ TX('tr.colSurplus') }}</th><th>{{ TX('tr.colTodo') }}</th>
+K tr.colSurplus | Excédent | Eccedenza | Surplus
+K tr.colTodo | À faire | Da fare | To do
+A title tr.noHistory | Pas encore d’historique | Ancora nessuno storico | No history yet
+A text tr.noHistoryText | Les tendances apparaissent après les premières collectes et distributions. | Le tendenze compaiono dopo le prime raccolte e distribuzioni. | Trends appear after the first collections and distributions.
+R <p class="note">Prévision apprise sur l’historique du {{ r.dal ?? '—' }} au {{ r.riferimento }}. Pour chaque série, deux modèles
+          sont testés sur les 14 derniers jours (tendance de Holt amortie, moyenne des 28 jours) et le meilleur est gardé. Avec quelques semaines
+          d’historique, aucune saisonnalité mensuelle ne peut être apprise : lisez la fourchette plutôt que le chiffre central.</p> >>> <p class="note">{{ TX('tr.note', { from: r.dal ?? '—', to: r.riferimento }) }}</p>
+K tr.note | Prévision apprise sur l’historique du {from} au {to}. Pour chaque série, deux modèles sont testés sur les 14 derniers jours (tendance de Holt amortie, moyenne des 28 jours) et le meilleur est gardé. Avec quelques semaines d’historique, aucune saisonnalité mensuelle ne peut être apprise : lisez la fourchette plutôt que le chiffre central. | Previsione appresa sullo storico dal {from} al {to}. Per ogni serie si testano due modelli sugli ultimi 14 giorni (tendenza di Holt smorzata, media dei 28 giorni) e si tiene il migliore. Con poche settimane di storico non si può apprendere alcuna stagionalità mensile: leggi la forbice più che il numero centrale. | Forecast learned on history from {from} to {to}. For each series, two models are tested on the last 14 days (damped Holt trend, 28-day mean) and the better one is kept. With only a few weeks of history no monthly seasonality can be learned: read the range rather than the central figure.
+@ pages/anti-waste/trends-panel/trends-panel.component.ts
+R import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'; >>> import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+R   protected readonly categories = signal<{ label: string; value: string }[]>([]); >>>   protected readonly categories = computed(() => (this.report()?.categorie ?? []).map((c) => ({ label: categoryLabel(c), value: c })));
+R         this.categories.set(r.categorie.map((c) => ({ label: categoryLabel(c), value: c })));
+ >>> 
+R   protected readonly monthOptions = MONTHS.map((m) => ({ ...m })); >>>   protected readonly monthOptions = [...MONTHS];
+R     return partial ? `${name} (à partir du ${new Date(from + 'T12:00:00').getDate()})` : name; >>>     return partial ? TX('tr.monthFrom', { month: name, day: new Date(from + 'T12:00:00').getDate() }) : name;
+K tr.monthFrom | {month} (à partir du {day}) | {month} (dal {day}) | {month} (from the {day})
+@ data-access/trends.logic.ts
+L tr.m3 | 3 mois | 3 mesi | 3 months
+L tr.m6 | 6 mois | 6 mesi | 6 months
+R           item.raw !== null && (item.dataset.label === 'Observé' || (item.dataset.label === 'Prévision' && item.dataIndex > last)), >>>           item.raw !== null && (item.datasetIndex === 0 || (item.datasetIndex === 1 && item.dataIndex > last)),
+R         filter: (item: { dataset: { label?: string }; raw: unknown; dataIndex: number }) => >>>         filter: (item: { datasetIndex: number; raw: unknown; dataIndex: number }) =>
+R       { label: 'Observé', data: >>>       { label: TX('fc.observed'), data:
+R       { label: 'Prévision', data: >>>       { label: TX('fc.forecast'), data:
+R           afterLabel: (item: { dataset: { label?: string }; dataIndex: number }) => { >>>           afterLabel: (item: { datasetIndex: number; dataIndex: number }) => {
+R             return item.dataset.label === 'Prévision' && w ? `Fourchette : ${kgFmt(w.min)} – ${kgFmt(w.max)}` : ''; >>>             return item.datasetIndex === 1 && w ? TX('fc.rangeTip', { min: kgFmt(w.min), max: kgFmt(w.max) }) : '';
+K fc.rangeTip | Fourchette : {min} – {max} | Forbice: {min} – {max} | Range: {min} – {max}
+R         bar('Apports prévus', p.supply, >>>         bar(TX('tr.supplyPlanned'), p.supply,
+K tr.supplyPlanned | Apports prévus | Apporti previsti | Forecast supply
+R         bar('Besoin prévu', p.need, >>>         bar(TX('tr.needPlanned'), p.need,
+K tr.needPlanned | Besoin prévu | Fabbisogno previsto | Forecast need
+R               return m ? `Excédent : ${m.eccedenza > 0 ? '+' : ''}${kgFmt(m.eccedenza)}` : ''; >>>               return m ? TX('tr.surplusTip', { kg: (m.eccedenza > 0 ? '+' : '') + kgFmt(m.eccedenza) }) : '';
+K tr.surplusTip | Excédent : {kg} | Eccedenza: {kg} | Surplus: {kg}
+R   if (m.motivo) return `Historique trop court (${m.giorni_storico} jours) : moyenne simple.`;
+  const errors = `erreur moyenne ${num(m.mae_holt ?? 0)} kg/jour contre ${num(m.mae_media ?? 0)} pour la moyenne, testée sur les 14 derniers jours`;
+  return m.modello === 'holt'
+    ? `Tendance apprise sur ${m.giorni_storico} jours (lissage de Holt amorti) : ${errors}.`
+    : `Moyenne des 28 derniers jours : la tendance apprise ne prévoyait pas mieux (${errors}).`; >>>   if (m.motivo) return TX('tr.tooShort', { days: m.giorni_storico });
+  const errors = TX('tr.errors', { holt: num(m.mae_holt ?? 0), mean: num(m.mae_media ?? 0) });
+  return m.modello === 'holt' ? TX('tr.holt', { days: m.giorni_storico, errors }) : TX('tr.mean', { errors });
+K tr.tooShort | Historique trop court ({days} jours) : moyenne simple. | Storico troppo breve ({days} giorni): media semplice. | History too short ({days} days): plain average.
+K tr.errors | erreur moyenne {holt} kg/jour contre {mean} pour la moyenne, testée sur les 14 derniers jours | errore medio {holt} kg/giorno contro {mean} della media, testato sugli ultimi 14 giorni | mean error {holt} kg/day against {mean} for the average, tested on the last 14 days
+K tr.holt | Tendance apprise sur {days} jours (lissage de Holt amorti) : {errors}. | Tendenza appresa su {days} giorni (smorzamento di Holt): {errors}. | Trend learned over {days} days (damped Holt smoothing): {errors}.
+K tr.mean | Moyenne des 28 derniers jours : la tendance apprise ne prévoyait pas mieux ({errors}). | Media degli ultimi 28 giorni: la tendenza appresa non prevedeva meglio ({errors}). | Average of the last 28 days: the learned trend did not forecast better ({errors}).
+S tr.adviceOver | Apports au-dessus du besoin : réorienter les surplus ou freiner les collectes | Apporti sopra il fabbisogno: riorientare le eccedenze o rallentare le raccolte | Supply above need: redirect the surplus or slow down collections
+S tr.adviceUnder | Besoin au-dessus des apports : solliciter les donateurs | Fabbisogno sopra gli apporti: sollecitare i donatori | Need above supply: ask donors for more
+S tr.balanced | Équilibre prévu | Equilibrio previsto | Balance expected

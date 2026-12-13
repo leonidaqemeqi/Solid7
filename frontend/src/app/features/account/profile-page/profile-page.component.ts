@@ -1,3 +1,4 @@
+import { tAccount } from '../account.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountService, roleLabels } from '../../../core/services/account.service';
@@ -12,6 +13,7 @@ import { coverImage, photoProblem, squarePhoto } from '../data-access/profile-ph
   styleUrl:'./profile-page.component.scss', changeDetection:ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePageComponent {
+  protected readonly tx = tAccount;
   private readonly api=inject(ProfileService);
   private readonly accounts=inject(AccountService);
   private readonly fb=inject(FormBuilder).nonNullable;
@@ -32,14 +34,14 @@ export class ProfilePageComponent {
     if(p.company_name) out.push({icon:'store',text:p.company_name});
     if(p.pickup_points.length) out.push({icon:'pin',text:p.pickup_points.join(' · ')});
     else if(p.city) out.push({icon:'pin',text:[p.city,p.country].filter(Boolean).join(', ')});
-    if(p.joined_at) out.push({icon:'calendar',text:'Membre depuis '+monthYear(p.joined_at)});
+    if(p.joined_at) out.push({icon:'calendar',text:tAccount('pf.since', { date: monthYear(p.joined_at) })});
     return out;
   });
-  protected readonly days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
-  protected readonly fields=[
-    ['first_name','Prénom','given-name'],['last_name','Nom de famille','family-name'],
-    ['city','Ville','address-level2'],['country','Pays','country-name'],['phone','Téléphone','tel']
-  ] as const;
+  protected get days(){ return tAccount('pf.days').split(','); }
+  protected get fields(){ return [
+    ['first_name',tAccount('pf.first'),'given-name'],['last_name',tAccount('pf.last'),'family-name'],
+    ['city',tAccount('pf.city'),'address-level2'],['country',tAccount('pf.country'),'country-name'],['phone',tAccount('pf.phone'),'tel']
+  ] as const; }
   protected readonly form=this.fb.group({
     display_name:['',Validators.required],first_name:'',last_name:'',description:'',biography:'',
     phone:'',city:'',country:'',avatar:this.fb.control<ProfileFields['avatar']>(null),reminder_emails:false,
@@ -49,7 +51,7 @@ export class ProfilePageComponent {
   constructor(){ this.load(); }
   protected load(){
     this.busy.set(true); this.error.set('');
-    this.api.get().subscribe({next:p=>this.apply(p),error:()=>this.fail('Chargement impossible.')});
+    this.api.get().subscribe({next:p=>this.apply(p),error:()=>this.fail(tAccount('pf.loadFail'))});
   }
   protected save(){
     if(this.busy() || this.form.invalid) return;
@@ -58,8 +60,8 @@ export class ProfilePageComponent {
     if(fields.donor_kind!=='corporate') fields.company_name='';
     this.api.save(fields).subscribe({next:p=>{
       this.apply(p); this.saved.set(true);
-      this.accounts.current().subscribe({error:()=>this.error.set('Profil enregistré. Actualisez la page pour mettre à jour l’en-tête.')});
-    },error:()=>this.fail('Échec de l’enregistrement. Vérifiez les champs et réessayez.')});
+      this.accounts.current().subscribe({error:()=>this.error.set(tAccount('pf.savedReload'))});
+    },error:()=>this.fail(tAccount('pf.saveFail'))});
   }
   /** Crops and resizes the chosen picture in the browser (square photo or 3:1 cover), then sends it. */
   protected async chooseImage(input:HTMLInputElement, kind:'photo'|'cover'){
@@ -70,10 +72,10 @@ export class ProfilePageComponent {
     this.photoBusy.set(true); this.photoMessage.set('');
     let image:Blob;
     try{ image=await (kind==='photo'?squarePhoto(file):coverImage(file)); }
-    catch{ this.photoBusy.set(false); this.photoMessage.set('Cette image ne peut pas être lue. Essayez une autre image.'); return; }
+    catch{ this.photoBusy.set(false); this.photoMessage.set(tAccount('pf.unreadable')); return; }
     (kind==='photo'?this.api.uploadPhoto(image):this.api.uploadCover(image)).subscribe({
-      next:({url})=>{ this.patchAccount(kind,url); this.photoMessage.set(kind==='photo'?'Photo enregistrée.':'Couverture enregistrée.'); },
-      error:(e)=>{ this.photoBusy.set(false); this.photoMessage.set(typeof e?.error?.detail==='string'?e.error.detail:'Envoi impossible. Réessayez.'); },
+      next:({url})=>{ this.patchAccount(kind,url); this.photoMessage.set(kind==='photo'?tAccount('pf.photoSaved'):tAccount('pf.coverSaved')); },
+      error:(e)=>{ this.photoBusy.set(false); this.photoMessage.set(typeof e?.error?.detail==='string'?e.error.detail:tAccount('pf.sendFail')); },
     });
   }
   protected removeImage(kind:'photo'|'cover'){
@@ -81,9 +83,9 @@ export class ProfilePageComponent {
     this.photoBusy.set(true);
     (kind==='photo'?this.api.removePhoto():this.api.removeCover()).subscribe({
       next:()=>this.accounts.current().subscribe({
-        next:()=>{ this.photoBusy.set(false); this.photoMessage.set(kind==='photo'?'Photo retirée.':'Couverture retirée.'); },
-        error:()=>{ this.patchAccount(kind,null); this.photoMessage.set('Image retirée.'); }}),
-      error:()=>{ this.photoBusy.set(false); this.photoMessage.set('Suppression impossible. Réessayez.'); },
+        next:()=>{ this.photoBusy.set(false); this.photoMessage.set(kind==='photo'?tAccount('pf.photoRemoved'):tAccount('pf.coverRemoved')); },
+        error:()=>{ this.patchAccount(kind,null); this.photoMessage.set(tAccount('pf.imageRemoved')); }}),
+      error:()=>{ this.photoBusy.set(false); this.photoMessage.set(tAccount('pf.deleteFail')); },
     });
   }
   private patchAccount(kind:'photo'|'cover', url:string|null){

@@ -1,0 +1,73 @@
+<div class="scroller" #scroller role="log" aria-live="polite" [attr.aria-label]="t('threadLabel')" [attr.aria-busy]="loading()">
+  @if (loading() && !messages().length) {
+    <div class="skeletons">
+      <p-skeleton width="55%" height="3.2rem" borderRadius="1rem" />
+      <p-skeleton width="40%" height="2.6rem" borderRadius="1rem" styleClass="right" />
+      <p-skeleton width="62%" height="4rem" borderRadius="1rem" />
+    </div>
+  } @else if (!messages().length) {
+    <ng-content select="[empty]" />
+  }
+
+  @for (group of groups(); track group.day) {
+    <div class="day"><span>{{ dayLabel(group.day) }}</span></div>
+    @for (item of group.items; track item.message.id) {
+      <div class="row" [class.mine]="item.mine" [class.first]="item.first" [class.last]="item.last">
+        <span class="avatar-slot" aria-hidden="true">
+          @if (item.last && !item.mine) {
+            @if (item.message.lato === 'COORDINAMENTO') {
+              <p-avatar image="brand.svg" shape="circle" styleClass="brand" />
+            } @else if (peerAvatar()) {
+              <p-avatar [image]="peerAvatar()!" shape="circle" />
+            } @else {
+              <p-avatar [label]="initials(peerName() ?? item.message.autore_nome)" shape="circle" />
+            }
+          }
+        </span>
+        <div class="stack">
+          @if (item.first && !item.mine && item.message.autore_nome) {
+            <span class="author">{{ item.message.autore_nome }}</span>
+          }
+          <div class="msg">
+            <p>@for (s of segments(item.message.testo); track $index) {@if (s.masked) {<mark [pTooltip]="t('maskedLabel.' + s.masked)" tooltipPosition="top">{{ t('maskedLabel.' + s.masked) }}</mark>} @else {{{ s.text }}}}</p>
+          </div>
+          @if (staff() && !item.message.analisi && item.message.lato === 'UTENTE') {
+            <button type="button" class="ai to-ai" [disabled]="analysing() === item.message.id" (click)="analyse.emit(item.message.id)"
+              [pTooltip]="t('staff.analyseHint')" tooltipPosition="top">
+              <app-icon name="plus" /><span>{{ analysing() === item.message.id ? t('staff.analysing') : t('staff.analyse') }}</span>
+            </button>
+          }
+          @if (staff() && item.message.analisi; as a) {
+            <a class="ai" [routerLink]="review" [queryParams]="{ tipo: a.tipo, id: a.id }">
+              <app-icon name="eye" />
+              <span>{{ a.intento ? tAi('intent.' + a.intento) : 'AI' }}</span>
+              <p-tag [value]="tAi('state.' + (a.stato ?? 'DA_VALIDARE'))" [severity]="stateSeverity(a.stato)" [rounded]="true" />
+            </a>
+          }
+          @if (item.last) {
+            <span class="meta">
+              {{ time(item.message.inviato_il) }}
+              @if (maskedSummary(item.message); as masked) { · <span class="lock"><app-icon name="lock" />{{ masked }}</span> }
+            </span>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<form class="composer" (submit)="$event.preventDefault(); submit()">
+  <ng-content select="[above-composer]" />
+  <div class="field" [class.invalid]="tooLong()">
+    <textarea pTextarea [autoResize]="true" rows="1" [placeholder]="t('placeholder')" [attr.aria-label]="t('placeholder')"
+      [ngModel]="draft()" (ngModelChange)="draft.set($event)" name="draft" (keydown)="keydown($event)"
+      [attr.aria-invalid]="tooLong()"></textarea>
+    <button pButton type="submit" class="send" [disabled]="!canSend()" [attr.aria-label]="t('send')" [pTooltip]="t('send')" tooltipPosition="top">
+      <app-icon name="send" />
+    </button>
+  </div>
+  <small class="hint" [class.error]="tooLong()">
+    {{ tooLong() ? t('tooLong', { n: max }) : (sending() ? t('sending') : t('enterHint')) }}
+    @if (draft().length > max * 0.8) { <span class="count">{{ draft().length }}/{{ max }}</span> }
+  </small>
+</form>

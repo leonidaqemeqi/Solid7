@@ -2,7 +2,7 @@
   @if (area(); as a) {
     <app-page-header [title]="a.title" [description]="a.intro"></app-page-header>
     @if (a.views.length > 1) {
-      <nav class="tabs" [attr.aria-label]="'Vues de ' + a.title">
+      <nav class="tabs" [attr.aria-label]="tx('ar.views', { area: a.title })">
         @for (v of a.views; track v.table) {
           <a [routerLink]="[]" [queryParams]="{ vue: v.table }" [class.active]="v.table === view()?.table"
             [attr.aria-current]="v.table === view()?.table ? 'page' : null">{{ v.label }}</a>
@@ -16,7 +16,7 @@
     }
   } @else {
     <p-message severity="warn" styleClass="notice">
-      <span>Cette rubrique n’existe pas.</span> <a [routerLink]="dataPath">Ouvrir la base de données</a>
+      <span>{{ tx('ar.missing') }}</span> <a [routerLink]="dataPath">{{ tx('ar.openData') }}</a>
     </p-message>
   }
   <p-confirmdialog />

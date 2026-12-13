@@ -1,0 +1,9 @@
+# feature: volunteering
+@ data-access/volunteering.logic.ts
+R const OTHER = { get text() { return tVolunteering('vg.other'); }, image: 'images/packing.jpg' }; >>> // The API names tasks in Italian (seed data); both spellings map to the same card.
+TASKS['Logistica e Ritiro Furgone'] = TASKS['Collecte alimentaire'];
+TASKS['Smistamento Alimenti'] = TASKS['Tri des produits'];
+TASKS['Distribuzione al Banco'] = TASKS['Aide à la distribution'];
+TASKS['Accoglienza Beneficiari'] = { get text() { return TX('vg.welcome'); }, image: 'images/team.webp' };
+const OTHER = { get text() { return TX('vg.other'); }, image: 'images/packing.jpg' };
+K vg.welcome | Accueillir les familles au point de retrait et les orienter. | Accogliere le famiglie al punto di ritiro e orientarle. | Welcome families at the pickup point and guide them.

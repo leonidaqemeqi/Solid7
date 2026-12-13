@@ -1,3 +1,4 @@
+import { tCoordinator } from '../../coordinator.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +30,7 @@ type Section = 'points' | 'thresholds' | 'mine' | 'security';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(SettingsService);
   private readonly toast = inject(MessageService);
   protected readonly profilePath = accountPaths.profile;
@@ -40,10 +42,10 @@ export class SettingsComponent {
   protected readonly savingMine = signal(false);
 
   protected readonly sections: { id: Section; label: string; hint: string; icon: IconName }[] = [
-    { id: 'points', label: 'Points de retrait', hint: 'Nom, quartier, capacité', icon: 'location' },
-    { id: 'thresholds', label: 'Seuils de stock', hint: 'Minimum par catégorie', icon: 'warehouses' },
-    { id: 'mine', label: 'Mes points', hint: 'Points dont je suis référent', icon: 'community' },
-    { id: 'security', label: 'Sécurité', hint: 'Mot de passe et sessions', icon: 'lock' },
+    { id: 'points', get label() { return tCoordinator('nav.points'); }, get hint() { return tCoordinator('st.hPoints'); }, icon: 'location' },
+    { id: 'thresholds', get label() { return tCoordinator('st.thresholds'); }, get hint() { return tCoordinator('st.hThresholds'); }, icon: 'warehouses' },
+    { id: 'mine', get label() { return tCoordinator('st.mine'); }, get hint() { return tCoordinator('st.hMine'); }, icon: 'community' },
+    { id: 'security', get label() { return tCoordinator('st.security'); }, get hint() { return tCoordinator('st.hSecurity'); }, icon: 'lock' },
   ];
   protected readonly current = computed(() => this.sections.find((s) => s.id === this.section())!);
   protected readonly mineChanged = computed(() =>
@@ -68,7 +70,7 @@ export class SettingsComponent {
   }
 
   protected saved(message: string) {
-    this.toast.add({ severity: 'success', summary: 'Enregistré', detail: message });
+    this.toast.add({ severity: 'success', summary: tCoordinator('st.saved'), detail: message });
     this.load(true);
   }
 
@@ -77,11 +79,11 @@ export class SettingsComponent {
     this.api.saveMyPoints(this.mine()).subscribe({
       next: () => {
         this.savingMine.set(false);
-        this.saved(this.mine().length ? 'Vous apparaissez comme référent de ces points.' : 'Vous n’êtes plus référent d’aucun point.');
+        this.saved(this.mine().length ? tCoordinator('st.youAreContact') : tCoordinator('st.noLongerContact'));
       },
       error: () => {
         this.savingMine.set(false);
-        this.toast.add({ severity: 'error', summary: 'Non enregistré', detail: 'Réessayez.' });
+        this.toast.add({ severity: 'error', summary: tCoordinator('st.notSavedShort'), detail: tCoordinator('st.tryAgain') });
       },
     });
   }

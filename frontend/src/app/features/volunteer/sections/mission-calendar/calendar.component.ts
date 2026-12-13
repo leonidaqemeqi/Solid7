@@ -1,3 +1,5 @@
+import { tVolunteer } from '../../volunteer.i18n';
+import { locale } from '../../../../core/i18n';
 import { Component, computed, input, output, signal } from '@angular/core';
 @Component({
   selector: 'b-mission-calendar',
@@ -5,6 +7,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
   styleUrl: './calendar.component.scss',
 })
 export class CalendarComponent {
+  protected readonly tx = tVolunteer;
   readonly days = input.required<string[]>();
   readonly selected = input('');
   readonly picked = output<string>();
@@ -15,7 +18,7 @@ export class CalendarComponent {
     return new Date(d.getFullYear(), d.getMonth() + this.offset(), 1);
   });
   protected title = computed(() =>
-    new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(this.month()),
+    new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(this.month()),
   );
   protected grid = computed(() => {
     const d = this.month(),

@@ -1,30 +1,30 @@
 <main>
   <header>
     <div>
-      <h1>Mon impact</h1>
-      <p>Votre contribution à la solidarité à Torino.</p>
+      <h1>{{ tx('vi.title') }}</h1>
+      <p>{{ tx('vi.lead') }}</p>
     </div>
     <img src="images/dashboard/skyline.png" alt="" />
   </header>
   <div class="period">
     <select
-      aria-label="Période de mon impact"
+      [attr.aria-label]="tx('vi.period')"
       [value]="months()"
       (change)="months.set(+$any($event.target).value); expanded.set(false)"
     >
-      <option value="3">3 derniers mois</option>
-      <option value="6">6 derniers mois</option>
-      <option value="12">12 derniers mois</option>
+      <option value="3">{{ tx('vi.m3') }}</option>
+      <option value="6">{{ tx('vi.m6') }}</option>
+      <option value="12">{{ tx('vi.m12') }}</option>
     </select>
   </div>
   @if (state() === 'loading') {
-    <p role="status">Chargement de votre bilan…</p>
+    <p role="status">{{ tx('vi.loading') }}</p>
   } @else if (state() === 'error') {
-    <p role="alert">Impossible de charger votre bilan.</p>
-    <button (click)="load()">Réessayer</button>
+    <p role="alert">{{ tx('vi.error') }}</p>
+    <button (click)="load()">{{ tx('common.retry') }}</button>
   } @else {
     @let d = data();
-    <section class="metrics" aria-label="Votre bilan">
+    <section class="metrics" [attr.aria-label]="tx('vi.summary')">
       @for (c of cards; track c.label; let i = $index) {
         <article>
           <app-icon [name]="c.icon" size="xl" />
@@ -32,7 +32,7 @@
             <strong>{{ d.metrics[i].value }}{{ i === 1 ? ' h' : '' }}</strong
             ><span>{{ c.label }}</span>
             @if (d.metrics[i].change !== null) {
-              <small title="Par rapport à la période précédente"
+              <small [title]="tx('vi.vsPrev')"
                 >{{ d.metrics[i].change! > 0 ? '+' : '' }}{{ d.metrics[i].change }} %</small
               >
             }
@@ -42,8 +42,8 @@
     </section>
     <div class="charts">
       <section class="panel">
-        <h2>Mon activité au fil du temps</h2>
-        <p>Heures vérifiées par mois</p>
+        <h2>{{ tx('vi.overTime') }}</h2>
+        <p>{{ tx('vi.perMonth') }}</p>
         <div class="scroll">
           <div class="bars" [style.min-width.rem]="months() * 2.9">
             @for (b of d.bars; track b.month) {
@@ -60,12 +60,12 @@
         </div>
       </section>
       <section class="panel">
-        <h2>Répartition des missions</h2>
+        <h2>{{ tx('vi.split') }}</h2>
         <div class="breakdown">
           <div class="donut" [style.background]="d.fill">
             <div>
               <strong>{{ d.history.length }}</strong
-              >Missions
+              >{{ tx('vi.missions') }}
             </div>
           </div>
           <ul>
@@ -80,8 +80,8 @@
     </div>
     <div class="bottom">
       <section class="panel">
-        <h2>Mes réussites</h2>
-        <p>Depuis votre première mission</p>
+        <h2>{{ tx('vi.achievements') }}</h2>
+        <p>{{ tx('vi.since') }}</p>
         @for (m of d.milestones; track m.title) {
           <div class="award" [class.earned]="m.earned">
             <img
@@ -92,24 +92,24 @@
               <b>{{ m.title }}</b
               ><small>{{ m.text }}</small>
             </div>
-            <span>{{ m.earned ? 'Acquis' : 'À venir' }}</span>
+            <span>{{ m.earned ? tx('vi.earned') : tx('bk.upcoming') }}</span>
           </div>
         }
       </section>
       <section class="panel">
         <div class="heading">
-          <h2>Historique des missions</h2>
+          <h2>{{ tx('vi.history') }}</h2>
         </div>
         <p-table [value]="[...d.history]" class="b-table b-table--compact" [paginator]="d.history.length > 5" [rows]="5"
-          [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} sur {totalRecords}" [tableStyle]="{ 'min-width': '28rem' }">
+          [showCurrentPageReport]="true" [currentPageReportTemplate]="tx('vi.page')" [tableStyle]="{ 'min-width': '28rem' }">
           <ng-template #header>
-            <tr><th>Mission</th><th>Lieu</th><th>Date</th><th class="num">Heures vérifiées</th></tr>
+            <tr><th>{{ tx('vi.mission') }}</th><th>{{ tx('vi.place') }}</th><th>{{ tx('vi.date') }}</th><th class="num">{{ tx('vh.verified') }}</th></tr>
           </ng-template>
           <ng-template #body let-b>
             <tr><td><b>{{ b.title }}</b></td><td>{{ b.point }}</td><td class="muted">{{ date(b.day) }}</td><td class="num">{{ b.verified_hours }} h</td></tr>
           </ng-template>
           <ng-template #emptymessage>
-            <tr appTableEmpty [columns]="4" title="Aucune mission accomplie" text="Les missions validées pendant cette période apparaîtront ici."></tr>
+            <tr appTableEmpty [columns]="4" [title]="tx('vi.none')" [text]="tx('vi.noneText')"></tr>
           </ng-template>
         </p-table>
       </section>

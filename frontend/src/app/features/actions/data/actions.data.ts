@@ -1,6 +1,8 @@
+import { tActions } from '../actions.i18n';
 import type { IconName } from '../../../shared/ui/app-icon/icon-registry';
 export interface SolidarityAction {
   category: string;
+  readonly categoryLabel: string;
   icon: IconName;
   title: string;
   image: string;
@@ -10,63 +12,63 @@ export interface SolidarityAction {
 export const actions: readonly SolidarityAction[] = [
   {
     category: 'Collecte',
+    get categoryLabel() { return tActions('ct.collect'); },
     icon: 'transportation',
-    title: 'Collecte des surplus',
+    get title() { return tActions('ac1.title'); },
     image: 'produce-card.webp',
-    summary: 'Nous récupérons les aliments invendus des entreprises, commerces et producteurs.',
-    detail:
-      'Les partenaires signalent leurs surplus. Les bénévoles organisent une tournée pour les récupérer avant leur distribution.',
+    get summary() { return tActions('ac1.summary'); },
+    get detail() { return tActions('ac1.detail'); },
   },
   {
     category: 'Valorisation',
+    get categoryLabel() { return tActions('ct.value'); },
     icon: 'recycling',
-    title: 'Gestion et valorisation',
+    get title() { return tActions('ac2.title'); },
     image: 'warehouse.jpg',
-    summary: 'Nous trions, contrôlons et stockons les aliments pour garantir leur qualité.',
-    detail:
-      'À leur arrivée, les produits sont vérifiés puis rangés selon leurs conditions de conservation.',
+    get summary() { return tActions('ac2.summary'); },
+    get detail() { return tActions('ac2.detail'); },
   },
   {
     category: 'Distribution',
+    get categoryLabel() { return tActions('ct.distribution'); },
     icon: 'distribution',
-    title: 'Distribution solidaire',
+    get title() { return tActions('ac3.title'); },
     image: 'distribution.webp',
-    summary: 'Nous redistribuons les aliments aux personnes et familles dans le besoin.',
-    detail:
-      'Les colis sont préparés selon les disponibilités puis remis aux familles dans nos points de retrait.',
+    get summary() { return tActions('ac3.summary'); },
+    get detail() { return tActions('ac3.detail'); },
   },
   {
     category: 'Sensibilisation',
+    get categoryLabel() { return tActions('ct.awareness'); },
     icon: 'community',
-    title: 'Lutte contre le gaspillage',
+    get title() { return tActions('ac4.title'); },
     image: 'workshop.jpg',
-    summary: 'Nous organisons des ateliers pour une consommation plus responsable.',
-    detail:
-      'Nos ateliers proposent des gestes concrets pour conserver les aliments, cuisiner les restes et mieux prévoir ses achats.',
+    get summary() { return tActions('ac4.summary'); },
+    get detail() { return tActions('ac4.detail'); },
   },
   {
     category: 'Bénévolat',
+    get categoryLabel() { return tActions('ct.volunteering'); },
     icon: 'volunteers',
-    title: 'Mobilisation citoyenne',
+    get title() { return tActions('ac5.title'); },
     image: 'sunset-hero.webp',
-    summary: 'Nous rassemblons des volontaires engagés au service de la solidarité.',
-    detail:
-      'Les volontaires participent aux collectes, au tri et à la préparation des colis selon leurs disponibilités.',
+    get summary() { return tActions('ac5.summary'); },
+    get detail() { return tActions('ac5.detail'); },
   },
   {
     category: 'Impact',
+    get categoryLabel() { return tActions('ct.impact'); },
     icon: 'sustainability',
-    title: 'Impact environnemental',
+    get title() { return tActions('ac6.title'); },
     image: 'seedling.jpg',
-    summary: 'Nous réduisons les déchets alimentaires et les émissions de CO₂.',
-    detail:
-      'Suivre les quantités récupérées permet de mesurer les ressources préservées et de mieux organiser les prochaines collectes.',
+    get summary() { return tActions('ac6.summary'); },
+    get detail() { return tActions('ac6.detail'); },
   },
 ];
 export const processSteps = [
-  { icon: 'transportation', title: 'Collecter', text: 'les surplus' },
-  { icon: 'search', title: 'Trier', text: 'et contrôler' },
-  { icon: 'donation-boxes', title: 'Stocker', text: 'en toute sécurité' },
-  { icon: 'community', title: 'Distribuer', text: 'aux bénéficiaires' },
-  { icon: 'sustainability', title: 'Mesurer', text: 'notre impact' },
+  { icon: 'transportation', get title() { return tActions('ps.t1'); }, get text() { return tActions('ps.x1'); } },
+  { icon: 'search', get title() { return tActions('ps.t2'); }, get text() { return tActions('ps.x2'); } },
+  { icon: 'donation-boxes', get title() { return tActions('ps.t3'); }, get text() { return tActions('ps.x3'); } },
+  { icon: 'community', get title() { return tActions('ps.t4'); }, get text() { return tActions('ps.x4'); } },
+  { icon: 'sustainability', get title() { return tActions('ps.t5'); }, get text() { return tActions('ps.x5'); } },
 ] satisfies { icon: IconName; title: string; text: string }[];

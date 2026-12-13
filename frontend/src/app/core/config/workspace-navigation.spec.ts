@@ -1,8 +1,9 @@
-import { expect, it } from 'vitest';
+import { expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../i18n';
 import { accountPaths } from './site-paths';
 import { linksFor } from './workspace-navigation';
 
-const paths = (role: Parameters<typeof linksFor>[0]) => linksFor(role,['volunteer.dashboard.read','missions.read','donations.create','donations.read_all','donations.read_own','profile.read','points.read','distributions.read','volunteers.read','reports.read','settings.manage']).map((link) => link.path);
+const paths = (role: Parameters<typeof linksFor>[0]) => linksFor(role,['volunteer.dashboard.read','missions.read','donations.create','donations.read_all','donations.read_own','profile.read','points.read','distributions.read','volunteers.read','reports.read','waste.read','settings.manage']).map((link) => link.path);
 
 it('shows each role only its own workspace links plus the profile', () => {
   expect(paths('coordinator')).toEqual([
@@ -13,6 +14,7 @@ it('shows each role only its own workspace links plus the profile', () => {
     accountPaths.coordinatorDistributions,
     accountPaths.coordinatorVolunteers,
     accountPaths.coordinatorReports,
+    accountPaths.coordinatorAntiWaste,
     accountPaths.coordinatorSettings,
     accountPaths.donor,
     accountPaths.profile,
@@ -57,4 +59,15 @@ it('builds the breadcrumb from the menu', async () => {
     { label: 'Espace coordinateur', url: accountPaths.coordinator }, { label: 'Points de retrait', url: accountPaths.coordinatorPoints },
     { label: 'Lingotto' },
   ]);
+});
+
+// The assertions above were written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));
+
+it('names the menu in the active language', () => {
+  activeLang.set('it');
+  expect(linksFor('coordinator', ['waste.read']).map((l) => l.label)).toContain('Anti-spreco');
+  activeLang.set('en');
+  expect(linksFor('coordinator', ['waste.read']).map((l) => l.label)).toContain('Anti-waste');
 });

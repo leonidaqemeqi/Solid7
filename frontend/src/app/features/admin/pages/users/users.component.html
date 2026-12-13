@@ -1,32 +1,32 @@
 <main>
-  <app-page-header title="Utilisateurs" description="Recherchez un compte, changez son rôle, suspendez-le ou invitez un nouveau coordinateur."></app-page-header>
+  <app-page-header [title]="tx('us.title')" [description]="tx('us.description')"></app-page-header>
 
   <div class="layout">
     <section class="card">
       <div class="toolbar">
         <span class="grow">
-          <label for="user-search" class="sr-only">Rechercher</label>
-          <input pInputText id="user-search" type="search" placeholder="Nom, e-mail ou numéro" [ngModel]="q()"
+          <label for="user-search" class="sr-only">{{ tx('us.search') }}</label>
+          <input pInputText id="user-search" type="search" [placeholder]="tx('us.searchPh')" [ngModel]="q()"
             (ngModelChange)="filter(() => q.set($event))" class="full" />
         </span>
-        <p-select [options]="roleOptions" optionLabel="label" optionValue="value" [ngModel]="role()"
-          (ngModelChange)="filter(() => role.set($event))" ariaLabel="Filtrer par rôle" />
-        <p-select [options]="statusOptions" optionLabel="label" optionValue="value" [ngModel]="status()"
-          (ngModelChange)="filter(() => status.set($event))" ariaLabel="Filtrer par statut" />
+        <p-select [options]="roleOptions()" optionLabel="label" optionValue="value" [ngModel]="role()"
+          (ngModelChange)="filter(() => role.set($event))" [ariaLabel]="tx('us.byRole')" />
+        <p-select [options]="statusOptions()" optionLabel="label" optionValue="value" [ngModel]="status()"
+          (ngModelChange)="filter(() => status.set($event))" [ariaLabel]="tx('us.byStatus')" />
       </div>
 
       @if (users.error()) {
         <p-message severity="error" styleClass="notice">
-          <span>Impossible de charger les comptes.</span>
-          <button pButton size="small" severity="danger" [outlined]="true" (click)="users.reload()">Réessayer</button>
+          <span>{{ tx('us.loadError') }}</span>
+          <button pButton size="small" severity="danger" [outlined]="true" (click)="users.reload()">{{ tx('common.retry') }}</button>
         </p-message>
       } @else {
-        <p class="muted count" aria-live="polite">{{ shown()?.total ?? 0 }} compte{{ (shown()?.total ?? 0) > 1 ? 's' : '' }}</p>
+        <p class="muted count" aria-live="polite">{{ tx('ro.accounts', { n: shown()?.total ?? 0 }) }}</p>
         <p-table [value]="rows()" [lazy]="true" (onLazyLoad)="load($event)" [loading]="users.isLoading() && !!shown()"
           [paginator]="!!shown()" [first]="first()" [rows]="size()" [totalRecords]="shown()?.total ?? 0" [rowsPerPageOptions]="[20, 50, 100]"
           [showCurrentPageReport]="true" [currentPageReportTemplate]="report" class="b-table" [tableStyle]="{ 'min-width': '34rem' }">
           <ng-template #header>
-            <tr><th>Compte</th><th>Rôle</th><th>Statut</th><th class="since">Inscrit le</th></tr>
+            <tr><th>{{ tx('us.account') }}</th><th>{{ tx('ud.role') }}</th><th>{{ tx('us.status') }}</th><th class="since">{{ tx('us.since') }}</th></tr>
           </ng-template>
           <ng-template #body let-u>
             @if (!shown()) {
@@ -34,24 +34,24 @@
                 <td><p-skeleton width="6rem" /></td><td><p-skeleton width="4rem" /></td><td class="since"><p-skeleton width="5rem" /></td></tr>
             } @else {
               <tr class="clickable" tabindex="0" (click)="openId.set(u.id)" (keydown.enter)="openId.set(u.id)"
-                [attr.aria-label]="'Gérer le compte de ' + u.display_name">
+                [attr.aria-label]="tx('us.manageAria', { name: u.display_name })">
                 <td>
                   <span class="who-cell">
                     <app-user-avatar size="sm" [name]="u.display_name" [imageUrl]="u.photo" />
-                    <span class="who"><b>{{ u.display_name }}</b><small>{{ u.email }} · nº {{ u.id }}</small></span>
+                    <span class="who"><b>{{ u.display_name }}</b><small>{{ u.email }} · {{ tx('au.no', { n: u.id }) }}</small></span>
                   </span>
                 </td>
                 <td><p-tag [value]="roleName(u.role)" [severity]="severity(u.role)" [rounded]="true" /></td>
                 <td>
-                  @if (u.active) { <p-tag value="Actif" severity="success" [rounded]="true" /> }
-                  @else { <p-tag value="Suspendu" severity="danger" [rounded]="true" /> }
+                  @if (u.active) { <p-tag [value]="tx('us.active')" severity="success" [rounded]="true" /> }
+                  @else { <p-tag [value]="tx('us.suspended')" severity="danger" [rounded]="true" /> }
                 </td>
                 <td class="since">{{ u.joined_at ? stamp(u.joined_at.slice(0, 10)) : '—' }}</td>
               </tr>
             }
           </ng-template>
           <ng-template #emptymessage>
-            <tr appTableEmpty [columns]="4" title="Aucun compte ne correspond" text="Modifiez la recherche ou les filtres."></tr>
+            <tr appTableEmpty [columns]="4" [title]="tx('us.noMatch')" [text]="tx('us.noMatchText')"></tr>
           </ng-template>
         </p-table>
       }
@@ -65,7 +65,7 @@
   </div>
 
   <p-drawer [visible]="openId() !== null" (visibleChange)="!$event && openId.set(null)" position="right" styleClass="user-drawer"
-    header="Gérer le compte">
+    [header]="tx('us.manage')">
     @if (openId(); as id) {
       <app-user-detail [userId]="id" (changed)="users.reload()" />
     }

@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tCoordinator } from '../../coordinator.i18n';
 import { TableModule } from 'primeng/table';
 import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
@@ -27,20 +29,21 @@ type Tile = { key: keyof ImpactTotals; label: string; icon: IconName; tone: stri
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportsComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(ReportsService);
   protected readonly state = signal<'loading' | 'ready' | 'error' | 'denied'>('loading');
   protected readonly report = signal<ImpactReport | null>(null);
   protected readonly days = signal(30);
-  protected readonly periods = PERIODS.map((p) => ({ label: p.label, value: p.days }));
+  protected readonly periods = PERIODS.map((p) => ({ get label() { return p.label; }, value: p.days }));
   protected readonly categoryLabel = categoryLabel;
 
   protected readonly tiles: Tile[] = [
-    { key: 'kg_recuperati_totali', label: 'Collectés', icon: 'food-collection', tone: 'green', unit: 'kg' },
-    { key: 'kg_distribuiti', label: 'Distribués', icon: 'distribution', tone: 'yellow', unit: 'kg' },
-    { key: 'pasti_equivalenti_distribuiti', label: 'Repas équivalents', icon: 'meals', tone: 'yellow', unit: '' },
-    { key: 'famiglie_beneficiarie_attive', label: 'Foyers aidés', icon: 'families', tone: 'green', unit: '' },
-    { key: 'ore_volontariato_completate', label: 'Heures de bénévolat', icon: 'volunteers', tone: 'green', unit: 'h' },
-    { key: 'co2_evitata_kg', label: 'CO2e évité', icon: 'environment', tone: 'yellow', unit: 'kg' },
+    { key: 'kg_recuperati_totali', get label() { return tCoordinator('rp.tileCollected'); }, icon: 'food-collection', tone: 'green', unit: 'kg' },
+    { key: 'kg_distribuiti', get label() { return tCoordinator('rp.tileGiven'); }, icon: 'distribution', tone: 'yellow', unit: 'kg' },
+    { key: 'pasti_equivalenti_distribuiti', get label() { return tCoordinator('db.cardMeals'); }, icon: 'meals', tone: 'yellow', unit: '' },
+    { key: 'famiglie_beneficiarie_attive', get label() { return tCoordinator('ds.householdsHelped'); }, icon: 'families', tone: 'green', unit: '' },
+    { key: 'ore_volontariato_completate', get label() { return tCoordinator('db.cardHours'); }, icon: 'volunteers', tone: 'green', unit: 'h' },
+    { key: 'co2_evitata_kg', get label() { return tCoordinator('rp.tileCo2'); }, icon: 'environment', tone: 'yellow', unit: 'kg' },
   ];
   protected readonly share = computed(() => {
     const k = this.report()?.kpi_impatto;
@@ -73,12 +76,12 @@ export class ReportsComponent {
   }
 
   protected value(v: number, unit: Tile['unit']) {
-    const n = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v);
+    const n = new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v);
     return unit ? `${n} ${unit}` : n;
   }
 
   protected date(d: string) {
-    return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d + 'T12:00:00'));
+    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d + 'T12:00:00'));
   }
 
   protected download(r: ImpactReport) {

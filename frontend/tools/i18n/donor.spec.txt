@@ -1,0 +1,316 @@
+# feature: donor
+@ data-access/impact.ts
+R   'Prodotti da Forno': 'Pain & boulangerie',
+  'Latticini e Formaggi': 'Produits laitiers',
+  'Frutta e Verdura': 'Fruits & légumes',
+  'Scatolame e Legumi': 'Conserves & légumineuses',
+  'Pasta e Cereali': 'Pâtes & céréales',
+  'Beni Prima Necessità (Igiene)': 'Hygiène',
+  'Prodotti Infanzia': 'Enfance', >>>   get 'Prodotti da Forno'() { return TX('cat.bakery'); },
+  get 'Latticini e Formaggi'() { return TX('cat.dairy'); },
+  get 'Frutta e Verdura'() { return TX('cat.fruit'); },
+  get 'Scatolame e Legumi'() { return TX('cat.tins'); },
+  get 'Pasta e Cereali'() { return TX('cat.pasta'); },
+  get 'Beni Prima Necessità (Igiene)'() { return TX('cat.hygiene'); },
+  get 'Prodotti Infanzia'() { return TX('cat.baby'); },
+K cat.bakery | Pain & boulangerie | Pane e prodotti da forno | Bread & bakery
+K cat.dairy | Produits laitiers | Latticini | Dairy
+K cat.fruit | Fruits & légumes | Frutta e verdura | Fruit & vegetables
+K cat.tins | Conserves & légumineuses | Scatolame e legumi | Tins & pulses
+K cat.pasta | Pâtes & céréales | Pasta e cereali | Pasta & cereals
+K cat.hygiene | Hygiène | Igiene | Hygiene
+K cat.baby | Enfance | Infanzia | Baby
+R   { title: 'Premier don', text: 'Votre première offre est enregistrée.', donations: 1, months: 1 },
+  { title: 'Donateur engagé', text: 'Au moins 5 dons sur 2 mois différents.', donations: 5, months: 2 },
+  { title: 'Donateur fidèle', text: 'Des dons sur au moins 6 mois différents.', donations: 10, months: 6 },
+  { title: 'Pilier solidaire', text: 'Des dons sur au moins 12 mois différents.', donations: 20, months: 12 }, >>>   { get title() { return TX('bd.t1'); }, get text() { return TX('bd.x1'); }, donations: 1, months: 1 },
+  { get title() { return TX('bd.t2'); }, get text() { return TX('bd.x2'); }, donations: 5, months: 2 },
+  { get title() { return TX('bd.t3'); }, get text() { return TX('bd.x3'); }, donations: 10, months: 6 },
+  { get title() { return TX('bd.t4'); }, get text() { return TX('bd.x4'); }, donations: 20, months: 12 },
+K bd.t1 | Premier don | Prima donazione | First donation
+K bd.x1 | Votre première offre est enregistrée. | La tua prima offerta è registrata. | Your first offer is recorded.
+K bd.t2 | Donateur engagé | Donatore impegnato | Committed donor
+K bd.x2 | Au moins 5 dons sur 2 mois différents. | Almeno 5 donazioni in 2 mesi diversi. | At least 5 donations over 2 different months.
+K bd.t3 | Donateur fidèle | Donatore fedele | Loyal donor
+K bd.x3 | Des dons sur au moins 6 mois différents. | Donazioni in almeno 6 mesi diversi. | Donations over at least 6 different months.
+K bd.t4 | Pilier solidaire | Pilastro solidale | Solidarity pillar
+K bd.x4 | Des dons sur au moins 12 mois différents. | Donazioni in almeno 12 mesi diversi. | Donations over at least 12 different months.
+S im.others | Autres | Altre | Others
+@ data-access/journey.logic.ts
+S jr.aPoint | un point de retrait | un punto di ritiro | a pickup point
+R title: 'Don proposé', body: `Vous avez proposé ${what}.`, >>> title: TX('jr.offered'), body: TX('jr.offeredBody', { what }),
+K jr.offered | Don proposé | Donazione proposta | Donation offered
+K jr.offeredBody | Vous avez proposé {what}. | Hai proposto {what}. | You offered {what}.
+S jr.accepted | Don accepté | Donazione accettata | Donation accepted
+S jr.acceptedTodo | Un coordinateur va examiner votre offre. | Un coordinatore esaminerà la tua offerta. | A coordinator will review your offer.
+S jr.acceptedDone | Un coordinateur a validé votre offre. Merci ! | Un coordinatore ha convalidato la tua offerta. Grazie! | A coordinator approved your offer. Thank you!
+S jr.point | Point de dépôt choisi | Punto di consegna scelto | Drop-off point chosen
+S jr.pointTodo | Le point de dépôt sera choisi selon les besoins du quartier. | Il punto di consegna sarà scelto secondo i bisogni del quartiere. | The drop-off point will be chosen by the district’s needs.
+R `Votre don est attendu à ${point}.` >>> TX('jr.pointDone', { point })
+K jr.pointDone | Votre don est attendu à {point}. | La tua donazione è attesa a {point}. | Your donation is expected at {point}.
+S jr.stock | Arrivé en stock | Arrivata in magazzino | Arrived in stock
+S jr.stockTodo | Le don sera stocké au point de retrait. | La donazione sarà immagazzinata al punto di ritiro. | The donation will be stored at the pickup point.
+R `Votre don est stocké à ${point}, prêt à être distribué.` >>> TX('jr.stockDone', { point })
+K jr.stockDone | Votre don est stocké à {point}, prêt à être distribué. | La tua donazione è in magazzino a {point}, pronta per la distribuzione. | Your donation is stored at {point}, ready to be given out.
+S jr.partial | Distribution en cours | Distribuzione in corso | Distribution in progress
+S jr.given | Remis aux familles | Consegnata alle famiglie | Given to families
+R `${kg(i.kg_distribuiti)} déjà remis à ${i.famiglie} famille${i.famiglie > 1 ? 's' : ''} · ${kg(i.kg_in_stock)} encore en stock.` >>> TX('jr.partialBody', { given: kg(i.kg_distribuiti), n: i.famiglie, stock: kg(i.kg_in_stock) })
+K jr.partialBody | {given} déjà remis à {n} familles · {stock} encore en stock. | {given} già consegnati a {n} famiglie · {stock} ancora in magazzino. | {given} already given to {n} families · {stock} still in stock.
+K jr.partialBody1 | {given} déjà remis à 1 famille · {stock} encore en stock. | {given} già consegnati a 1 famiglia · {stock} ancora in magazzino. | {given} already given to 1 family · {stock} still in stock.
+S jr.givenTodo | Les familles accompagnées par le point recevront votre don. | Le famiglie seguite dal punto riceveranno la tua donazione. | The families supported by the point will receive your donation.
+R `Tout votre don a été remis à ${i.famiglie} famille${i.famiglie > 1 ? 's' : ''} (${i.persone} personnes).` >>> TX('jr.givenDone', { n: i.famiglie, people: i.persone })
+K jr.givenDone | Tout votre don a été remis à {n} familles ({people} personnes). | Tutta la tua donazione è stata consegnata a {n} famiglie ({people} persone). | All your donation was given to {n} families ({people} people).
+K jr.givenDone1 | Tout votre don a été remis à 1 famille ({people} personnes). | Tutta la tua donazione è stata consegnata a 1 famiglia ({people} persone). | All your donation was given to 1 family ({people} people).
+S jr.refused | Offre non retenue | Offerta non accolta | Offer not taken
+R body: `Un coordinateur n’a pas pu accepter votre offre${why ? ' : ' + why : ''}. Merci pour votre générosité.` }; >>> body: why ? TX('jr.refusedWhy', { why }) : TX('jr.refusedBody') };
+K jr.refusedWhy | Un coordinateur n’a pas pu accepter votre offre : {why}. Merci pour votre générosité. | Un coordinatore non ha potuto accettare la tua offerta: {why}. Grazie per la tua generosità. | A coordinator could not accept your offer: {why}. Thank you for your generosity.
+K jr.refusedBody | Un coordinateur n’a pas pu accepter votre offre. Merci pour votre générosité. | Un coordinatore non ha potuto accettare la tua offerta. Grazie per la tua generosità. | A coordinator could not accept your offer. Thank you for your generosity.
+S jr.expired | Don expiré | Donazione scaduta | Donation expired
+S jr.expiredBody | La date de péremption est passée avant la collecte. Merci pour votre générosité. | La data di scadenza è passata prima del ritiro. Grazie per la tua generosità. | The expiry date passed before pickup. Thank you for your generosity.
+R const who = d.persone ? `Foyer de ${d.persone} personne${d.persone > 1 ? 's' : ''}` : 'Un foyer'; >>> const who = d.persone ? TX('jr.household', { n: d.persone }) : TX('jr.aHousehold');
+K jr.household | Foyer de {n} personnes | Nucleo di {n} persone | Household of {n} people
+K jr.household1 | Foyer d’une personne | Nucleo di una persona | One-person household
+K jr.aHousehold | Un foyer | Un nucleo | A household
+@ pages/dashboard/dashboard.component.html
+R <h1>Bienvenue, {{ user()?.name }} !</h1> >>> <h1>{{ TX('db.welcome', { name: user()?.name ?? '' }) }}</h1>
+K db.welcome | Bienvenue, {name} ! | Benvenuto, {name}! | Welcome, {name}!
+R <p>Merci de faire partie de Buby Solidale.<br />Chaque don compte pour notre communauté.</p> >>> <p>{{ TX('db.thanks') }}<br />{{ TX('db.counts') }}</p>
+K db.thanks | Merci de faire partie de Buby Solidale. | Grazie di far parte di Buby Solidale. | Thank you for being part of Buby Solidale.
+K db.counts | Chaque don compte pour notre communauté. | Ogni donazione conta per la nostra comunità. | Every donation counts for our community.
+T db.loading | Chargement de votre bilan… | Caricamento del tuo riepilogo… | Loading your summary…
+T db.error | Impossible de charger votre bilan. | Impossibile caricare il tuo riepilogo. | Could not load your summary.
+T common.retry | Réessayer | Riprova | Try again
+T db.denied | Votre compte ne peut pas consulter le bilan des dons. | Il tuo account non può consultare il riepilogo delle donazioni. | Your account cannot view the donation summary.
+A aria-label db.contrib | Vos contributions | I tuoi contributi | Your contributions
+T db.donate | Faire un don | Fai una donazione | Make a donation
+T db.share | Partagez des aliments ou des produits essentiels. | Condividi alimenti o prodotti essenziali. | Share food or essential products.
+T db.offer | Proposer un don → | Proponi una donazione → | Offer a donation →
+T db.impact | Votre impact | Il tuo impatto | Your impact
+A aria-label db.chartPeriod | Période du graphique | Periodo del grafico | Chart period
+T db.m3 | 3 derniers mois | Ultimi 3 mesi | Last 3 months
+T db.m6 | 6 derniers mois | Ultimi 6 mesi | Last 6 months
+T db.m12 | 12 derniers mois | Ultimi 12 mesi | Last 12 months
+T db.over | Vos dons proposés au fil des mois | Le tue donazioni proposte nel tempo | Your offered donations over the months
+R <strong>{{ trend().total }}</strong> dons sur la période >>> <strong>{{ trend().total }}</strong> {{ TX('db.inPeriod') }}
+K db.inPeriod | dons sur la période | donazioni nel periodo | donations in the period
+R <small>{{ trend().change }} % sur la période précédente</small> >>> <small>{{ TX('db.vsPrev', { pct: trend().change }) }}</small>
+K db.vsPrev | {pct} % sur la période précédente | {pct} % rispetto al periodo precedente | {pct} % vs the previous period
+T db.recent | Dons récents | Donazioni recenti | Recent donations
+S db.seeAll | Voir tout → | Vedi tutto → | See all →
+T md.date | Date | Data | Date
+T db.colDesc | Description | Descrizione | Description
+T md.quantity | Quantité | Quantità | Quantity
+T md.status | Statut | Stato | Status
+A title db.none | Aucun don pour l’instant | Ancora nessuna donazione | No donation yet
+A text db.noneText | Votre premier don apparaîtra ici après son enregistrement. | La tua prima donazione apparirà qui dopo la registrazione. | Your first donation will appear here once recorded.
+T db.needs | Besoins actuels | Bisogni attuali | Current needs
+S db.less | Réduire | Riduci | Show less
+T db.below | Stocks sous le seuil minimum | Scorte sotto la soglia minima | Stock below the minimum threshold
+T db.noNeeds | Aucun besoin de réapprovisionnement signalé. | Nessun bisogno di rifornimento segnalato. | No restocking need reported.
+@ pages/dashboard/dashboard.component.ts
+R     IN_ATTESA: 'En attente',
+    ACCETTATA: 'Accepté',
+    RITIRATA_STOCCATA: 'Collecté',
+    DISTRIBUITA: 'Distribué',
+    RIFIUTATA: 'Refusé',
+    SCADUTA: 'Expiré', >>>     get IN_ATTESA() { return TX('ss.waiting'); },
+    get ACCETTATA() { return TX('ss.accepted'); },
+    get RITIRATA_STOCCATA() { return TX('ss.collected'); },
+    get DISTRIBUITA() { return TX('ss.given'); },
+    get RIFIUTATA() { return TX('ss.refused'); },
+    get SCADUTA() { return TX('ss.expired'); },
+K ss.waiting | En attente | In attesa | Pending
+K ss.accepted | Accepté | Accettata | Accepted
+K ss.collected | Collecté | Ritirata | Collected
+K ss.given | Distribué | Distribuita | Given out
+K ss.refused | Refusé | Rifiutata | Refused
+K ss.expired | Expiré | Scaduta | Expired
+S db.cOffered | Dons proposés | Donazioni proposte | Donations offered
+S db.cProducts | Produits proposés | Prodotti proposti | Products offered
+S db.cAccepted | Dons acceptés ou collectés | Donazioni accettate o ritirate | Donations accepted or collected
+S db.cGiven | Dons distribués | Donazioni distribuite | Donations given out
+@ pages/donation-journey/donation-journey.component.html
+T jr.back | ← Mes dons | ← Le mie donazioni | ← My donations
+T jr.missing | Ce don est introuvable ou ne vous appartient pas. | Questa donazione non esiste o non ti appartiene. | This donation cannot be found or is not yours.
+T jr.error | Impossible de charger le suivi de ce don. | Impossibile caricare il tracciamento di questa donazione. | Could not load this donation’s tracking.
+T common.retry | Réessayer | Riprova | Try again
+R <p class="eyebrow">Suivi du don nº {{ j.id_donazione }}</p> >>> <p class="eyebrow">{{ TX('jr.tracking', { n: j.id_donazione }) }}</p>
+K jr.tracking | Suivi du don nº {n} | Tracciamento della donazione n. {n} | Tracking donation no. {n}
+A aria-label jr.impact | Ce que votre don a permis | Cosa ha reso possibile la tua donazione | What your donation made possible
+T jr.toFamilies | remis aux familles | consegnati alle famiglie | given to families
+R <span>famille{{ j.impatto.famiglie > 1 ? 's' : '' }} aidée{{ j.impatto.famiglie > 1 ? 's' : '' }}</span> >>> <span>{{ TX('jr.familiesHelped') }}</span>
+K jr.familiesHelped | familles aidées | famiglie aiutate | families helped
+R <span>personne{{ j.impatto.persone > 1 ? 's' : '' }} nourrie{{ j.impatto.persone > 1 ? 's' : '' }}</span> >>> <span>{{ TX('jr.peopleFed') }}</span>
+K jr.peopleFed | personnes nourries | persone nutrite | people fed
+T jr.meals | repas équivalents | pasti equivalenti | equivalent meals
+A aria-label jr.steps | Étapes du don | Fasi della donazione | Donation steps
+R {{ s.state === 'current' ? 'En cours' : 'À venir' }} >>> {{ s.state === 'current' ? TX('jr.now') : TX('jr.later') }}
+K jr.now | En cours | In corso | In progress
+K jr.later | À venir | Da venire | Upcoming
+R {{ s.state === 'done' ? '(terminé)' : s.state === 'current' ? '(en cours)' : '(à venir)' }} >>> {{ s.state === 'done' ? TX('jr.doneP') : s.state === 'current' ? TX('jr.nowP') : TX('jr.laterP') }}
+K jr.doneP | (terminé) | (completato) | (done)
+K jr.nowP | (en cours) | (in corso) | (in progress)
+K jr.laterP | (à venir) | (da venire) | (upcoming)
+R <li>Péremption : {{ day(j.data_scadenza) }}</li> >>> <li>{{ TX('jr.expiry', { day: day(j.data_scadenza) }) }}</li>
+K jr.expiry | Péremption : {day} | Scadenza: {day} | Expiry: {day}
+R Voir les {{ hidden() }} autres remises >>> {{ TX('jr.more', { n: hidden() }) }}
+K jr.more | Voir les {n} autres remises | Vedi le altre {n} consegne | See the {n} other handovers
+T jr.anon | Les foyers restent anonymes. Les denrées sortent du stock dans l’ordre d’arrivée. | I nuclei restano anonimi. Gli alimenti escono dal magazzino in ordine di arrivo. | Households stay anonymous. Food leaves stock in order of arrival.
+@ pages/impact/impact.component.html
+A title im.title | Mon impact | Il mio impatto | My impact
+A description im.description | Découvrez la différence que vos dons font dans notre communauté. | Scopri la differenza che le tue donazioni fanno nella nostra comunità. | See the difference your donations make in our community.
+A aria-label common.loading | Chargement | Caricamento | Loading
+T im.error | Impossible de charger votre impact. | Impossibile caricare il tuo impatto. | Could not load your impact.
+T common.retry | Réessayer | Riprova | Try again
+T im.denied | Votre compte ne peut pas consulter cet impact. | Il tuo account non può consultare questo impatto. | Your account cannot view this impact.
+R aria-label="Chiffres clés sur {{ periodLabel() }}" >>> [attr.aria-label]="TX('im.kpis', { period: periodLabel() })"
+K im.kpis | Chiffres clés sur {period} | Cifre chiave su {period} | Key figures over {period}
+R pTooltip="Par rapport aux {{ months() }} mois précédents" >>> [pTooltip]="TX('im.vsPrev', { n: months() })"
+K im.vsPrev | Par rapport aux {n} mois précédents | Rispetto ai {n} mesi precedenti | Compared with the previous {n} months
+T im.overTime | Votre contribution dans le temps | Il tuo contributo nel tempo | Your contribution over time
+T im.perMonth | Nourriture donnée par mois (kg) | Cibo donato per mese (kg) | Food given per month (kg)
+A ariaLabel im.period | Période | Periodo | Period
+R [attr.aria-label]="'Nourriture donnée par mois : ' + d.totalKg + ' kg au total'" >>> [attr.aria-label]="TX('im.chartAria', { kg: d.totalKg })"
+K im.chartAria | Nourriture donnée par mois : {kg} kg au total | Cibo donato per mese: {kg} kg in totale | Food given per month: {kg} kg in total
+T im.none | Aucun don sur cette période. | Nessuna donazione in questo periodo. | No donation in this period.
+T db.donate | Faire un don | Fai una donazione | Make a donation
+T im.byCat | Dons par catégorie | Donazioni per categoria | Donations by category
+R <p>Sur les {{ periodLabel() }}</p> >>> <p>{{ TX('im.over', { period: periodLabel() }) }}</p>
+K im.over | Sur les {period} | Negli {period} | Over the {period}
+T im.total | Total | Totale | Total
+T im.catsLater | Vos catégories apparaîtront après votre premier don. | Le tue categorie appariranno dopo la prima donazione. | Your categories will appear after your first donation.
+T im.env | Impact environnemental | Impatto ambientale | Environmental impact
+T im.planet | Vos dons protègent aussi la planète. | Le tue donazioni proteggono anche il pianeta. | Your donations also protect the planet.
+T im.avoided | Émissions évitées | Emissioni evitate | Emissions avoided
+R pTooltip="Estimation : {{ factors.co2PerKg }} kg CO₂e par kg de nourriture sauvée (FAO, 2013)." [attr.aria-label]="'Méthode de calcul'" >>> [pTooltip]="TX('im.co2Tip', { n: factors.co2PerKg })" [attr.aria-label]="TX('im.method')"
+K im.co2Tip | Estimation : {n} kg CO₂e par kg de nourriture sauvée (FAO, 2013). | Stima: {n} kg CO₂e per kg di cibo salvato (FAO, 2013). | Estimate: {n} kg CO₂e per kg of food saved (FAO, 2013).
+K im.method | Méthode de calcul | Metodo di calcolo | Calculation method
+T im.saved | Nourriture sauvée du gaspillage | Cibo salvato dallo spreco | Food saved from waste
+T im.solidarity | Impact solidaire | Impatto solidale | Solidarity impact
+T im.made | Ce que votre générosité a permis. | Ciò che la tua generosità ha reso possibile. | What your generosity made possible.
+T jr.mealsCap | Repas équivalents | Pasti equivalenti | Equivalent meals
+R pTooltip="Estimation : {{ factors.mealsPerKg }} repas par kg distribué." [attr.aria-label]="'Méthode de calcul'" >>> [pTooltip]="TX('im.mealsTip', { n: factors.mealsPerKg })" [attr.aria-label]="TX('im.method')"
+K im.mealsTip | Estimation : {n} repas par kg distribué. | Stima: {n} pasti per kg distribuito. | Estimate: {n} meals per kg given out.
+R Point{{ d.points > 1 ? 's' : '' }} de retrait approvisionné{{ d.points > 1 ? 's' : '' }} >>> {{ TX('im.points') }}
+K im.points | Points de retrait approvisionnés | Punti di ritiro riforniti | Pickup points supplied
+T im.badge | Votre badge donateur | Il tuo badge di donatore | Your donor badge
+T im.badgeLead | Un petit merci pour votre engagement. | Un piccolo grazie per il tuo impegno. | A small thank-you for your commitment.
+S im.soon | Bientôt votre premier badge | Presto il tuo primo badge | Your first badge soon
+S im.firstToGet | Faites votre premier don pour l’obtenir. | Fai la tua prima donazione per ottenerlo. | Make your first donation to get it.
+R <span>Prochain badge : <b>{{ next.title }}</b></span> >>> <span>{{ TX('im.next') }} <b>{{ next.title }}</b></span>
+K im.next | Prochain badge : | Prossimo badge: | Next badge:
+R [attr.aria-label]="d.badge.progress + ' % vers ' + next.title" >>> [attr.aria-label]="TX('im.toward', { pct: d.badge.progress, badge: next.title })"
+K im.toward | {pct} % vers {badge} | {pct} % verso {badge} | {pct} % toward {badge}
+R Encore {{ next.donations - d.badge.donations }} don{{ next.donations - d.badge.donations > 1 ? 's' : '' }} >>> {{ TX('im.moreDonations', { n: next.donations - d.badge.donations }) }}
+K im.moreDonations | Encore {n} don(s) | Ancora {n} donazioni | {n} more donation(s)
+R {{ d.badge.activeMonths }}/{{ next.months }} mois actifs >>> {{ TX('im.activeMonths', { n: d.badge.activeMonths, of: next.months }) }}
+K im.activeMonths | {n}/{of} mois actifs | {n}/{of} mesi attivi | {n}/{of} active months
+@ pages/impact/impact.component.ts
+L db.m3 | 3 derniers mois | Ultimi 3 mesi | Last 3 months
+L db.m6 | 6 derniers mois | Ultimi 6 mesi | Last 6 months
+L db.m12 | 12 derniers mois | Ultimi 12 mesi | Last 12 months
+L im.donated | Nourriture donnée | Cibo donato | Food given
+L db.cGiven | Dons distribués | Donazioni distribuite | Donations given out
+R label: 'Gaspillage évité', unit: 'kg', icon: 'sustainability', hint: 'Quantité collectée ou distribuée : elle ne sera plus jetée.' }, >>> get label() { return TX('im.wasteAvoided'); }, unit: 'kg', icon: 'sustainability', get hint() { return TX('im.wasteHint'); } },
+K im.wasteAvoided | Gaspillage évité | Spreco evitato | Waste avoided
+K im.wasteHint | Quantité collectée ou distribuée : elle ne sera plus jetée. | Quantità ritirata o distribuita: non sarà più buttata. | Quantity collected or given out: it will no longer be thrown away.
+L jr.mealsCap | Repas équivalents | Pasti equivalenti | Equivalent meals
+R       hint: `Estimation : ${IMPACT_FACTORS.mealsPerKg} repas par kg distribué.`, >>>       get hint() { return TX('im.mealsTip', { n: IMPACT_FACTORS.mealsPerKg }); },
+@ pages/my-donations/my-donations.component.html
+A title md.title | Mes dons | Le mie donazioni | My donations
+A description md.lead | Suivez et gérez toutes vos propositions de don. | Segui e gestisci tutte le tue proposte di donazione. | Follow and manage all your donation offers.
+T md.offer | Proposer un don | Proponi una donazione | Offer a donation
+A aria-label common.loading | Chargement | Caricamento | Loading
+T md.error | Impossible de charger votre historique de dons. | Impossibile caricare lo storico delle donazioni. | Could not load your donation history.
+T common.retry | Réessayer | Riprova | Try again
+T md.denied | Votre compte ne peut pas consulter cet historique. | Il tuo account non può consultare questo storico. | Your account cannot view this history.
+A aria-label md.summary | Bilan de vos dons | Riepilogo delle tue donazioni | Summary of your donations
+T db.cOffered | Dons proposés | Donazioni proposte | Donations offered
+T md.qty | Quantité offerte | Quantità offerta | Quantity offered
+T md.active | En cours de traitement | In lavorazione | Being handled
+R <span>Distribués · {{ stats().distributedKg }} kg</span> >>> <span>{{ TX('md.given', { kg: stats().distributedKg }) }}</span>
+K md.given | Distribués · {kg} kg | Distribuite · {kg} kg | Given out · {kg} kg
+R [pTooltip]="stats().share + ' % de vos dons ont été distribués'" >>> [pTooltip]="TX('md.shareTip', { pct: stats().share })"
+K md.shareTip | {pct} % de vos dons ont été distribués | {pct} % delle tue donazioni sono state distribuite | {pct} % of your donations were given out
+R [attr.aria-label]="stats().share + ' % distribués'" >>> [attr.aria-label]="TX('md.shareAria', { pct: stats().share })"
+K md.shareAria | {pct} % distribués | {pct} % distribuite | {pct} % given out
+A aria-label md.filter | Filtrer les dons | Filtra le donazioni | Filter donations
+T md.statusLabel | Statut des dons | Stato delle donazioni | Donation status
+A aria-label md.search | Rechercher un don | Cerca una donazione | Search for a donation
+A placeholder md.searchPh | Rechercher un produit, une catégorie, un numéro… | Cerca un prodotto, una categoria, un numero… | Search for a product, category, number…
+A ariaLabel im.period | Période | Periodo | Period
+A placeholder md.allCats | Toutes les catégories | Tutte le categorie | All categories
+A ariaLabel md.category | Catégorie | Categoria | Category
+A placeholder md.allPoints | Tous les points | Tutti i punti | All points
+A ariaLabel md.point | Point de retrait | Punto di ritiro | Pickup point
+A ariaLabel md.sort | Trier | Ordina | Sort
+R {{ filtered().length }} don{{ filtered().length > 1 ? 's' : '' }} trouvé{{ filtered().length > 1 ? 's' : '' }} >>> {{ TX('md.found', { n: filtered().length }) }}
+K md.found | {n} don(s) trouvé(s) | {n} donazioni trovate | {n} donation(s) found
+T md.clear | Effacer les filtres | Cancella i filtri | Clear the filters
+A currentPageReportTemplate md.page | {first}–{last} sur {totalRecords} dons | {first}–{last} di {totalRecords} donazioni | {first}–{last} of {totalRecords} donations
+T md.offeredOn | Proposé le | Proposta il | Offered on
+T md.quantity | Quantité | Quantità | Quantity
+T md.expiry | Péremption | Scadenza | Expiry
+R [attr.aria-label]="'Voir le détail du don nº ' + o.id_donazione" >>> [attr.aria-label]="TX('md.detailAria', { n: o.id_donazione })"
+K md.detailAria | Voir le détail du don nº {n} | Vedi il dettaglio della donazione n. {n} | See details of donation no. {n}
+T md.details | Détails | Dettagli | Details
+S md.noMatch | Aucun don ne correspond à vos filtres | Nessuna donazione corrisponde ai filtri | No donation matches your filters
+S md.noneYet | Aucun don enregistré pour le moment | Nessuna donazione registrata per ora | No donation recorded yet
+S md.editFilters | Modifiez ou effacez les filtres pour revoir tous vos dons. | Modifica o cancella i filtri per rivedere tutte le donazioni. | Change or clear the filters to see all your donations again.
+S md.appear | Vos propositions apparaîtront ici dès leur envoi. | Le tue proposte appariranno qui appena inviate. | Your offers will appear here as soon as they are sent.
+T md.first | Proposer mon premier don | Proponi la mia prima donazione | Offer my first donation
+S md.detailTitle | Détail du don | Dettaglio della donazione | Donation details
+T md.pending | Un coordinateur va examiner votre offre et organiser la collecte. | Un coordinatore esaminerà la tua offerta e organizzerà il ritiro. | A coordinator will review your offer and arrange pickup.
+R Offre non retenue : {{ refusal(o) }}<br />Merci pour votre générosité. >>> {{ TX('md.refused', { why: refusal(o) }) }}<br />{{ TX('md.thanks') }}
+K md.refused | Offre non retenue : {why} | Offerta non accolta: {why} | Offer not taken: {why}
+K md.thanks | Merci pour votre générosité. | Grazie per la tua generosità. | Thank you for your generosity.
+T md.expired | La date de péremption est passée avant la collecte. | La data di scadenza è passata prima del ritiro. | The expiry date passed before pickup.
+T md.number | Numéro de don | Numero di donazione | Donation number
+T md.storage | Conservation | Conservazione | Storage
+T md.track | Suivi du don | Tracciamento della donazione | Donation tracking
+T md.follow | Suivre jusqu’aux familles → | Segui fino alle famiglie → | Follow it to the families →
+S jr.later | À venir | Da venire | Upcoming
+@ pages/my-donations/my-donations.component.ts
+R   { code: 'IN_ATTESA', label: 'Offre envoyée', hint: 'Votre proposition est enregistrée.' },
+  { code: 'ACCETTATA', label: 'Acceptée', hint: 'Un coordinateur a validé le don.' },
+  { code: 'RITIRATA_STOCCATA', label: 'Collectée et stockée', hint: 'Le don est arrivé au point de retrait.' },
+  { code: 'DISTRIBUITA', label: 'Distribuée', hint: 'Le don a été remis aux familles.' }, >>>   { code: 'IN_ATTESA', get label() { return TX('md.s1'); }, get hint() { return TX('md.h1'); } },
+  { code: 'ACCETTATA', get label() { return TX('md.s2'); }, get hint() { return TX('md.h2'); } },
+  { code: 'RITIRATA_STOCCATA', get label() { return TX('md.s3'); }, get hint() { return TX('md.h3'); } },
+  { code: 'DISTRIBUITA', get label() { return TX('md.s4'); }, get hint() { return TX('md.h4'); } },
+K md.s1 | Offre envoyée | Offerta inviata | Offer sent
+K md.h1 | Votre proposition est enregistrée. | La tua proposta è registrata. | Your offer is recorded.
+K md.s2 | Acceptée | Accettata | Accepted
+K md.h2 | Un coordinateur a validé le don. | Un coordinatore ha convalidato la donazione. | A coordinator approved the donation.
+K md.s3 | Collectée et stockée | Ritirata e immagazzinata | Collected and stored
+K md.h3 | Le don est arrivé au point de retrait. | La donazione è arrivata al punto di ritiro. | The donation reached the pickup point.
+K md.s4 | Distribuée | Distribuita | Given out
+K md.h4 | Le don a été remis aux familles. | La donazione è stata consegnata alle famiglie. | The donation was given to families.
+R     IN_ATTESA: { label: 'En attente', plural: 'En attente', >>>     IN_ATTESA: { get label() { return TX('ss.waiting'); }, get plural() { return TX('ss.waiting'); },
+R     ACCETTATA: { label: 'Accepté', plural: 'Acceptés', >>>     ACCETTATA: { get label() { return TX('ss.accepted'); }, get plural() { return TX('ss.acceptedP'); },
+K ss.acceptedP | Acceptés | Accettate | Accepted
+R     RITIRATA_STOCCATA: { label: 'Collecté', plural: 'Collectés', >>>     RITIRATA_STOCCATA: { get label() { return TX('ss.collected'); }, get plural() { return TX('ss.collectedP'); },
+K ss.collectedP | Collectés | Ritirate | Collected
+R     DISTRIBUITA: { label: 'Distribué', plural: 'Distribués', >>>     DISTRIBUITA: { get label() { return TX('ss.given'); }, get plural() { return TX('ss.givenP'); },
+K ss.givenP | Distribués | Distribuite | Given out
+R     RIFIUTATA: { label: 'Refusé', plural: 'Refusés', >>>     RIFIUTATA: { get label() { return TX('ss.refused'); }, get plural() { return TX('ss.refusedP'); },
+K ss.refusedP | Refusés | Rifiutate | Refused
+R     SCADUTA: { label: 'Expiré', plural: 'Expirés', >>>     SCADUTA: { get label() { return TX('ss.expired'); }, get plural() { return TX('ss.expiredP'); },
+K ss.expiredP | Expirés | Scadute | Expired
+L md.allPeriods | Toutes les périodes | Tutti i periodi | All periods
+L md.d7 | 7 derniers jours | Ultimi 7 giorni | Last 7 days
+L md.d30 | 30 derniers jours | Ultimi 30 giorni | Last 30 days
+L md.d90 | 90 derniers jours | Ultimi 90 giorni | Last 90 days
+L md.newest | Plus récents | Più recenti | Newest
+L md.oldest | Plus anciens | Meno recenti | Oldest
+L md.qtyDesc | Quantité décroissante | Quantità decrescente | Largest quantity
+L md.soonest | Péremption la plus proche | Scadenza più vicina | Soonest expiry
+S md.all | Tous | Tutte | All
+R 'Point de retrait nº ' + o.id_punto : 'Point non attribué' >>> TX('md.pointNo', { n: o.id_punto }) : TX('md.noPoint')
+K md.pointNo | Point de retrait nº {n} | Punto di ritiro n. {n} | Pickup point no. {n}
+K md.noPoint | Point non attribué | Punto non assegnato | No point assigned
+S md.datePassed | Date dépassée | Data superata | Date passed
+R { label: "Expire aujourd'hui", >>> { label: TX('md.expToday'),
+K md.expToday | Expire aujourd’hui | Scade oggi | Expires today
+R { label: `Expire dans ${d} j`, >>> { label: TX('md.expIn', { n: d }),
+K md.expIn | Expire dans {n} j | Scade tra {n} g | Expires in {n} d

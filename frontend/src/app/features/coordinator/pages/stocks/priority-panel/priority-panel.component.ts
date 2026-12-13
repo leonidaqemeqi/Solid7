@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
@@ -17,6 +19,7 @@ import { coverage, expiring, shortages } from '../../../data-access/stocks.logic
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityPanelComponent {
+  protected readonly tx = tCoordinator;
   readonly points = input.required<readonly PickupPoint[]>();
   protected readonly paths = accountPaths;
   protected readonly image = categoryImage;
@@ -26,6 +29,6 @@ export class PriorityPanelComponent {
   protected readonly shortages = computed(() => shortages(this.points()));
 
   protected kg(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' kg';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' kg';
   }
 }

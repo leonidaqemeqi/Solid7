@@ -1,0 +1,274 @@
+<main>
+  <app-page-header [title]="tx('title')" [description]="tx('description')"></app-page-header>
+
+  <div class="toolbar">
+    <p-selectbutton [options]="stateOptions()" optionValue="value" optionLabel="label" [allowEmpty]="false"
+      [ariaLabel]="tx('stateFilter')" [ngModel]="stateFilter()" (ngModelChange)="setState($event)" />
+    <p-select [options]="kindOptions()" optionLabel="label" optionValue="value" [placeholder]="tx('allKinds')" [showClear]="true"
+      [ariaLabel]="tx('kindFilter')" [ngModel]="kindFilter()" (ngModelChange)="setKind($event)" />
+    <span class="search">
+      <app-icon name="search" />
+      <input pInputText type="search" [placeholder]="tx('search')" [attr.aria-label]="tx('search')"
+        [ngModel]="query()" (keydown.enter)="search($any($event.target).value)" (search)="search($any($event.target).value)" />
+    </span>
+    <button pButton type="button" class="new" (click)="openDialog()"><app-icon name="plus" />{{ tx('newMessage') }}</button>
+  </div>
+
+  @switch (state()) {
+    @case ('error') {
+      <p-message severity="error" styleClass="notice">
+        <span>{{ tx('loadError') }}</span>
+        <button pButton size="small" severity="danger" [outlined]="true" (click)="load()">{{ tx('retry') }}</button>
+      </p-message>
+    }
+    @case ('denied') {
+      <p-message severity="warn" styleClass="notice">{{ tx('denied') }}</p-message>
+    }
+    @default {
+      <div class="layout">
+        <section class="list" [attr.aria-label]="tx('listLabel')" [attr.aria-busy]="state() === 'loading'">
+          @if (state() === 'loading' && !items().length) {
+            @for (i of [1, 2, 3, 4]; track i) { <p-skeleton height="6.5rem" borderRadius="1rem" /> }
+          } @else if (!items().length) {
+            <p class="empty">{{ tx('empty') }}</p>
+          } @else {
+            <ul>
+              @for (item of items(); track item.tipo + item.id) {
+                <li>
+                  <button type="button" class="item" [class.active]="isSelected(item)" [attr.aria-current]="isSelected(item)"
+                    (click)="open(item)">
+                    <span class="kind"><app-icon [name]="kindIcon[item.tipo]" /></span>
+                    <span class="body">
+                      <span class="top">
+                        <strong>{{ intentOf(item) ?? t('kind.' + item.tipo) }}</strong>
+                        <small>{{ dateTime(item.data) }}</small>
+                      </span>
+                      <small class="from">{{ t('kind.' + item.tipo) }} · {{ origin(item) }}</small>
+                      <span class="excerpt">{{ excerpt(item.testo, 120) }}</span>
+                      <span class="tags">
+                        <p-tag [severity]="stateSeverity(item.stato)" [value]="t('state.' + item.stato)" />
+                        @if (urgencyOf(item); as u) {
+                          <p-tag [severity]="urgencySeverity(u)" [value]="t('urgency.' + u)" />
+                        }
+                        @if (item.analisi?.esito === 'ERRORE') {
+                          <p-tag severity="danger" value="!" />
+                        } @else if (item.stato === 'DA_VALIDARE') {
+                          <span class="conf" [attr.data-tone]="tone(item.analisi?.confidenza)">AI {{ percent(item.analisi?.confidenza) }}</span>
+                        }
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="detail card" aria-live="polite">
+          @if (selected(); as s) {
+            <header>
+              <span class="kind big"><app-icon [name]="kindIcon[s.tipo]" /></span>
+              <div>
+                <h2>{{ t('kind.' + s.tipo) }} n. {{ s.id }}</h2>
+                <small>{{ origin(s) }} · {{ t('received', { date: dateTime(s.data) }) }}</small>
+                @if (s.origine.oggetto) { <p class="subject">{{ s.origine.oggetto }}</p> }
+              </div>
+              <p-tag [severity]="stateSeverity(s.stato)" [value]="t('state.' + s.stato)" />
+            </header>
+
+            @if (notice(); as n) {
+              <p-message [severity]="n.severity" styleClass="notice">{{ n.text }}</p-message>
+            }
+
+            <h3>{{ tx('text') }}</h3>
+            <blockquote>
+              @for (seg of segments(); track $index) {
+                @if (seg.masked) {
+                  <mark [title]="seg.text">{{ t('masked.' + seg.masked) }}</mark>
+                } @else {{{ seg.text }}}
+              }
+            </blockquote>
+            @if (maskedList()) { <p class="hint"><app-icon name="lock" />{{ t('maskedSummary', { list: maskedList() }) }}</p> }
+
+            @if (!s.analisi) {
+              <p-message severity="info" styleClass="notice">
+                <span>{{ tx('noAnalysis') }}</span>
+                <button pButton size="small" [outlined]="true" [disabled]="busy()" (click)="reanalyse()">{{ tx('reanalyse') }}</button>
+              </p-message>
+            } @else if (s.analisi.esito === 'ERRORE') {
+              <p-message severity="error" styleClass="notice">
+                <span>{{ t('analysisError', { error: s.analisi.errore ?? '' }) }}</span>
+                @if (s.stato === 'DA_VALIDARE') {
+                  <button pButton size="small" severity="danger" [outlined]="true" [disabled]="busy()" (click)="reanalyse()">{{ tx('reanalyse') }}</button>
+                }
+              </p-message>
+            } @else if (s.analisi?.proposta; as p) {
+              <div class="proposal-head">
+                <h3>{{ s.stato === 'APPROVATA' ? tx('validated') : tx('proposal') }}</h3>
+                <span class="conf" [attr.data-tone]="tone(p.confidenza)">{{ t('confidence', { value: percent(p.confidenza) }) }}</span>
+                <span class="meter" [attr.data-tone]="tone(p.confidenza)"><i [style.width.%]="p.confidenza * 100"></i></span>
+              </div>
+
+              @if (p.controlli.length && s.stato === 'DA_VALIDARE') {
+                <div class="checks">
+                  <strong>{{ tx('checksTitle') }}</strong>
+                  <ul>
+                    @for (c of p.controlli; track c) { <li [class.info]="c === 'DATI_PERSONALI_OSCURATI'">{{ t('check.' + c) }}</li> }
+                  </ul>
+                </div>
+              }
+
+              <div class="fields">
+                @for (f of fields(); track f) {
+                  <label class="field" [class.changed]="isChanged(f)">
+                    <span class="name">{{ t('field.' + f) }}
+                      @if (isChanged(f)) { <em>{{ tx('changed') }}</em> }
+                    </span>
+                    @if (!editable()) {
+                      <span class="ro">{{ display(f, value(f)) }}</span>
+                    } @else {
+                      @switch (f) {
+                        @case ('intento') {
+                          <p-select [options]="intentOptions()" optionLabel="label" optionValue="value" appendTo="body"
+                            [ngModel]="value(f)" (ngModelChange)="setField(f, $event)" [ariaLabel]="t('field.' + f)" />
+                        }
+                        @case ('urgenza') {
+                          <p-select [options]="urgencyOptions()" optionLabel="label" optionValue="value" appendTo="body"
+                            [ngModel]="value(f)" (ngModelChange)="setField(f, $event)" [ariaLabel]="t('field.' + f)" />
+                        }
+                        @case ('categorie') {
+                          <p-multiselect [options]="categoryOptions()" optionLabel="label" optionValue="value" display="chip" appendTo="body"
+                            [placeholder]="tx('none')" [ngModel]="value(f)" (ngModelChange)="setField(f, $event)" [ariaLabel]="t('field.' + f)" />
+                        }
+                        @case ('punti') {
+                          <p-multiselect [options]="pointOptions()" optionLabel="label" optionValue="value" display="chip" appendTo="body"
+                            [placeholder]="tx('none')" [ngModel]="value(f)" (ngModelChange)="setField(f, $event)" [ariaLabel]="t('field.' + f)" />
+                        }
+                        @case ('scadenza') {
+                          <input pInputText type="date" [ngModel]="dateInput(value(f))" (ngModelChange)="setField(f, $event || null)" />
+                        }
+                        @case ('data_turno') {
+                          <input pInputText type="date" [ngModel]="dateInput(value(f))" (ngModelChange)="setField(f, $event || null)" />
+                        }
+                        @case ('dalle') {
+                          <input pInputText type="time" [ngModel]="value(f)" (ngModelChange)="setField(f, $event || null)" />
+                        }
+                        @case ('alle') {
+                          <input pInputText type="time" [ngModel]="value(f)" (ngModelChange)="setField(f, $event || null)" />
+                        }
+                        @default {
+                          <p-inputnumber [ngModel]="value(f)" (ngModelChange)="setField(f, $event)" [min]="0" [maxFractionDigits]="1"
+                            [suffix]="f === 'kg_totale' ? ' kg' : ''" [ariaLabel]="t('field.' + f)" [showClear]="true" />
+                        }
+                      }
+                    }
+                  </label>
+                }
+              </div>
+              @if (pickup(s); as when) { <p class="hint"><app-icon name="calendar" />{{ when }}</p> }
+              @if (p.segnali.length) {
+                <p class="hint cues">{{ tx('cues') }}: @for (c of p.segnali; track $index) {<code>{{ c }}</code>}</p>
+              }
+
+              <div class="action">
+                <strong>{{ tx('action.title') }}</strong>
+                <span>{{ t('action.' + p.azione_proposta) }}</span>
+                <small>{{ tx('action.note') }}</small>
+                @if (target(); as link) {
+                  <a pButton size="small" [outlined]="true" [routerLink]="link">{{ tx('action.open') }}<app-icon name="arrow" /></a>
+                }
+              </div>
+              <p class="engine">{{ t('engine', { version: p.versione, date: dateTime(s.analisi?.analizzata_il ?? s.data) }) }}</p>
+            }
+
+            @if (s.stato === 'DA_VALIDARE') {
+              @if (rejecting()) {
+                <div class="reject">
+                  <label for="reason">{{ tx('reason') }}</label>
+                  <textarea pTextarea id="reason" rows="2" [placeholder]="tx('reasonPlaceholder')" maxlength="300"
+                    [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea>
+                  <div class="buttons">
+                    <button pButton type="button" severity="danger" [disabled]="busy() || reason().trim().length < 3" (click)="reject()">
+                      {{ tx('confirmReject') }}</button>
+                    <button pButton type="button" [text]="true" (click)="rejecting.set(false)">{{ tx('cancel') }}</button>
+                  </div>
+                </div>
+              } @else {
+                <div class="buttons">
+                  <button pButton type="button" [disabled]="busy() || !editable()" (click)="approve()">
+                    <app-icon name="check" />
+                    {{ changeCount() ? t('approveWithChanges', { n: changeCount() }) : tx('approve') }}
+                  </button>
+                  <button pButton type="button" severity="danger" [outlined]="true" [disabled]="busy()" (click)="rejecting.set(true)">
+                    <app-icon name="close" />{{ tx('reject') }}</button>
+                  @if (s.analisi?.esito === 'OK') {
+                    <button pButton type="button" [text]="true" [disabled]="busy()" (click)="reanalyse()">{{ tx('reanalyse') }}</button>
+                  }
+                </div>
+              }
+            }
+
+            @if (s.revisioni?.length) {
+              <h3><app-icon name="history" />{{ tx('history') }}</h3>
+              <ul class="history">
+                @for (r of s.revisioni; track $index) {
+                  <li>
+                    <strong>{{ t('historyItem', { decision: t('state.' + r.decisione), who: r.revisore, date: dateTime(r.revisionata_il) }) }}</strong>
+                    @for (line of historyChanges(r.correzioni); track $index) { <span>{{ line }}</span> }
+                    @if (r.motivo) { <span>« {{ r.motivo }} »</span> }
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="empty">{{ tx('selectHint') }}</p>
+          }
+        </section>
+      </div>
+    }
+  }
+
+  <p-dialog [header]="tx('dialog.title')" [modal]="true" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)"
+    [style]="{ width: 'min(40rem, 96vw)' }" [draggable]="false">
+    <p class="intro">{{ tx('dialog.intro') }}</p>
+    <div class="examples">
+      <span>{{ tx('dialog.examples') }}</span>
+      <button pButton type="button" size="small" [outlined]="true" (click)="example('email')">{{ tx('dialog.exampleEmail') }}</button>
+      <button pButton type="button" size="small" [outlined]="true" (click)="example('messaggio')">{{ tx('dialog.exampleMessage') }}</button>
+      <button pButton type="button" size="small" [outlined]="true" (click)="example('nota')">{{ tx('dialog.exampleNote') }}</button>
+    </div>
+    <div class="form">
+      <label>{{ tx('dialog.kind') }}
+        <p-select [options]="kindOptions()" optionLabel="label" optionValue="value" appendTo="body"
+          [ngModel]="draft().tipo" (ngModelChange)="setDraft('tipo', $event)" />
+      </label>
+      @switch (draft().tipo) {
+        @case ('email') {
+          <label>{{ tx('dialog.subject') }}
+            <input pInputText maxlength="200" [ngModel]="draft().oggetto ?? ''" (ngModelChange)="setDraft('oggetto', $event)" /></label>
+          <label>{{ tx('dialog.sender') }}
+            <input pInputText type="email" maxlength="200" [ngModel]="draft().mittente ?? ''" (ngModelChange)="setDraft('mittente', $event)" /></label>
+        }
+        @case ('messaggio') {
+          <label>{{ tx('dialog.volunteer') }}
+            <p-select [options]="volunteers()" optionLabel="label" optionValue="value" [filter]="true" appendTo="body"
+              [ngModel]="draft().id_volontario" (ngModelChange)="setDraft('id_volontario', $event)" /></label>
+          <label>{{ tx('dialog.channel') }}
+            <input pInputText maxlength="40" [ngModel]="draft().canale ?? ''" (ngModelChange)="setDraft('canale', $event)" /></label>
+        }
+        @case ('nota') {
+          <label>{{ tx('dialog.point') }}
+            <p-select [options]="pointOptions()" optionLabel="label" optionValue="value" appendTo="body"
+              [ngModel]="draft().id_punto" (ngModelChange)="setDraft('id_punto', $event)" /></label>
+        }
+      }
+      <label class="wide">{{ tx('dialog.text') }}
+        <textarea pTextarea rows="6" maxlength="4000" [ngModel]="draft().testo" (ngModelChange)="setDraft('testo', $event)"></textarea></label>
+    </div>
+    @if (draftError()) { <p-message severity="error">{{ tx('dialog.error') }}</p-message> }
+    <ng-template #footer>
+      <button pButton type="button" [text]="true" (click)="dialogOpen.set(false)">{{ tx('cancel') }}</button>
+      <button pButton type="button" [disabled]="busy() || !draftValid()" (click)="submit()">{{ tx('dialog.submit') }}</button>
+    </ng-template>
+  </p-dialog>
+</main>

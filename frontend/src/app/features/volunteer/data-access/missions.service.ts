@@ -1,3 +1,4 @@
+import { tVolunteer } from '../volunteer.i18n';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { Shift } from './volunteer-dashboard.service';
@@ -17,6 +18,15 @@ export function category(s: string) {
         ? 'Distribution'
         : 'Autres';
 }
+/** Display name of a mission category (the codes stay French: they are filter values). */
+export const CATEGORY_NAMES: Record<string, string> = {
+  get Toutes() { return tVolunteer('cat.all'); },
+  get Collecte() { return tVolunteer('cat.collect'); },
+  get Tri() { return tVolunteer('cat.sort'); },
+  get Distribution() { return tVolunteer('cat.distribution'); },
+  get Autres() { return tVolunteer('cat.other'); },
+};
+export const categoryName = (c: string) => CATEGORY_NAMES[c] ?? c;
 export const photos = {
   Collecte: 'harvest.jpg',
   Tri: 'packing.jpg',

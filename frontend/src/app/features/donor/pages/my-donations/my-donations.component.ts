@@ -1,3 +1,5 @@
+import { locale } from '../../../../core/i18n';
+import { tDonor } from '../../donor.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -34,10 +36,10 @@ interface StatusMeta {
 
 /** Lifecycle shown in the detail drawer, in the order a donation moves through it. */
 const STEPS = [
-  { code: 'IN_ATTESA', label: 'Offre envoyée', hint: 'Votre proposition est enregistrée.' },
-  { code: 'ACCETTATA', label: 'Acceptée', hint: 'Un coordinateur a validé le don.' },
-  { code: 'RITIRATA_STOCCATA', label: 'Collectée et stockée', hint: 'Le don est arrivé au point de retrait.' },
-  { code: 'DISTRIBUITA', label: 'Distribuée', hint: 'Le don a été remis aux familles.' },
+  { code: 'IN_ATTESA', get label() { return tDonor('md.s1'); }, get hint() { return tDonor('md.h1'); } },
+  { code: 'ACCETTATA', get label() { return tDonor('md.s2'); }, get hint() { return tDonor('md.h2'); } },
+  { code: 'RITIRATA_STOCCATA', get label() { return tDonor('md.s3'); }, get hint() { return tDonor('md.h3'); } },
+  { code: 'DISTRIBUITA', get label() { return tDonor('md.s4'); }, get hint() { return tDonor('md.h4'); } },
 ] as const;
 
 const DAY = 86_400_000;
@@ -67,6 +69,7 @@ const DAY = 86_400_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyDonationsComponent {
+  protected readonly tx = tDonor;
   private api = inject(DonorDashboardService);
   protected user = inject(AccountService).user;
   protected paths = accountPaths;
@@ -86,32 +89,32 @@ export class MyDonationsComponent {
   protected pageSize = signal(6);
 
   protected readonly meta: Record<string, StatusMeta> = {
-    IN_ATTESA: { label: 'En attente', plural: 'En attente', severity: 'warn', icon: 'donation-boxes', step: 0 },
-    ACCETTATA: { label: 'Accepté', plural: 'Acceptés', severity: 'info', icon: 'partnerships', step: 1 },
-    RITIRATA_STOCCATA: { label: 'Collecté', plural: 'Collectés', severity: 'secondary', icon: 'transportation', step: 2 },
-    DISTRIBUITA: { label: 'Distribué', plural: 'Distribués', severity: 'success', icon: 'distribution', step: 3 },
-    RIFIUTATA: { label: 'Refusé', plural: 'Refusés', severity: 'contrast', icon: 'close', step: -1 },
-    SCADUTA: { label: 'Expiré', plural: 'Expirés', severity: 'danger', icon: 'close', step: -1 },
+    IN_ATTESA: { get label() { return tDonor('ss.waiting'); }, get plural() { return tDonor('ss.waiting'); }, severity: 'warn', icon: 'donation-boxes', step: 0 },
+    ACCETTATA: { get label() { return tDonor('ss.accepted'); }, get plural() { return tDonor('ss.acceptedP'); }, severity: 'info', icon: 'partnerships', step: 1 },
+    RITIRATA_STOCCATA: { get label() { return tDonor('ss.collected'); }, get plural() { return tDonor('ss.collectedP'); }, severity: 'secondary', icon: 'transportation', step: 2 },
+    DISTRIBUITA: { get label() { return tDonor('ss.given'); }, get plural() { return tDonor('ss.givenP'); }, severity: 'success', icon: 'distribution', step: 3 },
+    RIFIUTATA: { get label() { return tDonor('ss.refused'); }, get plural() { return tDonor('ss.refusedP'); }, severity: 'contrast', icon: 'close', step: -1 },
+    SCADUTA: { get label() { return tDonor('ss.expired'); }, get plural() { return tDonor('ss.expiredP'); }, severity: 'danger', icon: 'close', step: -1 },
   };
 
   protected readonly periods = [
-    { label: 'Toutes les périodes', value: '' },
-    { label: '7 derniers jours', value: '7' },
-    { label: '30 derniers jours', value: '30' },
-    { label: '90 derniers jours', value: '90' },
+    { get label() { return tDonor('md.allPeriods'); }, value: '' },
+    { get label() { return tDonor('md.d7'); }, value: '7' },
+    { get label() { return tDonor('md.d30'); }, value: '30' },
+    { get label() { return tDonor('md.d90'); }, value: '90' },
   ];
   protected readonly orders = [
-    { label: 'Plus récents', value: 'new' },
-    { label: 'Plus anciens', value: 'old' },
-    { label: 'Quantité décroissante', value: 'qty' },
-    { label: 'Péremption la plus proche', value: 'expiry' },
+    { get label() { return tDonor('md.newest'); }, value: 'new' },
+    { get label() { return tDonor('md.oldest'); }, value: 'old' },
+    { get label() { return tDonor('md.qtyDesc'); }, value: 'qty' },
+    { get label() { return tDonor('md.soonest'); }, value: 'expiry' },
   ];
 
   protected count = (code: string) => this.rows().filter((o) => !code || o.stato === code).length;
 
   /** Status filter options with live counts; statuses with no donations are hidden, except "Tous". */
   protected statusOptions = computed(() => [
-    { label: 'Tous', value: '', count: this.rows().length },
+    { label: tDonor('md.all'), value: '', count: this.rows().length },
     ...Object.entries(this.meta)
       .map(([value, m]) => ({ label: m.plural, value, count: this.count(value) }))
       .filter((o) => o.count || o.value === this.status()),
@@ -208,7 +211,7 @@ export class MyDonationsComponent {
   }
 
   protected location(o: Offer) {
-    return o.nome_punto ?? (o.id_punto ? 'Point de retrait nº ' + o.id_punto : 'Point non attribué');
+    return o.nome_punto ?? (o.id_punto ? tDonor('md.pointNo', { n: o.id_punto }) : tDonor('md.noPoint'));
   }
 
   protected daysLeft(o: Offer) {
@@ -220,9 +223,9 @@ export class MyDonationsComponent {
   protected expiryHint(o: Offer): { label: string; severity: Severity } | null {
     if (!['IN_ATTESA', 'ACCETTATA', 'RITIRATA_STOCCATA'].includes(o.stato)) return null;
     const d = this.daysLeft(o);
-    if (d < 0) return { label: 'Date dépassée', severity: 'danger' };
-    if (d === 0) return { label: "Expire aujourd'hui", severity: 'danger' };
-    if (d <= 3) return { label: `Expire dans ${d} j`, severity: 'warn' };
+    if (d < 0) return { label: tDonor('md.datePassed'), severity: 'danger' };
+    if (d === 0) return { label: tDonor('md.expToday'), severity: 'danger' };
+    if (d <= 3) return { label: tDonor('md.expIn', { n: d }), severity: 'warn' };
     return null;
   }
 
@@ -245,7 +248,7 @@ export class MyDonationsComponent {
   }
 
   protected date(d: string) {
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat(locale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

@@ -1,10 +1,10 @@
 @if (page.error()) {
   <p-message severity="error" styleClass="notice">
-    <span>Impossible de charger cette table.</span>
-    <button pButton size="small" severity="danger" [outlined]="true" (click)="page.reload()">Réessayer</button>
+    <span>{{ tx('tv.loadError') }}</span>
+    <button pButton size="small" severity="danger" [outlined]="true" (click)="page.reload()">{{ tx('common.retry') }}</button>
   </p-message>
 } @else if (!shown()) {
-  <div class="loading" aria-busy="true" aria-label="Chargement de la table">
+  <div class="loading" aria-busy="true" [attr.aria-label]="tx('tv.loading')">
     <p-skeleton width="14rem" height="1.6rem" />
     <p-skeleton height="2.6rem" />
     <p-table [value]="placeholders" class="b-table">
@@ -16,17 +16,17 @@
   <div class="head">
     <div>
       <h2>{{ title() ?? p.label }}</h2>
-      <span class="muted"><code>{{ p.name }}</code> · {{ p.total }} ligne{{ p.total > 1 ? 's' : '' }}
-        @if (!p.create && !p.update && !p.delete) { · lecture seule }</span>
+      <span class="muted"><code>{{ p.name }}</code> · {{ tx('tv.rows', { n: p.total }) }}
+        @if (!p.create && !p.update && !p.delete) { · {{ tx('tv.readOnly') }} }</span>
     </div>
     @if (p.create) {
-      <button pButton size="small" (click)="editing.set('new')"><app-icon name="plus" /> Ajouter une ligne</button>
+      <button pButton size="small" (click)="editing.set('new')"><app-icon name="plus" /> {{ tx('tv.add') }}</button>
     }
   </div>
 
   <div class="toolbar">
-    <label for="row-search" class="sr-only">Rechercher dans la table</label>
-    <input pInputText id="row-search" type="search" placeholder="Rechercher dans toutes les colonnes" [ngModel]="q()"
+    <label for="row-search" class="sr-only">{{ tx('tv.search') }}</label>
+    <input pInputText id="row-search" type="search" [placeholder]="tx('tv.searchPh')" [ngModel]="q()"
       (ngModelChange)="setSearch($event)" class="grow" />
     @if (colonne()) {
       <button pButton size="small" [outlined]="true" severity="secondary" (click)="clearFilter()">{{ column(colonne()) }} = {{ valeur() }} ✕</button>
@@ -45,7 +45,7 @@
               {{ column(c.name) }} <p-sort-icon [field]="c.name" />
             </th>
           }
-          <th class="actions"><span class="sr-only">Actions</span></th>
+          <th class="actions"><span class="sr-only">{{ tx('tv.actions') }}</span></th>
         </tr>
       </ng-template>
       <ng-template #body let-r>
@@ -55,7 +55,7 @@
               @if (c.fk && r[c.name] !== null) {
                 @let link = ref(c, r[c.name]);
                 <a [routerLink]="link.path" [queryParams]="link.query"
-                  [attr.aria-label]="column(c.name) + ' ' + r[c.name] + ', ouvrir la fiche liée'">{{ cell(r[c.name]) }}</a>
+                  [attr.aria-label]="tx('tv.openLinked', { col: column(c.name), value: r[c.name] })">{{ cell(r[c.name]) }}</a>
               } @else if (r[c.name] === null) {
                 <span class="muted">—</span>
               } @else {
@@ -66,17 +66,17 @@
           <td class="actions">
             <span class="row-actions">
               @if (p.update) {
-                <button type="button" class="icon-btn" (click)="editing.set(r)" [attr.aria-label]="'Modifier la ligne ' + r._rowid" title="Modifier">
+                <button type="button" class="icon-btn" (click)="editing.set(r)" [attr.aria-label]="tx('tv.editRow', { n: r._rowid })" [title]="tx('tv.edit')">
                   <app-icon name="edit" />
                 </button>
               }
               @if (p.delete) {
-                <button type="button" class="icon-btn danger" (click)="remove(r)" [attr.aria-label]="'Supprimer la ligne ' + r._rowid" title="Supprimer">
+                <button type="button" class="icon-btn danger" (click)="remove(r)" [attr.aria-label]="tx('tv.deleteRow', { n: r._rowid })" [title]="tx('tv.delete')">
                   <app-icon name="trash" />
                 </button>
               }
               <button type="button" class="icon-btn" (click)="openMenu($event, r, p)" aria-haspopup="menu"
-                [attr.aria-label]="'Autres actions pour la ligne ' + r._rowid" title="Autres actions">
+                [attr.aria-label]="tx('tv.moreRow', { n: r._rowid })" [title]="tx('tv.more')">
                 <app-icon name="more" />
               </button>
             </span>
@@ -85,8 +85,8 @@
       </ng-template>
       <ng-template #emptymessage>
         <tr appTableEmpty [columns]="p.columns.length + 1"
-          [title]="q() || colonne() ? 'Aucune ligne ne correspond' : 'Aucune ligne pour le moment'"
-          [text]="q() || colonne() ? 'Modifiez la recherche ou retirez le filtre.' : ''"></tr>
+          [title]="q() || colonne() ? tx('tv.noMatch') : tx('tv.noneYet')"
+          [text]="q() || colonne() ? tx('tv.noMatchText') : ''"></tr>
       </ng-template>
     </p-table>
   }
@@ -97,7 +97,7 @@
     </ng-template>
   </p-menu>
 
-  <p-dialog [header]="editing() === 'new' ? 'Ajouter une ligne' : 'Modifier la ligne'" [modal]="true" [visible]="editing() !== null"
+  <p-dialog [header]="editing() === 'new' ? tx('tv.add') : tx('tv.editTitle')" [modal]="true" [visible]="editing() !== null"
     (visibleChange)="!$event && editing.set(null)" [style]="{ width: 'min(36rem, 94vw)' }" [draggable]="false" appendTo="body">
     @if (editing(); as e) {
       <app-row-editor [table]="p.name" [columns]="p.columns" [row]="e === 'new' ? null : e"

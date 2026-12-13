@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import type { CoordinatorOffer, PickupPoint, StockLine } from '../../donations/data-access/coordinator-donations.model';
 import { capacityBar, emptyActivity, filterPoints, incomingOffers, overview, pointPhoto, pointStatus, shortages } from './points.logic';
 
@@ -53,3 +54,7 @@ describe('pickup points logic', () => {
     expect(pointPhoto({ nome: 'Nuovo punto', quartiere: 'Vanchiglia' })).toBe('images/warehouse.jpg');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

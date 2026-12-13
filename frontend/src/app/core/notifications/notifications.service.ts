@@ -15,7 +15,7 @@ export class NotificationsService {
   }
 
   count() {
-    return this.http.get<{ unread: number }>(`${this.base}/count`);
+    return this.http.get<{ unread: number; latest: number }>(`${this.base}/count`);
   }
 
   markRead(id: number) {

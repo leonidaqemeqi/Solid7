@@ -1,0 +1,90 @@
+# feature: coordinator
+@ pages/points/point-card/point-card.component.html
+R [value]="'Manque : ' + m.label" >>> [value]="TX('pt.missing', { what: m.label })"
+K pt.missing | Manque : {what} | Manca: {what} | Missing: {what}
+R <b>Capacité</b> {{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }} · {{ kg(p.capacita_libera_kg) }} libres >>> <b>{{ TX('pt.capacity') }}</b> {{ kg(p.stock_kg + p.in_arrivo_kg) }} / {{ kg(p.capacita_max_kg) }} · {{ TX('pt.free', { kg: kg(p.capacita_libera_kg) }) }}
+K pt.capacity | Capacité | Capacità | Capacity
+K pt.free | {kg} libres | {kg} liberi | {kg} free
+R [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', à recevoir ' + kg(p.in_arrivo_kg)" >>> [attr.aria-label]="TX('pt.barCard', { stock: kg(p.stock_kg), incoming: kg(p.in_arrivo_kg) })"
+K pt.barCard | En stock {stock}, à recevoir {incoming} | In magazzino {stock}, da ricevere {incoming} | In stock {stock}, to receive {incoming}
+T pt.inStock | en stock | in magazzino | in stock
+T pt.toReceive | à recevoir | da ricevere | to receive
+T pt.families | familles | famiglie | families
+T pt.slots | créneaux | turni | shifts
+A label pt.team | Équipe du point | Squadra del punto | Point team
+A empty pt.noTeam | Pas encore d’équipe cette semaine | Ancora nessuna squadra questa settimana | No team yet this week
+R <small>{{ p.equipe!.length }} membre{{ p.equipe!.length > 1 ? 's' : '' }} cette semaine</small> >>> <small>{{ TX('pt.members', { n: p.equipe!.length }) }}</small>
+K pt.members | {n} membre(s) cette semaine | {n} membri questa settimana | {n} member(s) this week
+R , Torino</span> >>> , Torino</span>
+@ pages/points/point-detail/point-detail.component.html
+R <span class="cap-line"><b>Capacité</b> >>> <span class="cap-line"><b>{{ TX('pt.capacity') }}</b>
+R [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', à recevoir ' + kg(p.in_arrivo_kg) + ', libre ' + kg(p.capacita_libera_kg)" >>> [attr.aria-label]="TX('pt.barDetail', { stock: kg(p.stock_kg), incoming: kg(p.in_arrivo_kg), free: kg(p.capacita_libera_kg) })"
+K pt.barDetail | En stock {stock}, à recevoir {incoming}, libre {free} | In magazzino {stock}, da ricevere {incoming}, libero {free} | In stock {stock}, to receive {incoming}, free {free}
+T pt.inStockCap | En stock | In magazzino | In stock
+T pt.toReceiveCap | À recevoir | Da ricevere | To receive
+T pt.freeCap | Libre | Libero | Free
+T pt.slots7 | Créneaux 7 j | Turni 7 g | Shifts 7 d
+T pt.district | Quartier du point | Quartiere del punto | Point’s district
+R <span>{{ p.famiglie_assistite }} familles suivies
+      <small>{{ kg(p.distribuito_30g_kg) }} distribués · {{ p.beneficiari_30g }} bénéficiaires · 30 derniers jours</small></span> >>> <span>{{ TX('pt.followed', { n: p.famiglie_assistite }) }}
+      <small>{{ TX('pt.last30', { kg: kg(p.distribuito_30g_kg), n: p.beneficiari_30g }) }}</small></span>
+K pt.followed | {n} familles suivies | {n} famiglie seguite | {n} families followed
+K pt.last30 | {kg} distribués · {n} bénéficiaires · 30 derniers jours | {kg} distribuiti · {n} beneficiari · ultimi 30 giorni | {kg} given out · {n} beneficiaries · last 30 days
+R @if (p.referenti.length) { Référent : {{ p.referenti.join(', ') }} } @else { Aucun coordinateur référent } >>> @if (p.referenti.length) { {{ TX('pt.contact', { names: p.referenti.join(', ') }) }} } @else { {{ TX('pt.noContact') }} }
+K pt.contact | Référent : {names} | Referente: {names} | Contact: {names}
+K pt.noContact | Aucun coordinateur référent | Nessun coordinatore referente | No coordinator in charge
+T pt.coordination | Coordination du point | Coordinamento del punto | Point coordination
+A label pt.team | Équipe du point | Squadra del punto | Point team
+T pt.weekTeam | Équipe de la semaine : coordination et bénévoles | Squadra della settimana: coordinamento e volontari | This week’s team: coordination and volunteers
+T pt.stockByCat | Stock par catégorie | Scorte per categoria | Stock by category
+T pt.seeStocks | Voir les stocks → | Vedi le scorte → | See stock →
+R <small>seuil {{ kg(l.soglia_minima_kg) }}</small> >>> <small>{{ TX('pt.threshold', { kg: kg(l.soglia_minima_kg) }) }}</small>
+K pt.threshold | seuil {kg} | soglia {kg} | threshold {kg}
+T pt.noStock | Aucun stock enregistré pour ce point. | Nessuna scorta registrata per questo punto. | No stock recorded for this point.
+T pt.incoming | Dons à recevoir | Donazioni da ricevere | Donations to receive
+R <small>nº {{ o.id_donazione }} · {{ o.nome_donatore ?? 'Donateur' }}</small> >>> <small>{{ TX('pt.donationBy', { n: o.id_donazione, donor: o.nome_donatore ?? TX('pt.donor') }) }}</small>
+K pt.donationBy | nº {n} · {donor} | n. {n} · {donor} | no. {n} · {donor}
+K pt.donor | Donateur | Donatore | Donor
+T pt.noIncoming | Aucun don affecté en attente de collecte. | Nessuna donazione assegnata in attesa di ritiro. | No assigned donation waiting for pickup.
+T pt.slotsWeek | Créneaux des 7 jours | Turni dei 7 giorni | Shifts over 7 days
+S pt.covered | Couvert | Coperto | Covered
+S pt.open | À pourvoir | Da coprire | Open
+T pt.noSlots | Aucun créneau prévu cette semaine. | Nessun turno previsto questa settimana. | No shift planned this week.
+T pt.seeDonations | Voir les dons et collectes | Vedi donazioni e raccolte | See donations and pickups
+T pt.note | Capacité occupée = stock + dons affectés pas encore collectés. | Capacità occupata = scorte + donazioni assegnate non ancora ritirate. | Used capacity = stock + assigned donations not yet collected.
+@ pages/points/points.component.html
+A title nav.points | Points de retrait | Punti di ritiro | Pickup points
+A description pt.description | Suivez la capacité, les arrivées et l’équipe bénévole de chaque point solidaire. | Segui la capacità, gli arrivi e la squadra di volontari di ogni punto solidale. | Follow the capacity, arrivals and volunteer team of each pickup point.
+A aria-label common.loading | Chargement | Caricamento | Loading
+T pt.loadError | Impossible de charger les points de retrait. | Impossibile caricare i punti di ritiro. | Could not load the pickup points.
+T common.retry | Réessayer | Riprova | Try again
+T pt.denied | Votre compte ne peut pas consulter les points de retrait. | Il tuo account non può consultare i punti di ritiro. | Your account cannot view the pickup points.
+A aria-label aw.keyFigures | Chiffres clés | Cifre chiave | Key figures
+R Point{{ s.points > 1 ? 's' : '' }} actif{{ s.points > 1 ? 's' : '' }} à Turin >>> {{ TX('pt.active', { n: s.points }) }}
+K pt.active | Point(s) actif(s) à Turin | Punti attivi a Torino | Active point(s) in Turin
+T pt.freeCapacity | Capacité libre | Capacità libera | Free capacity
+R À recevoir · {{ s.incomingOffers }} don{{ s.incomingOffers > 1 ? 's' : '' }} >>> {{ TX('pt.toReceiveN', { n: s.incomingOffers }) }}
+K pt.toReceiveN | À recevoir · {n} don(s) | Da ricevere · {n} donazioni | To receive · {n} donation(s)
+R Créneau{{ s.openShifts > 1 ? 'x' : '' }} à pourvoir (7 j) >>> {{ TX('pt.openShifts') }}
+K pt.openShifts | Créneaux à pourvoir (7 j) | Turni da coprire (7 g) | Open shifts (7 d)
+A placeholder pt.search | Rechercher un point ou un quartier… | Cerca un punto o un quartiere… | Search for a point or district…
+A aria-label pt.searchLabel | Rechercher un point | Cerca un punto | Search for a point
+A placeholder pt.allDistricts | Tous les quartiers | Tutti i quartieri | All districts
+A ariaLabel df.district | Quartier | Quartiere | District
+A ariaLabel pt.order | Ordre | Ordine | Order
+A aria-label nav.points | Points de retrait | Punti di ritiro | Pickup points
+T pt.noMatch | Aucun point ne correspond à ces filtres. | Nessun punto corrisponde a questi filtri. | No point matches these filters.
+T pt.clear | Effacer les filtres | Cancella i filtri | Clear the filters
+R <span><b>Conseil d’affectation</b> Le point conseillé pour un don est celui qui a de la place et le plus grand manque dans sa catégorie.</span> >>> <span><b>{{ TX('pt.tipTitle') }}</b> {{ TX('pt.tip') }}</span>
+K pt.tipTitle | Conseil d’affectation | Consiglio di assegnazione | Assignment tip
+K pt.tip | Le point conseillé pour un don est celui qui a de la place et le plus grand manque dans sa catégorie. | Il punto consigliato per una donazione è quello con spazio libero e la carenza maggiore nella sua categoria. | The suggested point for a donation is the one with room and the largest shortage in its category.
+A aria-label pt.detail | Détail du point | Dettaglio del punto | Point details
+T ds.noPoints | Aucun point de retrait n’est encore enregistré. | Nessun punto di ritiro ancora registrato. | No pickup point recorded yet.
+@ pages/points/points.component.ts
+L pt.sortFree | Trier : capacité libre | Ordina: capacità libera | Sort: free capacity
+L pt.sortShortage | Trier : plus de manques | Ordina: più carenze | Sort: most shortages
+L pt.sortName | Trier : nom | Ordina: nome | Sort: name
+@ data-access/points.logic.ts
+L pt.full | Complet | Pieno | Full
+L pt.almost | Presque plein | Quasi pieno | Almost full
+L pt.ok | Disponible | Disponibile | Available

@@ -1,3 +1,4 @@
+import { tAdmin } from '../../admin.i18n';
 import { TableModule } from 'primeng/table';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -24,6 +25,7 @@ import { AdminService } from '../../data-access/admin.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolesComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   private readonly toast = inject(MessageService);
   private readonly me = inject(AccountService).user;
@@ -45,14 +47,14 @@ export class RolesComponent {
     this.api.grant(role.code, code, granted).subscribe({
       next: () => {
         this.pending.set('');
-        this.toast.add({ severity: 'success', summary: granted ? 'Permission accordée' : 'Permission retirée',
+        this.toast.add({ severity: 'success', summary: granted ? tAdmin('ro.granted') : tAdmin('ro.removed'),
           detail: `${role.label} · ${PERMISSIONS[code]?.label ?? code}`, life: 3000 });
         this.matrix.reload();
       },
       error: (e: HttpErrorResponse) => {
         this.pending.set('');
-        this.toast.add({ severity: 'error', summary: 'Modification impossible',
-          detail: typeof e.error?.detail === 'string' ? e.error.detail : 'Réessayez dans un instant.', life: 6000 });
+        this.toast.add({ severity: 'error', summary: tAdmin('ro.failed'),
+          detail: typeof e.error?.detail === 'string' ? e.error.detail : tAdmin('common.later'), life: 6000 });
         this.matrix.reload();
       },
     });

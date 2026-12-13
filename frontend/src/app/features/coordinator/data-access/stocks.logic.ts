@@ -1,3 +1,4 @@
+import { tCoordinator } from '../coordinator.i18n';
 import type { PickupPoint, StockLine } from '../../donations/data-access/coordinator-donations.model';
 
 export type LineStatus = 'short' | 'risk' | 'ok';
@@ -6,9 +7,9 @@ export type LineStatus = 'short' | 'risk' | 'ok';
 export const RISK_SHARE = 0.2;
 
 export const STATUS: Record<LineStatus, { label: string; severity: 'danger' | 'warn' | 'success' }> = {
-  short: { label: 'Carence', severity: 'danger' },
-  risk: { label: 'Risque de gaspillage', severity: 'warn' },
-  ok: { label: 'Optimal', severity: 'success' },
+  short: { get label() { return tCoordinator('sk.short'); }, severity: 'danger' },
+  risk: { get label() { return tCoordinator('sk.risk'); }, severity: 'warn' },
+  ok: { get label() { return tCoordinator('sk.ok'); }, severity: 'success' },
 };
 
 export function lineStatus(l: StockLine): LineStatus {

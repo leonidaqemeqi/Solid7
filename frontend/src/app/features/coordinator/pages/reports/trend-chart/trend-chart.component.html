@@ -1,18 +1,18 @@
 <div class="top">
-  <ul class="legend" aria-label="Légende">
-    <li><i class="collected"></i>Collecté</li>
-    <li><i class="given"></i>Distribué</li>
+  <ul class="legend" [attr.aria-label]="tx('fc.legend')">
+    <li><i class="collected"></i>{{ tx('rp.collected') }}</li>
+    <li><i class="given"></i>{{ tx('rp.given') }}</li>
   </ul>
   <button type="button" class="link" (click)="showTable.set(!showTable())" [attr.aria-expanded]="showTable()">
-    {{ showTable() ? 'Voir le graphique' : 'Voir les données' }}
+    {{ showTable() ? tx('common.showChart') : tx('common.showData') }}
   </button>
 </div>
 
 @if (showTable()) {
   <p-table [value]="[...weeks()]" class="b-table b-table--compact" [paginator]="weeks().length > 8" [rows]="8" [tableStyle]="{ 'min-width': '22rem' }">
-    <ng-template #caption><span class="sr">Kg collectés et distribués par semaine</span></ng-template>
+    <ng-template #caption><span class="sr">{{ tx('rp.trendCaption') }}</span></ng-template>
     <ng-template #header>
-      <tr><th>Semaine du</th><th class="num">Collecté</th><th class="num">Distribué</th></tr>
+      <tr><th>{{ tx('rp.weekOf') }}</th><th class="num">{{ tx('rp.collected') }}</th><th class="num">{{ tx('rp.given') }}</th></tr>
     </ng-template>
     <ng-template #body let-w>
       <tr><td>{{ day(w.settimana) }}</td><td class="num">{{ kg(w.kg_recuperati) }}</td><td class="num">{{ kg(w.kg_distribuiti) }}</td></tr>
@@ -20,7 +20,7 @@
   </p-table>
 } @else {
   <div class="plot" (mouseleave)="hovered.set(null)">
-    <svg [attr.viewBox]="'0 0 ' + box.W + ' ' + box.H" role="img" aria-label="Kg collectés et distribués par semaine">
+    <svg [attr.viewBox]="'0 0 ' + box.W + ' ' + box.H" role="img" [attr.aria-label]="tx('rp.trendCaption')">
       @for (t of ticks(); track t.value) {
         <line [attr.x1]="box.LEFT" [attr.x2]="box.W" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" [class.base]="t.value === 0" />
         <text [attr.x]="box.LEFT - 8" [attr.y]="t.y + 4" class="tick" text-anchor="end">{{ axis(t.value) }}</text>
@@ -34,15 +34,15 @@
           <text [attr.x]="b.center" [attr.y]="box.H - 8" class="tick" text-anchor="middle">{{ b.label }}</text>
         }
         <rect [attr.x]="b.slotX" [attr.y]="box.TOP" [attr.width]="b.slotW" [attr.height]="box.bottom - box.TOP" class="hit"
-          tabindex="0" [attr.aria-label]="'Semaine du ' + day(b.week.settimana) + ' : ' + kg(b.week.kg_recuperati) + ' collectés, ' + kg(b.week.kg_distribuiti) + ' distribués'"
+          tabindex="0" [attr.aria-label]="tx('rp.weekAria', { week: day(b.week.settimana), collected: kg(b.week.kg_recuperati), given: kg(b.week.kg_distribuiti) })"
           (mouseenter)="hovered.set(i)" (focus)="hovered.set(i)" (blur)="hovered.set(null)" />
       }
     </svg>
     @if (tip(); as t) {
       <div class="tip" [style.left.%]="t.left" aria-hidden="true">
-        <b>Semaine du {{ day(t.week.settimana) }}</b>
-        <span><i class="collected"></i>Collecté <b>{{ kg(t.week.kg_recuperati) }}</b></span>
-        <span><i class="given"></i>Distribué <b>{{ kg(t.week.kg_distribuiti) }}</b></span>
+        <b>{{ tx('rp.weekOf') }} {{ day(t.week.settimana) }}</b>
+        <span><i class="collected"></i>{{ tx('rp.collected') }} <b>{{ kg(t.week.kg_recuperati) }}</b></span>
+        <span><i class="given"></i>{{ tx('rp.given') }} <b>{{ kg(t.week.kg_distribuiti) }}</b></span>
       </div>
     }
   </div>

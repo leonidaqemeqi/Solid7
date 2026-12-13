@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../i18n';
 import { badge, timeAgo, tone } from './notifications.logic';
 
 describe('badge', () => {
@@ -8,6 +10,16 @@ describe('badge', () => {
 });
 
 describe('timeAgo', () => {
+  beforeEach(() => activeLang.set('fr'));
+  afterEach(() => activeLang.set('it'));
+
+  it('speaks Italian by default', () => {
+    activeLang.set('it');
+    const now = new Date('2026-12-09T12:00:00Z');
+    expect(timeAgo('2026-12-09 11:35:00', now)).toBe('25 min fa');
+    expect(timeAgo('2026-12-08 08:00:00', now)).toBe('ieri');
+  });
+
   const now = new Date('2026-12-09T12:00:00Z');
   it('reads SQLite UTC timestamps', () => {
     expect(timeAgo('2026-12-09 11:59:40', now)).toBe('à l’instant');

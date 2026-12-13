@@ -14,13 +14,22 @@ services:
     image: solid7-api
     restart: unless-stopped
     environment:
-      SOLID7_DB: /data/buby.sqlite
+      # DB_FILE=clean.sqlite usa i dati del team dati (vedi README, scripts.import_clean_data)
+      SOLID7_DB: /data/${DB_FILE:-buby.sqlite}
       # 1 = pagina /demo con accesso in un clic agli account finti @bubby.test (solo uso locale)
       SOLID7_DEMO: ${SOLID7_DEMO:-1}
       # 1 solo dietro HTTPS; in locale resta vuoto
       SOLID7_SECURE_COOKIE: ${SOLID7_SECURE_COOKIE:-}
       # password comune degli account demo (seed_demo.py / seed_admin.py); se vuota viene chiesta
       SEED_PASSWORD: ${SEED_PASSWORD:-}
+      # avviso e-mail della chat (facoltativo, vedi .env.example)
+      SOLID7_SMTP_HOST: ${SOLID7_SMTP_HOST:-}
+      SOLID7_SMTP_PORT: ${SOLID7_SMTP_PORT:-587}
+      SOLID7_SMTP_USER: ${SOLID7_SMTP_USER:-}
+      SOLID7_SMTP_PASSWORD: ${SOLID7_SMTP_PASSWORD:-}
+      SOLID7_SMTP_FROM: ${SOLID7_SMTP_FROM:-}
+      SOLID7_ALERT_TO: ${SOLID7_ALERT_TO:-}
+      SOLID7_PUBLIC_URL: ${SOLID7_PUBLIC_URL:-http://localhost:7840}
     volumes:
       - buby-data:/data
     # nessuna porta pubblicata: l'API si raggiunge solo dal sito (via nginx)

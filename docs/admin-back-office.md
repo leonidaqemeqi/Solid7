@@ -1,7 +1,7 @@
 # Administrator back office
 
-Pages under `/admin` (role `administrator`), grouped in the menu as Pilotage, Personnes, Activité and Système; the API lives in `backend/admin.py` (migration 14), tests in
-`backend/test_admin.py`. Every route checks a permission server-side.
+Pages under `/admin` (role `administrator`), grouped in the menu as Pilotage, Personnes, Activité and Système; the API lives in `backend/app/admin/backoffice.py` (migration 14), tests in
+`backend/tests/test_admin.py`. Every route checks a permission server-side.
 
 | Page | Path | What it does |
 |---|---|---|
@@ -25,4 +25,4 @@ Pages under `/admin` (role `administrator`), grouped in the menu as Pilotage, Pe
 
 ## Demo account
 
-`SEED_PASSWORD=… python seed_admin.py` adds `admin@bubby.test` to a local demo database.
+`SEED_PASSWORD=… python -m scripts.seed_admin` adds `admin@bubby.test` to a local demo database.

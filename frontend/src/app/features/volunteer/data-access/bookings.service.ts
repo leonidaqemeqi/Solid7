@@ -1,11 +1,13 @@
+import { tVolunteer } from '../volunteer.i18n';
+import { locale } from '../../../core/i18n';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { Shift } from './volunteer-dashboard.service';
 export const labels = {
-  upcoming: 'À venir',
-  completed: 'Terminées',
-  cancelled: 'Annulées',
-  past: 'Passées',
+  get upcoming() { return tVolunteer('bk.upcoming'); },
+  get completed() { return tVolunteer('bk.completed'); },
+  get cancelled() { return tVolunteer('bk.cancelled'); },
+  get past() { return tVolunteer('bk.past'); },
 } as const;
 export type Status = keyof typeof labels;
 export interface Booking extends Shift {
@@ -15,7 +17,7 @@ export interface Booking extends Shift {
   can_cancel: boolean;
 }
 export function formatDay(day: string) {
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(locale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

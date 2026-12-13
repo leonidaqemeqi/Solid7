@@ -1,3 +1,4 @@
+import { tHome } from '../../home.i18n';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { AnimatedCounterComponent } from '../../../../shared/ui/animated-counter/animated-counter.component';
@@ -14,14 +15,15 @@ import type { Metric } from '../../models/metric.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImpactSectionComponent {
+  protected readonly tx = tHome;
   private readonly dialogs = inject(DialogService);
   protected readonly impact: readonly Metric[] = impactMetrics;
 
   protected showImpact(): void {
     this.dialogs.open({
-      title: 'Notre impact à Torino',
-      text: 'Les chiffres présentés illustrent les résultats que Buby Solidale peut suivre : kilos de nourriture récupérée, repas distribués, volontaires actifs et points de retrait. Ce sont des données de démonstration.',
-      links: [{ label: 'Voir les besoins actuels', section: 'needs' }],
+      title: tHome('im.dlgTitle'),
+      text: tHome('im.dlgText'),
+      links: [{ get label() { return tHome('im.seeNeeds'); }, section: 'needs' }],
     });
   }
 }

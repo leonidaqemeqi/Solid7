@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { activeLang } from '../../../core/i18n';
 import { adjustProblem, deltaLabel, reasonsFor, stockAfter } from './stock-adjust.logic';
 
 describe('stock corrections', () => {
@@ -29,3 +30,7 @@ describe('stock corrections', () => {
     expect(deltaLabel(-5.25)).toBe('−5,3 kg');
   });
 });
+
+// Assertions written in French; the platform's main language is Italian.
+beforeEach(() => activeLang.set('fr'));
+afterEach(() => activeLang.set('it'));

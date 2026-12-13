@@ -1,0 +1,183 @@
+# feature: home
+@ components/about-section/about-section.component.html
+A alt ab.photoAlt | Une volontaire remet un colis alimentaire à une bénéficiaire | Una volontaria consegna un pacco alimentare a una beneficiaria | A volunteer hands a food parcel to a beneficiary
+T ab.badge | À propos de nous | Chi siamo | About us
+R <h2 id="mission-title">Un cycle solidaire <span>et responsable</span></h2> >>> <h2 id="mission-title">{{ TX('ab.title') }} <span>{{ TX('ab.titleAccent') }}</span></h2>
+K ab.title | Un cycle solidaire | Un ciclo solidale | A solidarity cycle
+K ab.titleAccent | et responsable | e responsabile | that is responsible
+R           De la collecte à la distribution, nous créons un pont entre les excédents alimentaires et
+          les besoins de notre communauté. >>>           {{ TX('ab.lead') }}
+K ab.lead | De la collecte à la distribution, nous créons un pont entre les excédents alimentaires et les besoins de notre communauté. | Dalla raccolta alla distribuzione, creiamo un ponte tra le eccedenze alimentari e i bisogni della nostra comunità. | From collection to distribution, we build a bridge between food surplus and our community’s needs.
+A aria-label ab.steps | Les étapes du cycle solidaire | Le fasi del ciclo solidale | The steps of the solidarity cycle
+@ components/community-section/community-section.component.html
+A alt cm.alt | Des volontaires de Buby Solidale sourient ensemble | Volontari di Buby Solidale sorridono insieme | Buby Solidale volunteers smiling together
+T cm.badge | S’impliquer | Partecipa | Get involved
+R         Rejoignez notre communauté solidaire<i class="rays" aria-hidden="true"></i> >>>         {{ TX('cm.title') }}<i class="rays" aria-hidden="true"></i>
+K cm.title | Rejoignez notre communauté solidaire | Unisciti alla nostra comunità solidale | Join our solidarity community
+R         Donnez des aliments, offrez votre temps ou devenez partenaire.<br />Chaque geste compte ! >>>         {{ TX('cm.lead') }}<br />{{ TX('cm.every') }}
+K cm.lead | Donnez des aliments, offrez votre temps ou devenez partenaire. | Dona alimenti, offri il tuo tempo o diventa partner. | Give food, offer your time or become a partner.
+K cm.every | Chaque geste compte ! | Ogni gesto conta! | Every gesture counts!
+T cm.volunteer | Devenir volontaire | Diventa volontario | Become a volunteer
+T cm.partner | Devenir partenaire | Diventa partner | Become a partner
+@ components/current-needs/current-needs.component.html
+T nd.badge | Nos besoins actuels | I nostri bisogni attuali | Our current needs
+R <h2 id="needs-title">Aidez-nous à répondre aux besoins <span>de la semaine</span></h2> >>> <h2 id="needs-title">{{ TX('nd.title') }} <span>{{ TX('nd.titleAccent') }}</span></h2>
+K nd.title | Aidez-nous à répondre aux besoins | Aiutaci a rispondere ai bisogni | Help us meet the needs
+K nd.titleAccent | de la semaine | della settimana | of the week
+R         Chaque contribution, même petite, nous aide à collecter les produits essentiels et à les
+        redistribuer aux familles qui en ont le plus besoin. >>>         {{ TX('nd.lead') }}
+K nd.lead | Chaque contribution, même petite, nous aide à collecter les produits essentiels et à les redistribuer aux familles qui en ont le plus besoin. | Ogni contributo, anche piccolo, ci aiuta a raccogliere i prodotti essenziali e a ridistribuirli alle famiglie che ne hanno più bisogno. | Every contribution, however small, helps us collect essential products and pass them on to the families who need them most.
+T nd.all | Voir tous les besoins | Vedi tutti i bisogni | See all needs
+A aria-label nd.week | Collectes de la semaine | Raccolte della settimana | This week’s collections
+A aria-label nd.prev | Collecte précédente | Raccolta precedente | Previous collection
+A aria-label nd.next | Collecte suivante | Raccolta successiva | Next collection
+A aria-label nd.first | Choisir la première collecte affichée | Scegli la prima raccolta mostrata | Choose the first collection shown
+@ components/current-needs/current-needs.component.ts
+R           `${need.area} : ${Math.max(0, need.target - need.current)} ${need.unit} (${need.title})`, >>>           TX('nd.remaining', { area: need.area, n: Math.max(0, need.target - need.current), unit: need.unit, title: need.title }),
+K nd.remaining | {area} : {n} {unit} ({title}) | {area}: {n} {unit} ({title}) | {area}: {n} {unit} ({title})
+S nd.weekTitle | Besoins de la semaine | Bisogni della settimana | This week’s needs
+R       text: remaining + '. Ces besoins sont présentés à titre d’exemple.', >>>       text: TX('nd.example', { list: remaining }),
+K nd.example | {list}. Ces besoins sont présentés à titre d’exemple. | {list}. Questi bisogni sono presentati come esempio. | {list}. These needs are shown as an example.
+L nd.back | Revenir aux collectes | Torna alle raccolte | Back to the collections
+@ components/events-section/events-section.component.html
+R <span class="badge"><span aria-hidden="true">▦</span> Actualités &amp; Événements</span> >>> <span class="badge"><span aria-hidden="true">▦</span> {{ TX('ev.badge') }}</span>
+K ev.badge | Actualités & Événements | Notizie ed eventi | News & events
+T ev.title | Nos prochains événements | I nostri prossimi eventi | Our upcoming events
+T ev.lead | Rejoignez nos actions solidaires, nos collectes et nos rencontres avec la communauté. | Partecipa alle nostre azioni solidali, alle raccolte e agli incontri con la comunità. | Join our solidarity actions, collections and community meetings.
+R [attr.aria-label]="'Voir les détails : ' + event.title" >>> [attr.aria-label]="TX('ev.detailsAria', { title: event.title })"
+K ev.detailsAria | Voir les détails : {title} | Vedi i dettagli: {title} | See the details: {title}
+T ev.details | Voir les détails | Vedi i dettagli | See the details
+T ev.all | Voir tous les événements | Vedi tutti gli eventi | See all events
+T ev.allTitle | Tous les événements | Tutti gli eventi | All events
+A aria-label ev.close | Fermer | Chiudi | Close
+@ data/events.data.ts
+R export const communityEvents: readonly CommunityEvent[] = [ >>> /** Short date in the active language. */
+const day = (iso: string) =>
+  new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso + 'T12:00:00'));
+
+export const communityEvents: readonly CommunityEvent[] = [
+R     title: 'Grande collecte alimentaire',
+    date: '2025-01-18',
+    dateLabel: '18 janv. 2025',
+    hours: '09:00 – 17:00',
+    venue: 'Supermarché Solidaire, Torino',
+    summary: 'Collecte de denrées essentielles auprès de nos partenaires commerçants.', >>>     get title() { return TX('ev.e1.title'); },
+    date: '2025-01-18',
+    get dateLabel() { return day('2025-01-18'); },
+    hours: '09:00 – 17:00',
+    get venue() { return TX('ev.e1.venue'); },
+    get summary() { return TX('ev.e1.summary'); },
+K ev.e1.title | Grande collecte alimentaire | Grande raccolta alimentare | Big food collection
+K ev.e1.venue | Supermarché Solidaire, Torino | Supermercato Solidale, Torino | Solidarity Supermarket, Turin
+K ev.e1.summary | Collecte de denrées essentielles auprès de nos partenaires commerçants. | Raccolta di generi essenziali presso i nostri partner commercianti. | Collection of essential food from our partner shops.
+R     title: 'Journée de distribution solidaire',
+    date: '2025-01-25',
+    dateLabel: '25 janv. 2025',
+    hours: '10:00 – 16:00',
+    venue: 'Centre Social San Salvario',
+    summary: 'Distribution de paniers alimentaires aux familles en situation de précarité.', >>>     get title() { return TX('ev.e2.title'); },
+    date: '2025-01-25',
+    get dateLabel() { return day('2025-01-25'); },
+    hours: '10:00 – 16:00',
+    get venue() { return TX('ev.e2.venue'); },
+    get summary() { return TX('ev.e2.summary'); },
+K ev.e2.title | Journée de distribution solidaire | Giornata di distribuzione solidale | Solidarity distribution day
+K ev.e2.venue | Centre Social San Salvario | Centro Sociale San Salvario | San Salvario Community Centre
+K ev.e2.summary | Distribution de paniers alimentaires aux familles en situation de précarité. | Distribuzione di pacchi alimentari alle famiglie in difficoltà. | Food parcels handed to families in hardship.
+R     title: 'Atelier : Cuisine anti-gaspillage',
+    date: '2025-02-01',
+    dateLabel: '1 fév. 2025',
+    hours: '14:00 – 16:00',
+    venue: 'Maison de la Solidarité',
+    summary: 'Des idées simples et savoureuses pour cuisiner les surplus alimentaires.', >>>     get title() { return TX('ev.e3.title'); },
+    date: '2025-02-01',
+    get dateLabel() { return day('2025-02-01'); },
+    hours: '14:00 – 16:00',
+    get venue() { return TX('ev.e3.venue'); },
+    get summary() { return TX('ev.e3.summary'); },
+K ev.e3.title | Atelier : Cuisine anti-gaspillage | Laboratorio: cucina anti-spreco | Workshop: zero-waste cooking
+K ev.e3.venue | Maison de la Solidarité | Casa della Solidarietà | House of Solidarity
+K ev.e3.summary | Des idées simples et savoureuses pour cuisiner les surplus alimentaires. | Idee semplici e gustose per cucinare le eccedenze alimentari. | Simple, tasty ideas for cooking food surplus.
+@ components/hero-section/hero-section.component.html
+T he.kicker | Ensemble contre le gaspillage | Insieme contro lo spreco | Together against waste
+T he.l1 | De la solidarité | Solidarietà | Solidarity
+T he.l2 | pour une communauté | per una comunità | for a community
+R             >plus forte >>>             >{{ TX('he.l3') }}
+K he.l3 | plus forte | più forte | that is stronger
+R           Nous récupérons les excédents alimentaires et les redistribuons aux familles dans le
+          besoin. Ensemble, nous construisons une communauté plus solidaire et responsable. >>>           {{ TX('he.lead') }}
+K he.lead | Nous récupérons les excédents alimentaires et les redistribuons aux familles dans le besoin. Ensemble, nous construisons une communauté plus solidaire et responsable. | Recuperiamo le eccedenze alimentari e le ridistribuiamo alle famiglie in difficoltà. Insieme costruiamo una comunità più solidale e responsabile. | We recover food surplus and pass it on to families in need. Together we build a more caring, responsible community.
+T he.contribute | Contribuer maintenant | Contribuisci ora | Contribute now
+T he.volunteer | Devenir bénévole | Diventa volontario | Become a volunteer
+A alt he.alt1 | Une bénévole tient une caisse de légumes frais | Una volontaria tiene una cassetta di verdure fresche | A volunteer holds a crate of fresh vegetables
+A alt he.alt2 | Une bénévole prépare la collecte à Torino | Una volontaria prepara la raccolta a Torino | A volunteer prepares the collection in Turin
+A alt he.alt3 | Des bénévoles réunis au coucher du soleil | Volontari riuniti al tramonto | Volunteers together at sunset
+A alt he.alt4 | Des produits sont préparés pour la distribution | Prodotti preparati per la distribuzione | Products being prepared for distribution
+A alt he.alt5 | Une bénévole remet un colis alimentaire | Una volontaria consegna un pacco alimentare | A volunteer hands over a food parcel
+T he.join | Rejoignez notre action solidaire | Unisciti alla nostra azione solidale | Join our solidarity action
+T he.play | Voir notre impact | Guarda il nostro impatto | See our impact
+@ components/hero-section/hero-section.component.ts
+S he.play | Voir notre impact | Guarda il nostro impatto | See our impact
+S he.playText | Notre mission en images : récupérer les surplus, les redistribuer à Torino et agir ensemble contre le gaspillage. | La nostra missione in immagini: recuperare le eccedenze, ridistribuirle a Torino e agire insieme contro lo spreco. | Our mission in pictures: recover surplus, pass it on in Turin and act together against waste.
+L he.results | Découvrir nos résultats | Scopri i nostri risultati | Discover our results
+@ components/impact-section/impact-section.component.html
+T im.badge | Notre impact | Il nostro impatto | Our impact
+R <h2 id="impact-title">Des résultats concrets <span>pour la communauté</span></h2> >>> <h2 id="impact-title">{{ TX('im.title') }} <span>{{ TX('im.titleAccent') }}</span></h2>
+K im.title | Des résultats concrets | Risultati concreti | Real results
+K im.titleAccent | pour la communauté | per la comunità | for the community
+R         Grâce à nos partenaires et nos volontaires, nous transformons chaque don en un soutien réel. >>>         {{ TX('im.lead') }}
+K im.lead | Grâce à nos partenaires et nos volontaires, nous transformons chaque don en un soutien réel. | Grazie ai nostri partner e volontari, trasformiamo ogni donazione in un aiuto reale. | Thanks to our partners and volunteers, we turn every donation into real support.
+T im.discover | Découvrir notre impact | Scopri il nostro impatto | Discover our impact
+A aria-label im.results | Résultats de Buby Solidale | Risultati di Buby Solidale | Buby Solidale results
+@ components/impact-section/impact-section.component.ts
+S im.dlgTitle | Notre impact à Torino | Il nostro impatto a Torino | Our impact in Turin
+S im.dlgText | Les chiffres présentés illustrent les résultats que Buby Solidale peut suivre : kilos de nourriture récupérée, repas distribués, volontaires actifs et points de retrait. Ce sont des données de démonstration. | Le cifre mostrate illustrano i risultati che Buby Solidale può seguire: chili di cibo recuperato, pasti distribuiti, volontari attivi e punti di ritiro. Sono dati dimostrativi. | These figures show the results Buby Solidale can track: kilos of food recovered, meals given out, active volunteers and pickup points. They are demonstration data.
+L im.seeNeeds | Voir les besoins actuels | Vedi i bisogni attuali | See current needs
+@ components/need-card/need-card.component.html
+R [attr.aria-valuetext]="item.current + ' sur ' + item.target + ' ' + item.unit" >>> [attr.aria-valuetext]="TX('nc.valuetext', { current: item.current, target: item.target, unit: item.unit })"
+K nc.valuetext | {current} sur {target} {unit} | {current} su {target} {unit} | {current} of {target} {unit}
+R [attr.aria-label]="'Contribuer : ' + item.title" >>> [attr.aria-label]="TX('nc.contributeAria', { title: item.title })"
+K nc.contributeAria | Contribuer : {title} | Contribuisci: {title} | Contribute: {title}
+T nc.contribute | Contribuer | Contribuisci | Contribute
+@ components/solidarity-pillars/solidarity-pillars.component.html
+A aria-label sp.label | Les piliers de notre mission | I pilastri della nostra missione | The pillars of our mission
+@ data/hero.data.ts
+L he.beneficiaries | Bénéficiaires | Beneficiari | Beneficiaries
+L he.partners | Partenaires | Partner | Partners
+L he.saved | Aliments sauvés | Alimenti salvati | Food saved
+R   { icon: 'food-collection', title: 'Récupérer', detail: 'les surplus' },
+  { icon: 'recycling', title: 'Réduire', detail: 'le gaspillage' },
+  { icon: 'solidarity', title: 'Nourrir', detail: 'la solidarité' }, >>>   { icon: 'food-collection', get title() { return TX('pl.t1'); }, get detail() { return TX('pl.d1'); } },
+  { icon: 'recycling', get title() { return TX('pl.t2'); }, get detail() { return TX('pl.d2'); } },
+  { icon: 'solidarity', get title() { return TX('pl.t3'); }, get detail() { return TX('pl.d3'); } },
+K pl.t1 | Récupérer | Recuperare | Recover
+K pl.d1 | les surplus | le eccedenze | surplus
+K pl.t2 | Réduire | Ridurre | Reduce
+K pl.d2 | le gaspillage | lo spreco | waste
+K pl.t3 | Nourrir | Nutrire | Nourish
+K pl.d3 | la solidarité | la solidarietà | solidarity
+@ data/solidarity-cycle.data.ts
+R   { icon: 'food-collection', title: 'Collecte', detail: 'des surplus' },
+  { icon: 'transportation', title: 'Transport', detail: 'sécurisé' },
+  { icon: 'distribution', title: 'Distribution', detail: 'aux bénéficiaires' },
+  { icon: 'sustainability', title: 'Impact', detail: 'positif' }, >>>   { icon: 'food-collection', get title() { return TX('cy.t1'); }, get detail() { return TX('cy.d1'); } },
+  { icon: 'transportation', get title() { return TX('cy.t2'); }, get detail() { return TX('cy.d2'); } },
+  { icon: 'distribution', get title() { return TX('cy.t3'); }, get detail() { return TX('cy.d3'); } },
+  { icon: 'sustainability', get title() { return TX('cy.t4'); }, get detail() { return TX('cy.d4'); } },
+K cy.t1 | Collecte | Raccolta | Collection
+K cy.d1 | des surplus | delle eccedenze | of surplus
+K cy.t2 | Transport | Trasporto | Transport
+K cy.d2 | sécurisé | sicuro | done safely
+K cy.t3 | Distribution | Distribuzione | Distribution
+K cy.d3 | aux bénéficiaires | ai beneficiari | to beneficiaries
+K cy.t4 | Impact | Impatto | Impact
+K cy.d4 | positif | positivo | that is positive
+@ data/weekly-needs.data.ts
+R     description: 'Fruits et légumes frais', >>>     get description() { return TX('wn.fruit'); },
+K wn.fruit | Fruits et légumes frais | Frutta e verdura fresca | Fresh fruit and vegetables
+R     description: 'Pâtes, riz et légumineuses', >>>     get description() { return TX('wn.pasta'); },
+K wn.pasta | Pâtes, riz et légumineuses | Pasta, riso e legumi | Pasta, rice and pulses
+R     description: 'Lait et produits laitiers', >>>     get description() { return TX('wn.dairy'); },
+K wn.dairy | Lait et produits laitiers | Latte e latticini | Milk and dairy
+R     description: 'Produits d’hygiène', >>>     get description() { return TX('wn.hygiene'); },
+K wn.hygiene | Produits d’hygiène | Prodotti per l’igiene | Hygiene products

@@ -1,3 +1,4 @@
+import { tAdmin } from '../../admin.i18n';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 import { UserAvatarComponent } from '../../../../shared/ui/user-avatar/user-avatar.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -12,7 +13,7 @@ import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { TableModule, type TableLazyLoadEvent } from 'primeng/table';
 import { TableEmptyComponent } from '../../../../shared/ui/table-empty/table-empty.component';
-import { PAGE_REPORT, keepLast, skeletonRows } from '../../../../shared/ui/table-empty/table-states';
+import { pageReport, keepLast, skeletonRows } from '../../../../shared/ui/table-empty/table-states';
 import { Select } from 'primeng/select';
 import { Skeleton } from 'primeng/skeleton';
 import { Tag } from 'primeng/tag';
@@ -34,6 +35,7 @@ import { UserDetailComponent } from './user-detail/user-detail.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   protected readonly me = inject(AccountService).user;
   protected readonly canInvite = computed(() => !!this.me()?.permissions?.includes('invitations.manage'));
@@ -52,14 +54,15 @@ export class UsersComponent {
   });
 
   protected readonly shown = keepLast(this.users);
-  protected readonly report = PAGE_REPORT;
+  protected get report() { return pageReport(); }
   protected readonly placeholders = skeletonRows(8);
   /** PrimeNG wants a mutable array: the page's rows, or skeleton rows before the first answer. */
   protected readonly rows = computed(() => [...(this.shown()?.items ?? this.placeholders)]);
 
-  protected readonly roleOptions = [{ label: 'Tous les rôles', value: '' },
-    ...Object.entries(roleLabels).map(([value, label]) => ({ label, value }))];
-  protected readonly statusOptions = [{ label: 'Tous les statuts', value: '' }, { label: 'Actifs', value: 'actif' }, { label: 'Suspendus', value: 'suspendu' }];
+  protected readonly roleOptions = computed(() =>
+    [{ label: tAdmin('us.allRoles'), value: '' }, ...Object.entries(roleLabels).map(([value, label]) => ({ label, value }))]);
+  protected readonly statusOptions = computed(() =>
+    [{ label: tAdmin('us.allStatuses'), value: '' }, { label: tAdmin('us.actives'), value: 'actif' }, { label: tAdmin('us.suspendeds'), value: 'suspendu' }]);
   protected readonly roleLabels = roleLabels;
   protected readonly stamp = stamp;
 

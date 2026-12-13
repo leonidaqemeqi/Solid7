@@ -1,0 +1,111 @@
+# feature: coordinator
+@ data-access/stock-adjust.logic.ts
+R   avarie: 'Produit abîmé',
+  perime: 'Produit périmé',
+  perte: 'Perte ou casse',
+  inventaire: 'Inventaire physique',
+  autre: 'Autre raison', >>>   get avarie() { return TX('sa.avarie'); },
+  get perime() { return TX('sa.perime'); },
+  get perte() { return TX('sa.perte'); },
+  get inventaire() { return TX('sa.inventaire'); },
+  get autre() { return TX('sa.autre'); },
+K sa.avarie | Produit abîmé | Prodotto danneggiato | Damaged product
+K sa.perime | Produit périmé | Prodotto scaduto | Expired product
+K sa.perte | Perte ou casse | Perdita o rottura | Loss or breakage
+K sa.inventaire | Inventaire physique | Inventario fisico | Physical count
+K sa.autre | Autre raison | Altro motivo | Other reason
+S sa.qtyRemove | Indiquez la quantité à retirer. | Indica la quantità da togliere. | Enter the quantity to remove.
+S sa.qtyCounted | Indiquez la quantité comptée. | Indica la quantità contata. | Enter the counted quantity.
+R `Il n’y a que ${fmt(before)} en stock.` >>> TX('sa.onlyStock', { kg: fmt(before) })
+K sa.onlyStock | Il n’y a que {kg} en stock. | Ci sono solo {kg} in magazzino. | There is only {kg} in stock.
+S sa.already | Le stock est déjà à cette quantité. | Le scorte sono già a questa quantità. | Stock is already at this quantity.
+S sa.chooseReason | Choisissez une raison. | Scegli un motivo. | Choose a reason.
+S sa.explain | Précisez la raison. | Specifica il motivo. | Explain the reason.
+@ data-access/stocks.logic.ts
+L sk.short | Carence | Carenza | Shortage
+L sk.risk | Risque de gaspillage | Rischio di spreco | Waste risk
+L sk.ok | Optimal | Ottimale | Optimal
+@ pages/stocks/adjust-history/adjust-history.component.html
+T sa.recent | Corrections récentes | Rettifiche recenti | Recent corrections
+T sa.historyError | Impossible de charger l’historique des corrections. | Impossibile caricare lo storico delle rettifiche. | Could not load the correction history.
+T sa.none90 | Aucune correction sur les 90 derniers jours. | Nessuna rettifica negli ultimi 90 giorni. | No correction in the last 90 days.
+@ pages/stocks/point-stock/point-stock.component.html
+T sk.byPoint | Stock par point de retrait | Scorte per punto di ritiro | Stock by pickup point
+T sk.byPointLead | Quantités disponibles par catégorie, comparées au seuil minimum. | Quantità disponibili per categoria, confrontate con la soglia minima. | Available quantities by category, compared with the minimum threshold.
+T aw.point | Point de retrait | Punto di ritiro | Pickup point
+R <b>Capacité · {{ p.nome }}</b> >>> <b>{{ TX('pt.capacity') }} · {{ p.nome }}</b>
+R [attr.aria-label]="'En stock ' + kg(p.stock_kg) + ', en arrivée ' + kg(p.in_arrivo_kg) + ', libre ' + kg(p.capacita_libera_kg)" >>> [attr.aria-label]="TX('pt.barDetail', { stock: kg(p.stock_kg), incoming: kg(p.in_arrivo_kg), free: kg(p.capacita_libera_kg) })"
+R <span><i class="in-stock"></i>En stock {{ kg(p.stock_kg) }}</span>
+        <span><i class="incoming"></i>En arrivée {{ kg(p.in_arrivo_kg) }}</span>
+        <span>Libre {{ kg(p.capacita_libera_kg) }}</span> >>> <span><i class="in-stock"></i>{{ TX('pt.inStockCap') }} {{ kg(p.stock_kg) }}</span>
+        <span><i class="incoming"></i>{{ TX('sk.arriving') }} {{ kg(p.in_arrivo_kg) }}</span>
+        <span>{{ TX('pt.freeCap') }} {{ kg(p.capacita_libera_kg) }}</span>
+K sk.arriving | En arrivée | In arrivo | Arriving
+T sk.followed | familles suivies | famiglie seguite | families followed
+T sk.district | quartier | quartiere | district
+T aw.colCategory | Catégorie | Categoria | Category
+T sk.available | Disponible | Disponibile | Available
+T sk.threshold | Seuil | Soglia | Threshold
+T aw.colCover | Couverture | Copertura | Cover
+T sk.within48 | Sous 48 h | Entro 48 h | Within 48 h
+T db.state | État | Stato | Status
+T sk.actions | Actions | Azioni | Actions
+R [attr.aria-label]="r.coverage + ' % du seuil'" >>> [attr.aria-label]="TX('sk.pctThreshold', { pct: r.coverage })"
+R <small>{{ r.coverage }} % du seuil</small> >>> <small>{{ TX('sk.pctThreshold', { pct: r.coverage }) }}</small>
+K sk.pctThreshold | {pct} % du seuil | {pct} % della soglia | {pct} % of threshold
+R [attr.aria-label]="'Corriger le stock ' + r.label">Corriger</button> >>> [attr.aria-label]="TX('sk.correctAria', { cat: r.label })">{{ TX('sk.correct') }}</button>
+K sk.correctAria | Corriger le stock {cat} | Rettifica le scorte {cat} | Correct the stock {cat}
+K sk.correct | Corriger | Rettifica | Correct
+T pt.noStock | Aucun stock enregistré pour ce point. | Nessuna scorta registrata per questo punto. | No stock recorded for this point.
+T sk.noPoint | Aucun point de retrait n’est enregistré. | Nessun punto di ritiro registrato. | No pickup point recorded.
+@ pages/stocks/point-stock/point-stock.component.ts
+R note: n ? `${n} alerte${n > 1 ? 's' : ''}` : 'OK' >>> note: n ? TX('sk.alerts', { n }) : 'OK'
+K sk.alerts | {n} alerte(s) | {n} avvisi | {n} alert(s)
+@ pages/stocks/priority-panel/priority-panel.component.html
+T sk.expiringSoon | Expirent bientôt | Scadono presto | Expiring soon
+T sk.fefo | À distribuer en premier : premier périmé, premier sorti. | Da distribuire per primi: primo a scadere, primo a uscire. | Give out first: first to expire, first out.
+T sk.nothing48 | Rien n’expire dans les 48 prochaines heures. | Niente scade nelle prossime 48 ore. | Nothing expires in the next 48 hours.
+T sk.worst | Plus fortes carences | Carenze maggiori | Largest shortages
+R [attr.aria-label]="coverage(s.line) + ' % du seuil'" >>> [attr.aria-label]="TX('sk.pctThreshold', { pct: coverage(s.line) })"
+T sk.noneBelow | Aucune catégorie sous son seuil minimum. | Nessuna categoria sotto la soglia minima. | No category below its minimum threshold.
+T sk.toAssign | Voir les dons à affecter | Vedi le donazioni da assegnare | See donations to assign
+@ pages/stocks/stock-adjust/stock-adjust.component.html
+R <span class="muted">En stock : {{ fmt(before()) }}</span> >>> <span class="muted">{{ TX('sa.inStock', { kg: fmt(before()) }) }}</span>
+K sa.inStock | En stock : {kg} | In magazzino: {kg} | In stock: {kg}
+T sa.kind | Type de correction | Tipo di rettifica | Correction type
+S sa.toRemove | Quantité à retirer | Quantità da togliere | Quantity to remove
+S sa.counted | Quantité comptée sur place | Quantità contata sul posto | Quantity counted on site
+R locale="fr-FR" >>> [locale]="locale()"
+A placeholder sa.example | Ex. 5 kg | Es. 5 kg | E.g. 5 kg
+T sa.reason | Raison | Motivo | Reason
+A placeholder sa.choose | Choisir | Scegli | Choose
+R Note {{ reason() === 'autre' ? '(obligatoire)' : '(facultatif)' }} >>> {{ reason() === 'autre' ? TX('sa.noteRequired') : TX('sa.noteOptional') }}
+K sa.noteRequired | Note (obligatoire) | Nota (obbligatoria) | Note (required)
+K sa.noteOptional | Note (facultatif) | Nota (facoltativa) | Note (optional)
+A placeholder sa.notePh | Ex. cartons mouillés lors du transport | Es. cartoni bagnati durante il trasporto | E.g. boxes got wet in transport
+T sa.cancel | Annuler | Annulla | Cancel
+T sa.save | Enregistrer la correction | Salva la rettifica | Save the correction
+@ pages/stocks/stock-adjust/stock-adjust.component.ts
+L sa.remove | Retirer du stock | Togli dalle scorte | Remove from stock
+L sa.count | Inventaire | Inventario | Stock count
+S sa.denied | Votre compte ne peut pas corriger le stock. | Il tuo account non può rettificare le scorte. | Your account cannot correct stock.
+S sa.later | Réessayez dans un instant. | Riprova tra un momento. | Try again in a moment.
+@ pages/stocks/stocks.component.html
+A title sk.title | Stocks et péremptions | Scorte e scadenze | Stock and expiry
+A description sk.description | Suivez les quantités de chaque point de retrait et agissez avant la péremption. | Segui le quantità di ogni punto di ritiro e agisci prima della scadenza. | Follow each pickup point’s quantities and act before expiry.
+A aria-label common.loading | Chargement | Caricamento | Loading
+T sk.loadError | Impossible de charger les stocks. | Impossibile caricare le scorte. | Could not load the stock.
+T common.retry | Réessayer | Riprova | Try again
+T sk.denied | Votre compte ne peut pas consulter les stocks. | Il tuo account non può consultare le scorte. | Your account cannot view the stock.
+A aria-label aw.keyFigures | Chiffres clés | Cifre chiave | Key figures
+R En stock, {{ points().length }} point{{ points().length > 1 ? 's' : '' }} >>> {{ TX('sk.inStockPoints', { n: points().length }) }}
+K sk.inStockPoints | En stock, {n} point(s) | In magazzino, {n} punti | In stock, {n} point(s)
+R Catégorie{{ t.shortages > 1 ? 's' : '' }} en carence >>> {{ TX('sk.shortCats') }}
+K sk.shortCats | Catégories en carence | Categorie in carenza | Categories short
+T sk.exp48 | Expirent sous 48 h | Scadono entro 48 h | Expire within 48 h
+T sk.usedCap | Capacité utilisée | Capacità usata | Capacity used
+A aria-label sk.priority | À traiter en priorité | Da gestire per primi | To handle first
+A header sk.correctTitle | Corriger le stock | Rettifica le scorte | Correct the stock
+@ pages/stocks/stocks.component.ts
+R this.toast.add({ severity: 'success', summary: 'Stock corrigé', >>> this.toast.add({ severity: 'success', summary: TX('sk.corrected'),
+K sk.corrected | Stock corrigé | Scorte rettificate | Stock corrected

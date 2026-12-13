@@ -1,3 +1,5 @@
+import { locale } from '../../../../../core/i18n';
+import { tCoordinator } from '../../../coordinator.i18n';
 import { UserAvatarComponent } from '../../../../../shared/ui/user-avatar/user-avatar.component';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +18,7 @@ import type { PlannedShift, RosterVolunteer } from '../../../data-access/volunte
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShiftRowComponent {
+  protected readonly tx = tCoordinator;
   readonly shift = input.required<PlannedShift>();
   readonly today = input.required<string>();
   readonly roster = input.required<readonly RosterVolunteer[]>();
@@ -35,10 +38,10 @@ export class ShiftRowComponent {
     const s = this.shift();
     const weekday = ((new Date(s.data_turno + 'T12:00:00').getDay() + 6) % 7) + 1;
     return availableFor(this.roster(), this.shifts(), s.data_turno, s.fascia_oraria)
-      .map((v) => ({ label: v.nome + (v.giorni.includes(weekday) ? ' · disponible ce jour' : ''), value: v.id_volontario }));
+      .map((v) => ({ label: v.nome + (v.giorni.includes(weekday) ? tCoordinator('vo.availableDay') : ''), value: v.id_volontario }));
   });
 
   protected hours(v: number) {
-    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(v) + ' h';
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) + ' h';
   }
 }

@@ -1,3 +1,5 @@
+import { tAdmin } from '../../../admin.i18n';
+import { locale } from '../../../../../core/i18n';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -16,6 +18,7 @@ import { AdminService } from '../../../data-access/admin.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvitationsPanelComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   private readonly toast = inject(MessageService);
   protected readonly list = rxResource({ stream: () => this.api.invitations() });
@@ -45,12 +48,12 @@ export class InvitationsPanelComponent {
   }
 
   protected expiry(seconds: number) {
-    return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(seconds * 1000);
+    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(seconds * 1000);
   }
 
   private fail(e: HttpErrorResponse) {
     this.busy.set(false);
-    this.toast.add({ severity: 'error', summary: 'Action impossible',
-      detail: typeof e.error?.detail === 'string' ? e.error.detail : 'Réessayez dans un instant.', life: 6000 });
+    this.toast.add({ severity: 'error', summary: tAdmin('us.failed'),
+      detail: typeof e.error?.detail === 'string' ? e.error.detail : tAdmin('common.later'), life: 6000 });
   }
 }

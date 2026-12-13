@@ -1,3 +1,4 @@
+import { tAbout } from '../../about.i18n';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { sitePaths } from '../../../../core/config/site-paths';
@@ -11,5 +12,6 @@ import { OrganicImageComponent } from '../../../../shared/ui/organic-image/organ
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutIntroComponent {
+  protected readonly tx = tAbout;
   protected readonly home = sitePaths.home;
 }

@@ -3,26 +3,26 @@
     <button
       class="round dialog-close"
       type="button"
-      aria-label="Fermer la recherche"
+      [attr.aria-label]="tCore('search.close')"
       (click)="close()"
     >
       <app-icon name="close" />
     </button>
-    <h2 id="search-title">Rechercher sur le site</h2>
-    <label class="sr-only" for="site-query">Rechercher une rubrique</label>
+    <h2 id="search-title">{{ tCore('search.title') }}</h2>
+    <label class="sr-only" for="site-query">{{ tCore('search.label') }}</label>
     <input
       id="site-query"
       type="search"
-      placeholder="Rechercher une rubrique"
+      [placeholder]="tCore('search.label')"
       [value]="query()"
       (input)="query.set($event.target.value)"
       autofocus
     />
-    <ul aria-label="Résultats">
+    <ul [attr.aria-label]="tCore('search.results')">
       @for (item of results(); track item.label) {
         <li><b-site-link [destination]="item" (selected)="close()" /></li>
       } @empty {
-        <li class="empty" role="status">Aucune rubrique trouvée.</li>
+        <li class="empty" role="status">{{ tCore('search.empty') }}</li>
       }
     </ul>
   </div>

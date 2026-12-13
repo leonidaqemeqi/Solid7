@@ -1,29 +1,29 @@
 <section class="frame">
   <div class="card">
-    <a routerLink="/">← Retour à l’accueil</a>
+    <a routerLink="/">{{ t('backHome') }}</a>
     <img src="brand.svg" alt="" width="48" height="48" />
     @if (accounts.user(); as a) {
-      <h1>Mon compte</h1>
+      <h1>{{ t('myAccount') }}</h1>
       <p>{{ a.name }} · {{ roles[a.role] }}</p>
       <p>{{ a.email }}</p>
-      <a class="button" [routerLink]="homes[a.role]">Accéder à mon espace</a>
-      <button class="button button--outline" (click)="logout()">Se déconnecter</button>
+      <a class="button" [routerLink]="homes[a.role]">{{ t('goToSpace') }}</a>
+      <button class="button button--outline" (click)="logout()">{{ t('logout') }}</button>
     } @else {
-      <h1>{{ register ? 'Créer un compte' : 'Se connecter' }}</h1>
+      <h1>{{ register ? t('createAccount') : t('login') }}</h1>
       <form [formGroup]="form" ngNativeValidate (ngSubmit)="submit()">
         @if (register) {
           <label
-            >Nom<input formControlName="name" required maxlength="80" autocomplete="name" /></label
+            >{{ t('name') }}<input formControlName="name" required maxlength="80" autocomplete="name" /></label
           ><label
-            >Mon rôle<select formControlName="role">
-              <option value="donor">Donateur</option>
-              <option value="volunteer">Bénévole</option>
-              <option value="coordinator">Coordinateur</option>
+            >{{ t('myRole') }}<select formControlName="role">
+              <option value="donor">{{ roles.donor }}</option>
+              <option value="volunteer">{{ roles.volunteer }}</option>
+              <option value="coordinator">{{ roles.coordinator }}</option>
             </select></label
           >
           @if (form.controls.role.value === 'coordinator') {
             <label
-              >Invitation du coordinateur<input
+              >{{ t('invitation') }}<input
                 formControlName="invitation"
                 required
                 autocomplete="off"
@@ -31,14 +31,14 @@
           }
         }
         <label
-          >Adresse e-mail<input
+          >{{ t('email') }}<input
             formControlName="email"
             type="email"
             required
             maxlength="254"
             autocomplete="email" /></label
         ><label
-          >Mot de passe<input
+          >{{ t('password') }}<input
             formControlName="password"
             type="password"
             required
@@ -47,18 +47,18 @@
             [attr.autocomplete]="register ? 'new-password' : 'current-password'"
         /></label>
         @if (register) {
-          <small>12 caractères minimum.</small>
+          <small>{{ t('passwordHint') }}</small>
         }
         <button class="button" [disabled]="busy()">
-          {{ busy() ? 'Veuillez patienter…' : register ? 'Créer mon compte' : 'Se connecter' }}
+          {{ busy() ? t('wait') : register ? t('createMine') : t('login') }}
         </button>
       </form>
       <a
         [routerLink]="register ? '/login' : '/register'"
         [queryParams]="{ returnUrl: returnUrl }"
-        >{{ register ? 'Déjà inscrit ? Se connecter' : 'Créer un compte' }}</a
+        >{{ register ? t('alreadyRegistered') : t('createAccount') }}</a
       >
-      <a routerLink="/demo" class="demo-link">Découvrir la plateforme avec l’espace démo</a>
+      <a routerLink="/demo" class="demo-link">{{ t('demo') }}</a>
     }
     @if (error()) {
       <p role="alert">{{ error() }}</p>

@@ -1,3 +1,4 @@
+import { tAdmin } from '../../../admin.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { KeyValuePipe } from '@angular/common';
@@ -18,6 +19,7 @@ import { AdminService } from '../../../data-access/admin.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RowEditorComponent {
+  protected readonly tx = tAdmin;
   private readonly api = inject(AdminService);
   readonly table = input.required<string>();
   readonly columns = input.required<readonly ColumnInfo[]>();
@@ -38,8 +40,8 @@ export class RowEditorComponent {
   }
 
   protected hint(c: ColumnInfo) {
-    const kind = c.type === 'integer' ? 'nombre entier' : c.type === 'real' ? 'nombre' : 'texte';
-    return [kind, c.fk ? `référence ${c.fk.table}` : '', c.default !== null ? `par défaut ${c.default}` : '', c.nullable ? 'facultatif' : '']
+    const kind = c.type === 'integer' ? tAdmin('re.integer') : c.type === 'real' ? tAdmin('re.number') : tAdmin('re.text');
+    return [kind, c.fk ? tAdmin('re.ref', { table: c.fk.table }) : '', c.default !== null ? tAdmin('re.default', { value: String(c.default) }) : '', c.nullable ? tAdmin('re.optional') : '']
       .filter(Boolean).join(' · ');
   }
 
@@ -58,7 +60,7 @@ export class RowEditorComponent {
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
         const d = e.error?.detail;
-        this.error.set(typeof d === 'string' ? d : Array.isArray(d) ? 'Valeur invalide.' : 'Réessayez dans un instant.');
+        this.error.set(typeof d === 'string' ? d : Array.isArray(d) ? tAdmin('re.invalid') : tAdmin('common.later'));
       },
     });
   }

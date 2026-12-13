@@ -1,3 +1,4 @@
+import { tVolunteer } from '../../volunteer.i18n';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountService } from '../../../../core/services/account.service';
@@ -9,7 +10,7 @@ import {
   labels,
   Status,
 } from '../../data-access/bookings.service';
-import { category, photos } from '../../data-access/missions.service';
+import { category, categoryName, photos } from '../../data-access/missions.service';
 import { BookingDetailComponent } from '../../sections/booking-detail/booking-detail.component';
 import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.component';
 @Component({
@@ -18,11 +19,13 @@ import { AppIconComponent } from '../../../../shared/ui/app-icon/app-icon.compon
   styleUrl: './bookings.component.scss',
 })
 export class BookingsComponent {
+  protected readonly tx = tVolunteer;
   private api = inject(BookingsService);
   protected accounts = inject(AccountService);
   protected paths = accountPaths;
   protected labels = labels;
   protected category = category;
+  protected categoryName = categoryName;
   protected photos = photos;
   protected date = formatDay;
   protected rows = signal<Booking[]>([]);
@@ -45,11 +48,11 @@ export class BookingsComponent {
   protected metrics = computed(
     () =>
       [
-        { label: 'À venir', v: this.count('upcoming'), icon: 'food-collection' },
-        { label: 'Terminées', v: this.count('completed'), icon: 'volunteers' },
-        { label: 'Annulées', v: this.count('cancelled'), icon: 'close' },
+        { get label() { return tVolunteer('bk.upcoming'); }, v: this.count('upcoming'), icon: 'food-collection' },
+        { get label() { return tVolunteer('bk.completed'); }, v: this.count('completed'), icon: 'volunteers' },
+        { get label() { return tVolunteer('bk.cancelled'); }, v: this.count('cancelled'), icon: 'close' },
         {
-          label: 'Heures vérifiées',
+          get label() { return tVolunteer('vh.verified'); },
           v: this.rows().reduce((s, b) => s + b.verified_hours, 0) + ' h',
           icon: 'charity',
         },
@@ -73,12 +76,12 @@ export class BookingsComponent {
     this.busy.set(true);
     this.api.cancel(b.id).subscribe({
       next: () => {
-        this.notice.set('Réservation annulée. La place est de nouveau disponible.');
+        this.notice.set(tVolunteer('bo.cancelled'));
         this.busy.set(false);
         this.load();
       },
       error: (e) => {
-        this.notice.set(e.error?.detail || 'Annulation impossible.');
+        this.notice.set(e.error?.detail || tVolunteer('bo.cancelFailed'));
         this.busy.set(false);
         this.load();
       },

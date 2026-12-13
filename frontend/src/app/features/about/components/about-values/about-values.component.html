@@ -1,14 +1,14 @@
 <section class="frame values" aria-labelledby="about-values-title">
   <div class="values-heading">
     <div>
-      <b-section-badge>Nos valeurs</b-section-badge>
-      <h2 id="about-values-title">Les principes qui nous guident</h2>
+      <b-section-badge>{{ tx('av.badge') }}</b-section-badge>
+      <h2 id="about-values-title">{{ tx('av.title') }}</h2>
     </div>
-    <div class="values-controls" role="group" aria-label="Mettre en avant une valeur">
+    <div class="values-controls" role="group" [attr.aria-label]="tx('av.highlight')">
       <button
         class="round"
         type="button"
-        aria-label="Valeur précédente"
+        [attr.aria-label]="tx('av.prev')"
         [disabled]="active() === 0"
         (click)="move(-1)"
       >
@@ -17,7 +17,7 @@
       <button
         class="round"
         type="button"
-        aria-label="Valeur suivante"
+        [attr.aria-label]="tx('av.next')"
         [disabled]="active() === values.length - 1"
         (click)="move(1)"
       >

@@ -1,3 +1,4 @@
+import { tCoordinator } from '../../../coordinator.i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ import { availableFor, slot } from '../../../data-access/volunteers.logic';
 import type { PlannedShift, RosterVolunteer } from '../../../data-access/volunteers.model';
 import { VolunteersService } from '../../../data-access/volunteers.service';
 
-const TASKS = ['Collecte alimentaire', 'Tri des produits', 'Aide à la distribution', 'Accueil des familles', 'Transport'];
+const TASKS = () => tCoordinator('vo.tasks').split('|');
 
 /** Plans a shift at a point, open to volunteers or directly assigned. */
 @Component({
@@ -21,6 +22,7 @@ const TASKS = ['Collecte alimentaire', 'Tri des produits', 'Aide à la distribut
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShiftFormComponent {
+  protected readonly tx = tCoordinator;
   private readonly api = inject(VolunteersService);
   readonly points = input.required<readonly PickupPoint[]>();
   readonly roster = input.required<readonly RosterVolunteer[]>();
@@ -29,13 +31,13 @@ export class ShiftFormComponent {
   readonly created = output<PlannedShift>();
   readonly closed = output<void>();
 
-  protected readonly tasks = TASKS;
+  protected get tasks() { return TASKS(); }
   protected readonly form = new FormGroup({
     point: new FormControl<number | null>(null, Validators.required),
     day: new FormControl('', { nonNullable: true, validators: Validators.required }),
     start: new FormControl('09:00', { nonNullable: true }),
     end: new FormControl('12:00', { nonNullable: true }),
-    task: new FormControl(TASKS[0], { nonNullable: true, validators: [Validators.required, Validators.maxLength(80)] }),
+    task: new FormControl(TASKS()[0], { nonNullable: true, validators: [Validators.required, Validators.maxLength(80)] }),
     volunteer: new FormControl<number | null>(null),
   });
   protected readonly value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
@@ -54,17 +56,17 @@ export class ShiftFormComponent {
   protected readonly problems = computed(() => {
     const v = this.value();
     return {
-      point: v.point ? '' : 'Choisissez un point.',
-      day: !v.day ? 'Choisissez une date.' : v.day < this.today() ? 'La date est passée.' : '',
-      slot: this.slotLabel() ? '' : 'La fin doit suivre le début.',
-      task: (v.task ?? '').trim().length >= 2 ? '' : 'Indiquez la mission.',
+      point: v.point ? '' : tCoordinator('vo.choosePoint'),
+      day: !v.day ? tCoordinator('vo.chooseDate') : v.day < this.today() ? tCoordinator('vo.past') : '',
+      slot: this.slotLabel() ? '' : tCoordinator('vo.endAfter'),
+      task: (v.task ?? '').trim().length >= 2 ? '' : tCoordinator('vo.enterTask'),
     };
   });
   protected readonly ready = computed(() => Object.values(this.problems()).every((p) => !p));
 
   /** Called by the page each time the dialog opens. */
   reset(day: string, point: number | null) {
-    this.form.reset({ point, day, start: '09:00', end: '12:00', task: TASKS[0], volunteer: null });
+    this.form.reset({ point, day, start: '09:00', end: '12:00', task: TASKS()[0], volunteer: null });
     this.sent.set(false);
     this.error.set('');
   }
@@ -86,7 +88,7 @@ export class ShiftFormComponent {
       error: (e: { status?: number; error?: { detail?: unknown } }) => {
         this.busy.set(false);
         const d = e.error?.detail;
-        this.error.set(typeof d === 'string' ? d : e.status === 422 ? 'Vérifiez les champs du créneau.' : 'Créneau non enregistré. Réessayez.');
+        this.error.set(typeof d === 'string' ? d : e.status === 422 ? tCoordinator('vo.checkFields') : tCoordinator('vo.notSaved'));
       },
     });
   }
