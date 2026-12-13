@@ -1,0 +1,11 @@
+**/node_modules
+**/.venv
+**/__pycache__
+frontend/dist
+frontend/.angular
+backend/*.sqlite
+backend/tests
+.env
+.env.*
+Claude outputs
+data-ai-engine/datiGrezzi

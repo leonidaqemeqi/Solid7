@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd frontend && npm ci",
+  "buildCommand": "cd frontend && npx ng build",
+  "outputDirectory": "frontend/dist/buby-solidale/browser",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{backend/app/**,backend/deploy/**,database/buby_solidale.sql}",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/((?!.*\.).*)", "destination": "/index.html" }
+  ]
+}
