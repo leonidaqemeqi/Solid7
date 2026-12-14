@@ -7,6 +7,9 @@ Values are read on each call, not at import, so tests can patch the environment 
 | SOLID7_DB             | backend/demo.sqlite   | path of the SQLite database                         |
 | SOLID7_DEMO           | (off)                 | "1" opens the /demo one-click sign-in (local only)  |
 | SOLID7_SECURE_COOKIE  | (off)                 | "1" forces the Secure flag on the session cookie    |
+| SOLID7_TURSO_URL      | (off)                 | shared Turso database (libsql://…) used instead of SOLID7_DB (Vercel) |
+| SOLID7_TURSO_TOKEN    | (none)                | Turso access token for SOLID7_TURSO_URL             |
+| SOLID7_SKIP_MIGRATE   | (off)                 | "1" skips the startup migrations (Vercel + Turso)   |
 | SOLID7_SESSION_SECRET | (off)                 | signs the session cookie so every server instance accepts it (Vercel) |
 | SEED_PASSWORD         | (asked)               | password given to the seeded demo accounts          |
 | SOLID7_SMTP_HOST      | (off)                 | SMTP server for the chat e-mail alert (app.shared.mailer) |
@@ -38,6 +41,18 @@ def demo_enabled():
 
 def secure_cookie():
     return os.getenv("SOLID7_SECURE_COOKIE") == "1"
+
+
+def turso():
+    """(url, token) of the shared Turso database, or None to use the local SQLite file."""
+    url, token = os.getenv("SOLID7_TURSO_URL", ""), os.getenv("SOLID7_TURSO_TOKEN", "")
+    if url.startswith("libsql://") and not token:
+        return None  # a hosted database without its token: stay on the local file rather than fail
+    return (url, token) if url else None
+
+
+def skip_migrate():
+    return os.getenv("SOLID7_SKIP_MIGRATE") == "1"
 
 
 def session_secret():

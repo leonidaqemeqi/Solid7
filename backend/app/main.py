@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from app.accounts import photos, profiles
 from app.ai import communications
 from app.admin import backoffice
+from app.core import config
 from app.db import numeric_ids, schema
 from app.db.connection import connect
 from app.donations import acceptance, donor_dashboard, journey, lifecycle, offers
@@ -41,8 +42,9 @@ def migrate(db):
 
 @asynccontextmanager
 async def lifespan(app):
-    with closing(connect()) as db, db:
-        migrate(db)
+    if not config.skip_migrate():  # Vercel + Turso: scripts/turso_push.py migrates once, not every start
+        with closing(connect()) as db, db:
+            migrate(db)
     yield
 
 
