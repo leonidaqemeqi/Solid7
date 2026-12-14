@@ -1,9 +1,11 @@
 """Vercel entry point: the FastAPI app of backend/, served as one Python function.
 
 Vercel's file system is read-only except /tmp, and /tmp is wiped whenever a new instance starts.
-So each instance copies the bundled demo database (synthetic @bubby.test data only, built by
-scripts in backend/scripts) to /tmp and runs the migrations there. Changes made on the live site
-last until that instance stops: it is a demo, not a place to keep real data.
+So each instance copies the bundled database (backend/deploy/demo.sqlite, a copy of the local one)
+to /tmp and runs the migrations there. Changes made on the live site stay on the instance that made
+them and last until it stops: it is a demo, not a place to keep real data.
+Sessions are signed with SOLID7_SESSION_SECRET (a Vercel environment variable), so a sign-in made on
+one instance is accepted by all the others.
 """
 import os
 import shutil

@@ -7,6 +7,7 @@ Values are read on each call, not at import, so tests can patch the environment 
 | SOLID7_DB             | backend/demo.sqlite   | path of the SQLite database                         |
 | SOLID7_DEMO           | (off)                 | "1" opens the /demo one-click sign-in (local only)  |
 | SOLID7_SECURE_COOKIE  | (off)                 | "1" forces the Secure flag on the session cookie    |
+| SOLID7_SESSION_SECRET | (off)                 | signs the session cookie so every server instance accepts it (Vercel) |
 | SEED_PASSWORD         | (asked)               | password given to the seeded demo accounts          |
 | SOLID7_SMTP_HOST      | (off)                 | SMTP server for the chat e-mail alert (app.shared.mailer) |
 | SOLID7_SMTP_PORT      | 587                   | 465 = SSL, otherwise STARTTLS                       |
@@ -37,6 +38,10 @@ def demo_enabled():
 
 def secure_cookie():
     return os.getenv("SOLID7_SECURE_COOKIE") == "1"
+
+
+def session_secret():
+    return os.getenv("SOLID7_SESSION_SECRET", "").encode()
 
 
 def _dotenv():

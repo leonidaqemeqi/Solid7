@@ -1,4 +1,4 @@
-"""Account registration and opaque, server-side sessions."""
+"""Account registration and server-side sessions (opaque tokens, or signed ones when instances share no database)."""
 from contextlib import closing
 from hashlib import scrypt, sha256
 import hmac
@@ -60,13 +60,45 @@ class Registration(Login):
         return value.strip()
 
 
+def _signature(account, expires, nonce, password):
+    # The password hash is part of the signature: changing the password ends every signed session.
+    message = f"{account}.{expires}.{nonce}".encode() + password
+    return hmac.new(config.session_secret(), message, sha256).hexdigest()
+
+
+def signed_token(account, expires, nonce, password):
+    """Token any server instance can check with the shared secret, even one that never saw the sign-in.
+
+    Used where instances do not share a database (Vercel: one SQLite copy per instance in /tmp)."""
+    return f"{account}.{expires}.{nonce}.{_signature(account, expires, nonce, password)}"
+
+
+def adopt_signed(db, token):
+    """Records a valid signed session in this instance's database. Returns True if it did."""
+    parts = token.rsplit(".", 3)
+    if not config.session_secret() or len(parts) != 4 or not parts[1].isdigit():
+        return False
+    account, expires, nonce, signature = parts
+    row = db.execute("SELECT password_hash FROM accounts WHERE id=? AND active=1", (account,)).fetchone()
+    if not row or int(expires) <= time.time() or not hmac.compare_digest(
+            signature, _signature(account, expires, nonce, row["password_hash"])):
+        return False
+    db.execute("INSERT OR IGNORE INTO sessions(token,account,expires) VALUES (?,?,?)",
+               (digest(token), account, int(expires)))
+    return True
+
+
 def session(db, account, request, response):
     old = request.cookies.get(COOKIE, "")
+    expires = int(time.time()) + LIFETIME
     token = secrets.token_urlsafe(32)
+    if config.session_secret():
+        row = db.execute("SELECT password_hash FROM accounts WHERE id=?", (account["id"],)).fetchone()
+        token = signed_token(account["id"], expires, token, row["password_hash"] if row else b"")
     db.execute("DELETE FROM sessions WHERE token=? OR expires<=?", (digest(old), int(time.time())))
     issued = db.execute("""INSERT INTO sessions(token,account,expires)
         SELECT ?,id,? FROM accounts WHERE id=? AND active=1""",
-        (digest(token), int(time.time()) + LIFETIME, account["id"]))
+        (digest(token), expires, account["id"]))
     if issued.rowcount != 1:
         raise HTTPException(401, "Connexion requise.")
     response.set_cookie(COOKIE, token, max_age=LIFETIME, httponly=True, samesite="strict",
@@ -112,12 +144,15 @@ def configure(connect):
             return session(db,account,request,response)
 
     def current(request: Request):
-        with closing(connect()) as db:
+        token = request.cookies.get(COOKIE, "")
+        with closing(connect()) as db, db:
+            if not db.execute("SELECT 1 FROM sessions WHERE token=?", (digest(token),)).fetchone():
+                adopt_signed(db, token)
             row = db.execute("""SELECT a.id,a.email,f.display_name AS name,"""+photo_sql('a.id','f.avatar')+""" AS avatar_url,"""+cover_sql('a.id')+""" AS cover_url,r.code AS role,p.code AS permission FROM accounts a JOIN profiles f ON f.account_id=a.id JOIN sessions s ON a.id=s.account
                               JOIN user_roles u ON u.user_id=a.id
                               JOIN roles r ON r.id=u.role_id LEFT JOIN role_permissions rp ON rp.role_id=r.id
                               LEFT JOIN permissions p ON p.id=rp.permission_id
-                              WHERE a.active=1 AND s.token=? AND s.expires>?""",(digest(request.cookies.get(COOKIE,"")),int(time.time()))).fetchall()
+                              WHERE a.active=1 AND s.token=? AND s.expires>?""",(digest(token),int(time.time()))).fetchall()
         if not row:
             raise HTTPException(401, "Connexion requise.")
         return {**{k: row[0][k] for k in ("id","email","name","role")},
