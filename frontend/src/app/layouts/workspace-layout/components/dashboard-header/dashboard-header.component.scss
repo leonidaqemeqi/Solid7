@@ -1,57 +1,82 @@
 :host {
   display: block;
-  position: relative;
-  z-index: 5;
 }
 .bar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) clamp(18px, 3vw, 46px);
+  gap: 0.75rem;
+  height: var(--topbar-h, 4rem);
+  padding: 0 1.25rem 0 var(--shell-gap, 1.25rem);
   background: var(--white);
   border-bottom: 1px solid var(--border-soft);
+  box-shadow: 0 1px 10px var(--shadow-tint);
+}
+.start {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(var(--sidebar-w, 16.5rem) - 0.25rem);
+  flex: none;
 }
 .brand {
-  display: none;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin-inline-end: auto;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.6rem;
   color: var(--green);
-  font-size: 19px;
+  font-size: 1.1rem;
   font-weight: var(--weight-black);
   line-height: 0.95;
+  text-decoration: none;
 }
 .brand img {
-  width: 32px;
+  width: 2rem;
 }
-.toggle {
-  display: none;
+// Top bar buttons: quiet round icon buttons that light up on hover, as in PrimeNG's admin template.
+.bar .round,
+.bar ::ng-deep .round {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: transparent;
+  color: var(--dark);
+  --app-icon-size: 1.25rem;
+}
+.bar .round:hover,
+.bar ::ng-deep .round:hover {
+  background: var(--surface-sunken);
 }
 .space {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 8px 13px;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
   border-radius: var(--radius-pill);
   background: var(--pale);
   color: var(--green);
-  font-size: 15px;
+  font-size: 0.82rem;
   font-weight: var(--weight-heavy);
+  --app-icon-size: 1rem;
 }
 .tools {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.25rem;
   margin-inline-start: auto;
 }
 .profile {
   position: relative;
 }
+.profile {
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--divider);
+}
 .profile-trigger {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -72,12 +97,13 @@
   line-height: 1.2;
 }
 .who strong {
-  font-size: 15px;
+  font-size: 0.88rem;
   font-weight: var(--weight-heavy);
 }
 .who small {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--weight-medium);
+  color: var(--text-muted);
 }
 .chevron {
   transition: rotate var(--motion-fast) var(--ease-out);
@@ -127,21 +153,28 @@
   color: var(--danger-strong);
   font-size: 13px;
 }
-@media (max-width: 760px) {
-  .toggle,
-  .brand {
-    display: inline-flex;
+@media (max-width: 991px) {
+  .start {
+    width: auto;
   }
-  .toggle {
-    display: inline-grid;
+}
+@media (max-width: 640px) {
+  .bar {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+  .brand {
+    font-size: 1rem;
   }
   .space,
   .who,
   .chevron {
     display: none;
   }
-  .bar {
-    gap: var(--space-2);
+  .profile {
+    margin-inline-start: 0.25rem;
+    padding-inline-start: 0.25rem;
+    border: 0;
   }
   .menu {
     position: fixed;

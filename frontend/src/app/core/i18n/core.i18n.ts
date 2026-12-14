@@ -63,6 +63,10 @@ export const coreText = defineDictionary(
       activity: 'Attività',
       system: 'Sistema',
       account: 'Il mio account',
+      overview: 'Panoramica',
+      operations: 'Operazioni',
+      analysis: 'Analisi',
+      messages: 'Messaggi',
     },
     nav: {
       dashboard: 'Pannello',
@@ -237,7 +241,7 @@ export const coreText = defineDictionary(
         volunteer: 'Volunteer space',
         backOffice: 'Back office',
       },
-      sections: { steering: 'Steering', people: 'People', activity: 'Activity', system: 'System', account: 'My account' },
+      sections: { steering: 'Steering', people: 'People', activity: 'Activity', system: 'System', account: 'My account', overview: 'Overview', operations: 'Operations', analysis: 'Insights', messages: 'Messages' },
       nav: {
         dashboard: 'Dashboard',
         donations: 'Donations and pickups',
@@ -410,7 +414,7 @@ export const coreText = defineDictionary(
         volunteer: 'Espace bénévole',
         backOffice: 'Back-office',
       },
-      sections: { steering: 'Pilotage', people: 'Personnes', activity: 'Activité', system: 'Système', account: 'Mon compte' },
+      sections: { steering: 'Pilotage', people: 'Personnes', activity: 'Activité', system: 'Système', account: 'Mon compte', overview: 'Vue d’ensemble', operations: 'Opérations', analysis: 'Analyses', messages: 'Messages' },
       nav: {
         dashboard: 'Tableau de bord',
         donations: 'Dons et collectes',

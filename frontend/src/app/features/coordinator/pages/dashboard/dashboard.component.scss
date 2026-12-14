@@ -115,7 +115,8 @@ main {
   gap: 18px;
 }
 .intro h1 {
-  font-size: clamp(32px, 3.4vw, 52px);
+  font-size: clamp(1.5rem, 2vw, 1.95rem);
+  letter-spacing: -0.035em;
   color: var(--green);
   margin-bottom: 8px;
 }
@@ -131,7 +132,8 @@ main {
 }
 .filters {
   justify-content: space-between;
-  margin: 24px 0;
+  flex-wrap: wrap;
+  margin: 1.25rem 0;
 }
 .filters label {
   display: flex;
@@ -453,9 +455,11 @@ article strong {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: none;
+  max-width: 100%;
 }
 .filters select {
-  min-width: min(260px, 100%);
+  min-width: 240px;
   box-shadow: var(--shadow);
 }
 .filter-label {

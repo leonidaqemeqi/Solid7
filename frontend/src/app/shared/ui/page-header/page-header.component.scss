@@ -1,15 +1,15 @@
 :host{display:block}
-.page-header{position:relative;display:grid;gap:.35rem;isolation:isolate;padding-block:.2rem .4rem}
-:host(.with-art) .page-header{min-height:clamp(120px,9vw,150px);align-content:center}
-.art{position:absolute;right:0;bottom:0;width:46%;height:100%;object-fit:contain;object-position:bottom right;z-index:-1;opacity:.9;pointer-events:none}
+.page-header{position:relative;display:grid;gap:.5rem;isolation:isolate;padding-block:0 .25rem}
+:host(.with-art) .page-header{min-height:clamp(96px,7vw,118px);align-content:center}
+.art{position:absolute;right:0;bottom:0;width:38%;height:100%;object-fit:contain;object-position:bottom right;z-index:-1;opacity:.55;pointer-events:none}
 .row{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .text{min-width:0;max-width:42rem}
-h1{margin:0;font-size:clamp(1.9rem,2.8vw,2.7rem);color:var(--green);letter-spacing:-.045em;line-height:1.12}
-h1 i{display:inline-block;width:2rem;height:.36rem;border-radius:1rem;background:var(--yellow);transform:rotate(-30deg) translateY(-.5rem);position:relative;margin-left:.2rem}
-h1 i::after,h1 i::before{content:'';position:absolute;left:.3rem;width:1.55rem;height:100%;background:inherit;border-radius:inherit}
-h1 i::after{top:.75rem;transform:rotate(25deg)}
-h1 i::before{bottom:.75rem;transform:rotate(-28deg)}
-p{margin:.3rem 0 0;color:var(--text-soft)}
+h1{margin:0;font-size:clamp(1.5rem,2vw,1.95rem);color:var(--green);letter-spacing:-.035em;line-height:1.15}
+h1 i{display:inline-block;width:1.5rem;height:.28rem;border-radius:1rem;background:var(--yellow);transform:rotate(-30deg) translateY(-.5rem);position:relative;margin-left:.2rem}
+h1 i::after,h1 i::before{content:'';position:absolute;left:.25rem;width:1.15rem;height:100%;background:inherit;border-radius:inherit}
+h1 i::after{top:.55rem;transform:rotate(25deg)}
+h1 i::before{bottom:.55rem;transform:rotate(-28deg)}
+p{margin:.25rem 0 0;color:var(--text-muted);font-size:.92rem;line-height:1.5}
 .actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .actions:empty{display:none}
 :host ::ng-deep .crumbs .p-breadcrumb{background:transparent;padding:0}
