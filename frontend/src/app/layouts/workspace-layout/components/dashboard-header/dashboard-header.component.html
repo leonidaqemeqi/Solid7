@@ -1,15 +1,17 @@
 <header class="bar">
-  <button
-    type="button"
-    class="round toggle"
-    [attr.aria-label]="t('header.menu')"
-    aria-controls="workspace-nav"
-    [attr.aria-expanded]="navOpen()"
-    (click)="navToggle.emit()"
-  >
-    <app-icon name="menu" />
-  </button>
-  <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
+  <div class="start">
+    <button
+      type="button"
+      class="round toggle"
+      [attr.aria-label]="t('header.menu')"
+      aria-controls="workspace-nav"
+      [attr.aria-expanded]="navOpen()"
+      (click)="navToggle.emit()"
+    >
+      <app-icon name="menu" />
+    </button>
+    <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
+  </div>
   <span class="space"><app-icon name="community" /> {{ spaceLabel() }}</span>
 
   <div class="tools">

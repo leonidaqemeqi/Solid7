@@ -1,35 +1,42 @@
 @if (accounts.user(); as account) {
-  <div class="shell">
-    <aside id="workspace-nav" [class.open]="navOpen()">
-      <a class="brand" routerLink="/"><img src="brand.svg" alt="" />Buby<br />Solidale</a>
-      <nav [attr.aria-label]="t('workspace.navLabel')" [class.grouped]="grouped()">
-        <a routerLink="/" (click)="navOpen.set(false)">{{ t('workspace.home') }}</a>
+  <div class="shell" [class.collapsed]="collapsed()" [class.open]="navOpen()">
+    <b-dashboard-header
+      class="topbar"
+      [account]="account"
+      [navOpen]="menuShown()"
+      (navToggle)="toggleMenu()"
+    />
+
+    <aside id="workspace-nav">
+      <nav [attr.aria-label]="t('workspace.navLabel')">
         @for (link of links(); track link.path + link.label; let i = $index) {
-          @if (link.section && link.section !== links()[i - 1]?.section) {
-            <span class="section" role="presentation">{{ link.section }}</span>
+          @if (link.group && link.group !== links()[i - 1]?.group) {
+            <span class="section" role="presentation">{{ link.group }}</span>
           }
           <a
+            class="item"
             [routerLink]="link.path"
             routerLinkActive="selected"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="activeOptions"
             (click)="navOpen.set(false)"
           >
-            <app-icon [name]="link.icon" /> {{ link.label }}
+            <app-prime-icon [icon]="icons[link.icon]" />
+            <span>{{ link.label }}</span>
           </a>
         }
       </nav>
-      <div class="signature">
-        <img src="images/dashboard/crate.png" alt="" />
-        <strong>Recupera,<br />valorizza, condividi.</strong>
-      </div>
+      <a class="item back" routerLink="/" (click)="navOpen.set(false)">
+        <app-prime-icon [icon]="icons.back" />
+        <span>{{ t('workspace.home') }}</span>
+      </a>
     </aside>
+
+    @if (navOpen()) {
+      <button type="button" class="scrim" tabindex="-1" aria-hidden="true" (click)="navOpen.set(false)"></button>
+    }
+
     <div class="workspace">
-      <b-dashboard-header
-        [account]="account"
-        [navOpen]="navOpen()"
-        (navToggle)="navOpen.set(!navOpen())"
-      />
       <router-outlet />
     </div>
   </div>

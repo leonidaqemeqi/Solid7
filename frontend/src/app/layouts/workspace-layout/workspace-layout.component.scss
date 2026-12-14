@@ -1,108 +1,162 @@
+// Workspace shell: a full-width top bar, a floating menu card on the left and the page beside it
+// (the layout of PrimeNG's free admin template, in Buby's colours).
 :host {
+  --topbar-h: 4rem;
+  --sidebar-w: 16.5rem;
+  --shell-gap: 1.25rem;
   display: block;
+  min-height: 100vh;
   background: var(--paper);
-  min-height: 100vh;
 }
-.shell {
-  max-width: 1700px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: clamp(195px, 16vw, 245px) minmax(0, 1fr);
-  min-height: 100vh;
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
-.workspace {
-  min-width: 0;
-}
+
 aside {
-  background: linear-gradient(165deg, var(--white) 74%, var(--pale));
-  border-inline-end: 1px solid var(--border-soft);
-  padding: 24px 12px;
+  position: fixed;
+  top: calc(var(--topbar-h) + var(--shell-gap));
+  bottom: var(--shell-gap);
+  left: var(--shell-gap);
+  z-index: 15;
+  width: var(--sidebar-w);
   display: flex;
   flex-direction: column;
+  padding: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  scrollbar-width: thin;
+  transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 auto 55px;
-  color: var(--green);
-  font-size: 24px;
-  font-weight: var(--weight-black);
-  line-height: 0.95;
-}
-.brand img {
-  width: 45px;
-}
+
 nav {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 0.5rem;
 }
-nav a {
+
+.section {
+  margin: 0.7rem 0.75rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.section:first-child {
+  margin-top: 0.2rem;
+}
+
+.item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 15px;
-  padding: 12px;
-  border-radius: 10px;
+  gap: 0.75rem;
+  min-height: 2.15rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.6rem;
+  color: var(--dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+  --prime-icon-size: 1.1rem;
 }
-nav a:hover {
+.item app-prime-icon {
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+.item:hover {
+  background: var(--surface-sunken);
+}
+.item.selected {
   background: var(--pale);
-}
-nav.grouped {
-  gap: 2px;
-}
-nav.grouped a {
-  padding: 9px 12px;
-  font-size: 14px;
-}
-nav .section {
-  margin: 12px 12px 2px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #6b786f;
-}
-nav a.selected {
-  background: var(--green);
-  color: white;
-}
-:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
-}
-.signature {
-  margin: auto auto 35px;
-  padding-top: 50px;
-  text-align: center;
   color: var(--green);
-  line-height: 1.15;
+  font-weight: 750;
 }
-.signature img {
-  display: block;
-  width: clamp(100px, 10vw, 155px);
-  margin: 0 auto 12px;
+.item.selected app-prime-icon {
+  color: var(--green);
 }
-@media (max-width: 760px) {
-  .shell {
+.item:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
+.back {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--divider);
+  border-radius: 0 0 0.6rem 0.6rem;
+  color: var(--text-muted);
+}
+
+.workspace {
+  min-width: 0;
+  margin-left: calc(var(--sidebar-w) + var(--shell-gap));
+  padding-top: 0.5rem;
+  transition: margin-left 0.2s var(--ease-out);
+}
+
+// Every workspace page has its own <main>: give them all the same breathing room.
+.workspace ::ng-deep main {
+  padding: 1.25rem clamp(1rem, 2.2vw, 2rem) 2.5rem;
+}
+
+.scrim {
+  display: none;
+}
+
+// Desktop: the menu button folds the menu away.
+.collapsed aside {
+  transform: translateX(calc(-100% - var(--shell-gap) - 1rem));
+  opacity: 0;
+  pointer-events: none;
+}
+.collapsed .workspace {
+  margin-left: 0;
+}
+
+// Tablet and phone: the menu slides over the page.
+@media (max-width: 991px) {
+  aside,
+  .collapsed aside {
+    top: var(--topbar-h);
+    bottom: 0;
+    left: 0;
+    width: min(18rem, 85vw);
+    border-radius: 0 1rem 1rem 0;
+    transform: translateX(-105%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .open aside {
+    transform: none;
+    box-shadow: 0 18px 50px #1d2a2138;
+  }
+  .workspace,
+  .collapsed .workspace {
+    margin-left: 0;
+  }
+  .scrim {
     display: block;
+    position: fixed;
+    inset: var(--topbar-h) 0 0;
+    z-index: 14;
+    border: 0;
+    background: #1d2a2166;
   }
-  aside {
-    display: none;
-  }
-  aside.open {
-    display: flex;
-    position: absolute;
-    inset: 65px 12px auto;
-    z-index: 4;
-    box-shadow: var(--shadow);
-    border-radius: 15px;
-  }
-  .brand {
-    display: none;
-  }
-  .signature {
-    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  aside,
+  .workspace {
+    transition: none;
   }
 }
